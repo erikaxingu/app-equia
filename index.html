@@ -10,7 +10,7 @@
 :root[data-tema=loto]{--bg1:#ffe9ee;--bg2:#F7F4D5;--card:#fffafa;--ink:#40202a;--mut:#7a5560;--line:#f3cdd4;--soft:#fff0f3;--softline:#F98093;--softink:#7c2438;--head1:#fff0f3;--head2:#F7F4D5;--ac:#F98093;--ac2:#f9a8b8;--onac:#4a0f1c;--or:#839958;--or2:#a9bf7a;--onpri:#0A3323;--shadow:rgba(124,36,56,.14);--link:#b83a55}
 :root[data-tema=bosque]{--bg1:#0A3323;--bg2:#062117;--card:#0f3a29;--ink:#F7F4D5;--mut:#c9d6ae;--line:#2c5a42;--soft:#143f2c;--softline:#839958;--softink:#F4FDCE;--head1:#F7F4D5;--head2:#e9f2c9;--inputbg:#0c2f20;--shadow:rgba(0,0,0,.45);--link:#f9a8b8}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2) 340px);background-color:var(--bg2);color:var(--ink);-webkit-text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}body{margin:0;font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2) 340px);background-color:var(--bg2);color:var(--ink);-webkit-text-size-adjust:100%}
 header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 18px;background:linear-gradient(135deg,var(--head1),var(--head2));color:var(--headink);font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:700;border-bottom:4px solid var(--ac)}
 header .logo{width:42px;height:42px;object-fit:contain;flex:none}
 .headBtns{margin-left:auto;display:flex;gap:6px}
@@ -125,7 +125,7 @@ label textarea{margin-top:4px;font-weight:400;resize:vertical}
 .calCelda.sel{background:linear-gradient(135deg,var(--ac2),var(--ac));border-color:var(--ac);color:var(--onac)}
 .calPuntos{display:flex;gap:3px;justify-content:center;min-height:8px}
 .calPunto{width:8px;height:8px;border-radius:50%;background:var(--ac)}
-.calPunto.vencida{background:#c2183f}.calPunto.hoyP{background:var(--or)}.calPunto.hecha{background:#a9bf7a}.calPunto.eventoEquipo{background:#F98093;box-shadow:0 0 0 2px var(--card),0 0 0 3px #F98093}.calPunto.eventoPrivado{background:#8b6cc9;box-shadow:0 0 0 2px var(--card),0 0 0 3px #8b6cc9}.evento{border-left:6px solid var(--or)}.evento.privado{border-left-color:#8b6cc9}.evento.ocupado{border-left-color:#8b6cc9;background:repeating-linear-gradient(-45deg,var(--card),var(--card) 10px,var(--soft) 10px,var(--soft) 20px)}.eventoHora{font-weight:800;color:var(--link)}.visibilidadEvento{display:grid;gap:8px;margin-top:6px}.visibilidadEvento label{margin:0}.dosColumnas{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:430px){.dosColumnas{grid-template-columns:1fr}}
+.calPunto.vencida{background:#c2183f}.calPunto.hoyP{background:var(--or)}.calPunto.hecha{background:#a9bf7a}.calPunto.eventoEquipo{background:#F98093;box-shadow:0 0 0 2px var(--card),0 0 0 3px #F98093}.calPunto.eventoPrivado{background:#8b6cc9;box-shadow:0 0 0 2px var(--card),0 0 0 3px #8b6cc9}.evento{border-left:6px solid var(--or)}.evento.privado{border-left-color:#8b6cc9}.evento.ocupado{border-left-color:#8b6cc9;background:repeating-linear-gradient(-45deg,var(--card),var(--card) 10px,var(--soft) 10px,var(--soft) 20px)}.eventoHora{font-weight:800;color:var(--link)}.visibilidadEvento{display:grid;gap:8px;margin-top:6px}.visibilidadEvento label{margin:0}.dosColumnas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}@media(max-width:430px){.dosColumnas{grid-template-columns:1fr}}
 .calCuenta{font-size:11px;font-weight:800;color:var(--mut);line-height:1}
 .calCelda.sel .calCuenta{color:var(--onac)}
 .calLeyenda{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 2px;font-size:13px;color:var(--mut)}
@@ -137,9 +137,10 @@ button.kpi.activa{border-color:var(--ac);background:var(--soft);box-shadow:0 0 0
 .kpi b{font-family:Fraunces,Georgia,serif;font-size:26px;display:block;line-height:1.1}.kpi .ver{color:var(--link);font-weight:800;font-size:12.5px;margin-top:4px}
 .prodCab{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.prodNum{font-family:Fraunces,Georgia,serif;font-size:52px;line-height:1;font-weight:700}.prodNum small{font-size:18px}.prodNivel{font-weight:800;color:var(--link)}.prodFila{margin-top:10px}.prodFila .bar{margin:4px 0 2px}.prodTag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:var(--soft);border:1px solid var(--softline);color:var(--softink);margin-top:6px}
 #inicioFiltro{scroll-margin-top:16px;align-items:center;justify-content:space-between}#inicioFiltro h3{margin:0}
-dialog{width:min(460px,94vw);border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+dialog{width:min(460px,94vw);width:min(460px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);margin:auto;border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
-#dlg.videoDlg{width:min(980px,96vw);max-height:94vh;overflow:auto;padding:16px}
+dialog :where(form,div,label,span,p,article,section){min-width:0;max-width:100%}dialog :where(input,select,textarea,img,svg,video){min-width:0;max-width:100%}dialog .acts{flex-wrap:wrap}dialog .acts>button{flex:1 1 132px;min-width:0;white-space:normal}dialog .agregarResp{max-width:100%}dialog .agregarResp input{flex:1 1 auto;min-width:0}dialog .agregarResp button{flex:0 1 auto;min-width:0;white-space:normal}dialog .row>*{min-width:0}
+#dlg.videoDlg{width:min(980px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overflow-x:hidden;padding:16px}
 .videoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:10px 0}
 .videoTile{position:relative;background:#0A3323;border-radius:16px;overflow:hidden;aspect-ratio:4/3}
 .videoTile video{width:100%;height:100%;object-fit:cover;display:block}
@@ -151,7 +152,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
 .minutaEstado{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-weight:600}.minutaEstado.grabando{border-color:#c0392b;color:#c0392b}.minutaBorrador{font-size:12.5px;color:var(--mut);margin:4px 0 0}
 .reunionMinuta{margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.reunionMinuta p{margin:5px 0 0;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere}.syncCal{border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}.syncCal h3{margin-top:0}.syncCal .opciones{display:grid;gap:2px;margin:8px 0}.syncCal .opciones label{margin:5px 0}.enlaceCal{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.pasosCal{margin:8px 0;padding-left:22px;color:var(--mut)}.pasosCal li{margin:5px 0}.btnGrandeCal{display:flex;width:100%;min-height:58px;padding:14px 18px;border-radius:16px;font-size:18px;font-weight:800;margin:12px 0 6px;box-sizing:border-box}.syncCal details{margin-top:10px}.syncCal summary{cursor:pointer;font-weight:700;color:var(--mut);padding:6px 0}
 .acuerdoFila{display:grid;grid-template-columns:1fr;gap:6px;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:var(--soft)}
-#dlgLegal{width:min(640px,94vw);max-height:86vh;overflow:auto}#dlgLegal h4{margin:18px 0 4px}#dlgLegal p{color:var(--mut);margin:4px 0}
+#dlgLegal{width:min(640px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden}#dlgLegal h4{margin:18px 0 4px}#dlgLegal p{color:var(--mut);margin:4px 0}
 .tema-op{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;min-height:44px}
 .tema-op[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 .tema-op .muestras{display:flex;gap:5px;margin-left:auto}.tema-op .muestras i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.4)}
@@ -187,10 +188,12 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
 .colorNota[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ac)}
 #asistenteBtn{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;width:58px;height:58px;min-height:58px;border-radius:50%;padding:3px;overflow:hidden;background:linear-gradient(145deg,#fff8e8,#f7d9df);border:2px solid var(--softline);box-shadow:0 10px 26px var(--shadow);z-index:80;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #asistenteBtn svg{display:block;width:100%;height:100%}
-#asistentePanel{position:fixed;bottom:calc(82px + env(safe-area-inset-bottom,0px));left:14px;width:min(380px,calc(100vw - 28px));max-height:min(72dvh,640px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.4);padding:18px;z-index:81}
+#asistentePanel{position:fixed;bottom:calc(82px + env(safe-area-inset-bottom,0px));left:14px;width:min(380px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:min(72dvh,640px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.4);padding:18px;z-index:81}
 #asistentePanel .cerrar{position:absolute;top:8px;right:8px;width:40px;height:40px;min-height:40px;border-radius:50%;font-size:18px;padding:0}
 .resultado{display:block;width:100%;text-align:left;white-space:normal;margin-top:8px}
-@media(max-width:430px){header{font-size:22px;padding-left:14px;padding-right:14px}.headBtns button{padding:4px 8px;font-size:12px}}
+/* iOS hace zoom automático al enfocar campos con letra menor a 16px y el modal se sale por la derecha. */
+@media(pointer:coarse){input,select,textarea{font-size:16px!important}}
+@media(max-width:430px){dialog{padding:18px}header{font-size:22px;padding-left:14px;padding-right:14px}.headBtns button{padding:4px 8px;font-size:12px}}
 </style></head><body>
 <header><img class="logo" src="logo-equia.png?v=1" alt="">EquIA
 <div class="headBtns"><button type="button" id="temaBtn">Tema</button><button type="button" id="diaNocheBtn">Noche</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div></header>
