@@ -1778,3 +1778,136 @@ grant select,insert,update,delete on equia_ventas to service_role;
 grant select,insert,update,delete on equia_eventos to service_role;
 grant select,insert,update,delete on equia_plan_trabajo to service_role;
 notify pgrst,'reload schema';
+
+-- Planes de venta EquIA: Freelance $99 MXN/mes o $990/año (hasta 3
+-- usuarias) y Emprendedora $299 MXN/mes o $2,990/año (hasta 10).
+-- Precio por equipo/sala, no por usuaria. Anual = 10 meses.
+-- Prueba gratuita de 7 días para equipos nuevos. Erika y Melissa
+-- tienen acceso vitalicio gratuito. La activación por pago la escribe
+-- service_role (cron de Mercado Pago) en equia_activadas por correo:
+-- $99 freelance +30 días, $990 freelance +365, $299 emprendedora
+-- +30, $2,990 emprendedora +365; nunca acortar un vitalicio 2099.
+create table if not exists equia_activadas(
+  correo text primary key check (correo=lower(correo) and char_length(correo) between 3 and 254),
+  plan text not null check (plan in ('prueba','freelance','emprendedora','vitalicio')),
+  plan_prueba text check (plan_prueba is null or plan_prueba in ('freelance','emprendedora')),
+  limite_usuarios int not null check (limite_usuarios between 1 and 10),
+  sala text check (sala is null or char_length(sala) between 4 and 40),
+  vence_en date not null,
+  creada_en timestamptz not null default now(),
+  actualizada_en timestamptz not null default now());
+create index if not exists equia_activadas_sala on equia_activadas(sala,vence_en desc);
+alter table equia_activadas enable row level security;
+drop policy if exists leer_propia_o_sala on equia_activadas;
+create policy leer_propia_o_sala on equia_activadas for select to authenticated
+  using (correo=lower(coalesce(auth.jwt()->>'email',''))
+         or (sala is not null and public.equia_es_miembro(sala)));
+grant select on equia_activadas to authenticated;
+grant select,insert,update,delete on equia_activadas to service_role;
+insert into equia_activadas(correo,plan,limite_usuarios,vence_en) values
+  ('erikaxingu@outlook.com','vitalicio',10,'2099-12-31'),
+  ('melissaruiz633@gmail.com','vitalicio',10,'2099-12-31')
+on conflict (correo) do update set plan='vitalicio',limite_usuarios=10,
+  vence_en='2099-12-31',actualizada_en=now();
+
+create or replace function public.equia_estado_plan(p_sala text default null)
+returns table(plan text,vence_en date,limite_usuarios int,sala text)
+language sql stable security definer set search_path=public as $$
+  select a.plan,a.vence_en,a.limite_usuarios,a.sala
+  from public.equia_activadas a
+  where a.correo=lower(coalesce(auth.jwt()->>'email',''))
+     or (p_sala is not null and a.sala=p_sala
+         and public.equia_es_miembro(p_sala))
+  order by (a.vence_en>=current_date) desc,a.limite_usuarios desc,a.vence_en desc
+  limit 1
+$$;
+revoke all on function public.equia_estado_plan(text) from public;
+grant execute on function public.equia_estado_plan(text) to authenticated;
+
+create or replace function public.equia_iniciar_prueba(
+  p_plan text default 'freelance',p_sala text default null)
+returns table(plan text,vence_en date,limite_usuarios int,sala text)
+language plpgsql security definer set search_path=public as $$
+declare
+  v_correo text:=lower(coalesce(auth.jwt()->>'email',''));
+  v_plan text:=case when p_plan='emprendedora' then 'emprendedora' else 'freelance' end;
+  v_limite int:=case when p_plan='emprendedora' then 10 else 3 end;
+  v_fila public.equia_activadas%rowtype;
+begin
+  if v_correo='' then raise exception 'Inicia sesión para activar tu prueba'; end if;
+  -- Si la sala ya tiene plan activo, se devuelve ese (las integrantes
+  -- heredan el plan del equipo y no consumen prueba propia).
+  if p_sala is not null then
+    select * into v_fila from public.equia_activadas
+     where sala=p_sala and vence_en>=current_date
+     order by limite_usuarios desc,vence_en desc limit 1;
+    if found then
+      return query select v_fila.plan,v_fila.vence_en,v_fila.limite_usuarios,v_fila.sala;
+      return;
+    end if;
+    -- Una sala que ya tuvo prueba/plan vencido no genera otra prueba
+    -- con otra integrante; debe renovar la administradora.
+    if exists(select 1 from public.equia_activadas where sala=p_sala)
+       and exists(select 1 from public.equia_chat_miembros where sala=p_sala) then
+      select * into v_fila from public.equia_activadas
+       where sala=p_sala order by vence_en desc limit 1;
+      return query select v_fila.plan,v_fila.vence_en,v_fila.limite_usuarios,v_fila.sala;
+      return;
+    end if;
+  end if;
+  insert into public.equia_activadas(correo,plan,plan_prueba,limite_usuarios,sala,vence_en)
+  values(v_correo,'prueba',v_plan,v_limite,p_sala,current_date+6)
+  on conflict (correo) do update
+    set sala=coalesce(public.equia_activadas.sala,excluded.sala),
+        actualizada_en=now()
+  returning * into v_fila;
+  return query select v_fila.plan,v_fila.vence_en,v_fila.limite_usuarios,v_fila.sala;
+end $$;
+revoke all on function public.equia_iniciar_prueba(text,text) from public;
+grant execute on function public.equia_iniciar_prueba(text,text) to authenticated;
+
+create or replace function public.equia_vincular_plan(p_sala text)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+  update public.equia_activadas
+     set sala=p_sala,actualizada_en=now()
+   where correo=lower(coalesce(auth.jwt()->>'email',''))
+     and vence_en>=current_date
+     and (sala is null or sala=p_sala);
+end $$;
+revoke all on function public.equia_vincular_plan(text) from public;
+grant execute on function public.equia_vincular_plan(text) to authenticated;
+
+-- Límite de usuarias por sala según el plan activo del equipo.
+create or replace function public.equia_limite_sala_guardia()
+returns trigger language plpgsql security definer set search_path=public as $$
+declare v_limite int; v_total int;
+begin
+  if exists(select 1 from public.equia_chat_miembros
+            where sala=new.sala and user_id=new.user_id) then
+    return new;
+  end if;
+  select max(limite_usuarios) into v_limite
+    from public.equia_activadas
+   where sala=new.sala and vence_en>=current_date;
+  if v_limite is null and exists(
+      select 1 from public.equia_chat_miembros m
+      where m.sala=new.sala
+        and lower(coalesce(m.correo,'')) in
+          ('erikaxingu@outlook.com','melissaruiz633@gmail.com')) then
+    v_limite:=10;
+  end if;
+  -- Sin plan activo todavía (sala nueva en prueba por vincular):
+  -- se permite arrancar con el límite Freelance.
+  v_limite:=coalesce(v_limite,3);
+  select count(*) into v_total from public.equia_chat_miembros where sala=new.sala;
+  if v_total>=v_limite then
+    raise exception 'Tu plan permite hasta % usuarias en esta sala. Sube a Emprendedora (hasta 10) en Perfil → Mi plan.',v_limite;
+  end if;
+  return new;
+end $$;
+drop trigger if exists equia_limite_sala_guardia on equia_chat_miembros;
+create trigger equia_limite_sala_guardia
+  before insert on equia_chat_miembros
+  for each row execute function public.equia_limite_sala_guardia();
+notify pgrst,'reload schema';
