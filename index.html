@@ -1000,10 +1000,7 @@ function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compart
   file.onchange=async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;
     if(confirm('Esto reemplaza tus tableros personales actuales. Los compartidos no se tocan. ¿Continuar?')){const tema=db.tema,perfil=db.perfil,sala=db.chatSala,notif=db.notificaciones,notas=db.notas;db=o;ensure();db.tema=tema;db.perfil=perfil;db.chatSala=sala;if(notif)db.notificaciones=notif;if(!db.notas.length&&notas?.length)db.notas=notas;db.modoTablero='personal';locked=false;save();if(sala){conectarChat(sala);sincronizarMiembroSala(sala).then(()=>cargarMiembros(sala)).then(()=>render()).catch(()=>{});cargarCompartidos(sala).then(()=>render()).catch(()=>{});cargarDocumentos(sala).then(()=>render()).catch(()=>{})}render()}}
     catch{alert('Ese archivo no es un respaldo válido.')}};
-  const salaCard=db.chatSala
-    ?el('div',{className:'card'},el('b',{textContent:'Equipo conectado · Sala '}),el('span',{className:'codigoSala',textContent:db.chatSala}),
-      el('p',{className:'mut'},'Los tableros marcados como compartidos los ve y edita todo tu equipo en tiempo real. ',el('span',{id:'compartidoEstado',textContent:compartidoEstado||'En tiempo real ✓'})),
-      el('div',{className:'row'},btn('Ir al chat del equipo',()=>{view='chat';render()}),btn('Ir al Drive',()=>{view='documentos';render()})))
+  const salaCard=db.chatSala?null
     :(()=>{const codigo=el('input',{placeholder:'Código de la sala, por ejemplo EQUIA-ABC123',autocomplete:'off'});codigo.style.textTransform='uppercase';
       const msg=el('p',{className:'msg'});
       return el('div',{className:'card'},el('b',{textContent:'Comparte tableros con tu equipo'}),
@@ -1011,7 +1008,7 @@ function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compart
         el('label',{},'Código de la sala',codigo),
         el('div',{className:'acts'},btn('Entrar a la sala',()=>entrarSala(codigo.value,msg),'pri'),
           btn('Crear código nuevo',()=>{codigo.value=generarCodigoSala();entrarSala(codigo.value,msg)})),msg)})();
-  c.replaceChildren(salaCard,tabs,el('h2',{textContent:txtSeguro(b.nombre,'Tablero sin nombre')}),...(b.compartido?[el('span',{className:'tag pillNormal',textContent:'Compartido con tu equipo'})]:[]),
+  c.replaceChildren(...(salaCard?[salaCard]:[]),tabs,el('h2',{textContent:txtSeguro(b.nombre,'Tablero sin nombre')}),...(b.compartido?[el('span',{className:'tag pillNormal',textContent:'Compartido con tu equipo'})]:[]),
     el('small',{textContent:h+' de '+b.tareas.length+' tareas hechas ('+pc+'%)'}),
     el('div',{className:'bar'},barra),vistas,cuerpo,seccionArchivadas,
     el('h3',{textContent:'Opciones del tablero'}),
@@ -1561,10 +1558,10 @@ function tarjetaInvitarEquipo(){const sala=db.chatSala,msg=el('p',{className:'ms
   const invitacion='Te invito a mi equipo en EquIA. Regístrate gratis en https://app-equia.pages.dev/ y entra a Equipo, Chat, Tableros o Drive con este código de sala: '+sala;
   const copiar=async(texto,ok)=>{try{await navigator.clipboard.writeText(texto);msg.textContent=ok}
     catch{msg.textContent='Tu código es '+sala}};
-  return el('div',{className:'card'},el('b',{textContent:'Invita a tu equipo a EquIA'}),
-    el('p',{},el('span',{className:'mut',textContent:'Código de tu sala '}),
-      el('span',{className:'codigoSala',textContent:sala})),
-    el('p',{className:'mut',textContent:'Compártelo con cada integrante: se registra gratis en EquIA, entra a Equipo, Chat, Tableros o Drive, pega este código y ya comparten chat, tableros y documentos en tiempo real. Agregar un nombre abajo solo sirve para asignar tareas.'}),
+  return el('div',{className:'card'},el('b',{textContent:'Equipo conectado · Sala '}),el('span',{className:'codigoSala',textContent:sala}),
+    el('p',{className:'mut'},'Los tableros marcados como compartidos los ve y edita todo tu equipo en tiempo real. ',el('span',{id:'compartidoEstado',textContent:compartidoEstado||'En tiempo real ✓'})),
+    el('div',{className:'row'},btn('Ir al chat del equipo',()=>{view='chat';render()}),btn('Ir al Drive',()=>{view='documentos';render()})),
+    el('p',{className:'mut',textContent:'Invita a tu equipo a EquIA: comparte este código con cada integrante. Se registra gratis, entra a Equipo, Chat, Tableros o Drive, pega el código y ya comparten chat, tableros y documentos en tiempo real. Agregar un nombre abajo solo sirve para asignar tareas.'}),
     el('div',{className:'acts'},
       btn('Copiar código',()=>copiar(sala,'Código copiado.'),'pri'),
       btn('Copiar invitación',()=>copiar(invitacion,'Invitación copiada. Pégala donde quieras.')),
