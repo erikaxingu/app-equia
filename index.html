@@ -189,6 +189,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿Mis tableros se guardan solos?</summary><p>Sí. Cada cambio se guarda en tu cuenta en la nube y verás el aviso “Guardado en la nube ✓”. También puedes descargar un respaldo en tu Perfil.</p></details>
   <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. En Calendario ves el mes completo con las tareas de cada día, tocas un día y ves su agenda, además de tus próximas fechas, las vencidas y las tareas sin fecha. Incluye tus tableros personales y los compartidos con tu equipo.</p></details>
   <details class="card"><summary>¿Puedo ver mis tareas como Kanban?</summary><p>Sí. Cada tablero se ve en Lista o en Kanban por estado: Por hacer, En proceso, Atorado y Hecho.</p></details>
+  <details class="card"><summary>¿Dónde quedan las tareas hechas?</summary><p>Al marcar una tarea como Hecha se archiva: sale de la lista de tu tablero y queda en la sección Tareas archivadas de ese tablero, donde puedes restaurarla cuando quieras. Las archivadas siguen contando para tu avance y tu calificación de productividad. En tableros compartidos, archivar y restaurar se refleja para todo tu equipo.</p></details>
   <details class="card"><summary>¿Puedo hablar con mi equipo dentro de EquIA?</summary><p>Sí. En Chat creas el código de tu sala y se lo compartes a tu equipo: quien entre con ese código verá los mensajes en tiempo real. El botón Chat muestra cuántos mensajes nuevos tienes y cada mensaje que envías marca entregado y visto con palomitas. Solo las integrantes de la sala pueden leerlos.</p></details>
   <details class="card"><summary>¿Puedo compartir tableros con mi equipo?</summary><p>Sí. Con el mismo código de sala, los tableros compartidos se ven y se editan en tiempo real entre todas las integrantes. Tus tableros personales siguen siendo solo tuyos.</p></details>
   <details class="card"><summary>¿Puedo comentar en las tareas?</summary><p>Sí. Cada tarea tiene su botón Comentarios con el número de comentarios. En tableros compartidos tu equipo los ve en tiempo real y puede responder ahí mismo; en tus tableros personales los comentarios son solo para ti. Puedes borrar los tuyos cuando quieras.</p></details>
@@ -249,6 +250,7 @@ let chatLecturas={},chatLecturasSala='';
 let equipoAviso='';
 let calMes=null,calDia='';
 let inicioFiltro=null;
+let verArchivadas=false;
 let perfilAviso='',fotoAviso='';
 let miembrosSala=[],miembrosSalaCodigo='',miembrosCargados=false,miembrosEstado='';
 let usoSala={},usoSalaCodigo='',usoCargadoEn=0,usoTimer=null,usoSesionRegistrada=false;
@@ -263,10 +265,16 @@ function ensure(){if(!Array.isArray(db.equipo))db.equipo=[];db.equipo=[...new Ma
 const todosTableros=()=>[...db.tableros,...compartidos];
 const board=()=>db.modoTablero==='compartido'?(compartidos.find(b=>b.id===db.actCompartido)||db.tableros.find(b=>b.id===db.act)||db.tableros[0]):(db.tableros.find(b=>b.id===db.act)||db.tableros[0]);
 const todas=()=>todosTableros().flatMap(b=>b.tareas.map(t=>({...t,tablero:b.nombre,tableroId:b.id,compartido:!!b.compartido})));
+/* Archivadas: salen de las listas, pero siguen en todas() para que
+   cuenten en avance, Equipo y productividad. Solo una tarea Hecha
+   puede estar archivada; restaurarla la regresa a la lista. */
+const activas=()=>todas().filter(t=>!t.archivada);
+function archivarTarea(b,t){if(!b||!t||t.e!==3)return;t.archivada=true;t.archivadaEn=hoy();marcarCompartido(b)}
+function restaurarTarea(b,t){if(!b||!t)return;delete t.archivada;delete t.archivadaEn;marcarCompartido(b)}
 function seleccionarTablero(b){if(b.compartido){db.modoTablero='compartido';db.actCompartido=b.id}else{db.modoTablero='personal';db.act=b.id}}
 const txtSeguro=(v,fb='')=>typeof v==='string'&&!/^(null|undefined)$/i.test(v.trim())?v:fb;
 const fechaSegura=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
-function sanearTarea(t){if(!t||typeof t!=='object')return null;t.id=txtSeguro(t.id)||('t'+Math.random().toString(36).slice(2,10));t.t=txtSeguro(t.t,'Tarea sin nombre');t.r=txtSeguro(t.r);t.f=fechaSegura(t.f);t.p=PR.includes(t.p)?t.p:'Normal';t.e=[0,1,2,3].includes(+t.e)?+t.e:0;if(fechaSegura(t.hechaEn))t.hechaEn=fechaSegura(t.hechaEn);else delete t.hechaEn;if(fechaSegura(t.creada))t.creada=fechaSegura(t.creada);else delete t.creada;return t}
+function sanearTarea(t){if(!t||typeof t!=='object')return null;t.id=txtSeguro(t.id)||('t'+Math.random().toString(36).slice(2,10));t.t=txtSeguro(t.t,'Tarea sin nombre');t.r=txtSeguro(t.r);t.f=fechaSegura(t.f);t.p=PR.includes(t.p)?t.p:'Normal';t.e=[0,1,2,3].includes(+t.e)?+t.e:0;if(t.e===3&&t.archivada===true){t.archivada=true;if(fechaSegura(t.archivadaEn))t.archivadaEn=fechaSegura(t.archivadaEn);else delete t.archivadaEn}else{delete t.archivada;delete t.archivadaEn}if(fechaSegura(t.hechaEn))t.hechaEn=fechaSegura(t.hechaEn);else delete t.hechaEn;if(fechaSegura(t.creada))t.creada=fechaSegura(t.creada);else delete t.creada;return t}
 function el(t,p={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(p)){if(v===null||v===undefined||v===false)continue;if(n.includes('-'))e.setAttribute(n,v);else e[n]=v}e.append(...k.filter(x=>x!==null&&x!==undefined&&x!==false));return e}
 const nombreDeMeta=u=>String(u?.user_metadata?.nombre||u?.user_metadata?.name||u?.user_metadata?.full_name||'').trim().replace(/\s+/g,' ');
 const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
@@ -566,8 +574,11 @@ function editarTarea(t,destino,fechaPreset){const x=t||{t:'',r:'',f:fechaPreset|
     const elegidas=[...seleccionadas.values()];
     const v={t:n.value.trim(),r:textoResponsables(elegidas),f:f.value,p:p.value,e:+e.value};
     for(const nombre of elegidas)if(!db.equipo.some(n=>claveNombre(n)===claveNombre(nombre)))db.equipo.push(nombre);
-    const antes=t?t.e:null;if(t)Object.assign(t,v);else dueno.tareas.push({id:nuevoId(),creada:hoy(),...(v.e===3?{hechaEn:hoy()}:{}),...v});
-    if(t){if(v.e===3&&antes!==3)t.hechaEn=hoy();if(v.e!==3)delete t.hechaEn}
+    const antes=t?t.e:null,estabaArchivada=!!t?.archivada;
+    if(t)Object.assign(t,v);else dueno.tareas.push({id:nuevoId(),creada:hoy(),...(v.e===3?{hechaEn:hoy(),archivada:true,archivadaEn:hoy()}:{}),...v});
+    if(t){if(v.e===3&&antes!==3){t.hechaEn=hoy();t.archivada=true;t.archivadaEn=hoy()}
+      else if(v.e===3&&estabaArchivada)t.archivada=true;
+      if(v.e!==3){delete t.hechaEn;delete t.archivada;delete t.archivadaEn}}
     marcarCompartido(dueno)})}
 function nombreTablero(b,compartidoNuevo){const n=el('input',{value:b?b.nombre:'',required:true,placeholder:'Nombre del tablero'});
   ask(b?'Renombrar tablero':(compartidoNuevo?'Nuevo tablero compartido':'Nuevo tablero'),[['Nombre',n]],()=>{
@@ -686,15 +697,18 @@ async function cargarComentarios(sala){if(!sb||!sessionUser||!sala)return;
   comentariosSala=data||[];comentariosSalaCodigo=sala;comentariosCargados=true;comentariosEstado=''}
 function tarjeta(t,conTablero){const e=sel(E.map((a,i)=>[i,a]),t.e);e.className='e'+t.e;e.setAttribute('aria-label','Estado');
   const real=()=>{for(const b of todosTableros()){const x=b.tareas.find(a=>a.id===t.id);if(x)return[b,x]}return[null,null]};
-  e.onchange=()=>{const[b,x]=real();if(x){const antes=x.e;x.e=+e.value;if(x.e===3&&antes!==3)x.hechaEn=hoy();if(x.e!==3)delete x.hechaEn;marcarCompartido(b)}save();render()};
+  e.onchange=()=>{const[b,x]=real();if(x){const antes=x.e;x.e=+e.value;if(x.e===3&&antes!==3){x.hechaEn=hoy();x.archivada=true;x.archivadaEn=hoy()}if(x.e!==3){delete x.hechaEn;delete x.archivada;delete x.archivadaEn}marcarCompartido(b)}save();render()};
   const meta=[conTablero&&t.tablero,conTablero&&t.compartido&&'Compartido',t.r,t.f&&fechaTxt(t.f)].filter(Boolean).join(' · ');
   return el('div',{className:'card task'},el('b',{textContent:t.t}),el('span',{className:'tag pill'+t.p,textContent:'Prioridad '+t.p.toLowerCase()}),
+    t.archivada?el('span',{className:'tag pillNormal',textContent:'Archivada'+(t.archivadaEn?' el '+fechaTxt(t.archivadaEn):'')}):null,
     meta?el('div',{},el('small',{textContent:meta+(t.f&&t.f<hoy()&&t.e<3?' · Vencida':'')+(t.e===3&&t.hechaEn?' · Hecha el '+fechaTxt(t.hechaEn)+(t.f?(t.hechaEn<=t.f?' en tiempo':' tarde'):''):'' )})):null,
     el('div',{className:'row'},e,btn('Editar',()=>{const[,x]=real();if(x)editarTarea(x)}),
     (()=>{const[b,x]=real();const n=b&&x?comentariosDe(b,x).length:0;
       const bc=btn('Comentarios'+(n?' ('+n+')':''),()=>{const[bb,xx]=real();if(bb&&xx)abrirComentarios(bb,xx)});
       bc.setAttribute('aria-label','Comentarios de '+t.t+(n?': '+n:''));
       return bc})(),
+    t.archivada?btn('Restaurar',()=>{const[b,x]=real();if(b&&x)restaurarTarea(b,x);save();render()})
+      :(t.e===3?btn('Archivar',()=>{const[b,x]=real();if(b&&x)archivarTarea(b,x);save();render()}):null),
     btn('Borrar',()=>{if(confirm('¿Borrar esta tarea?')){const[b,x]=real();if(b){b.tareas=b.tareas.filter(a=>a!==x);marcarCompartido(b)}save();render()}})))}
 
 /* Productividad: tareas hechas en tiempo y forma + uso de la app.
@@ -843,13 +857,14 @@ function render(){renderNav();const c=$('#vista');
   if(view==='equipo')return vistaEquipo(c);
   return vistaPerfil(c)}
 function vistaInicio(c){const ts=todas(),hechas=ts.filter(t=>t.e===3).length;
+  const vivas=ts.filter(t=>!t.archivada);
   const pc=ts.length?Math.round(hechas*100/ts.length):0;
   const nombre=(db.perfil.nombre||'').split(' ')[0];
   const vencidas=ts.filter(t=>t.f&&t.f<hoy()&&t.e<3);
   const deHoy=ts.filter(t=>t.f===hoy()&&t.e<3);
   const atoradas=ts.filter(t=>t.e===2);
   const barra=el('i');barra.style.width=pc+'%';
-  const filtros=[['Tableros',todosTableros().length,null],['Por hacer',ts.filter(t=>t.e===0).length,0],['En proceso',ts.filter(t=>t.e===1).length,1],['Atoradas',atoradas.length,2],['Hechas',hechas,3]];
+  const filtros=[['Tableros',todosTableros().length,null],['Por hacer',vivas.filter(t=>t.e===0).length,0],['En proceso',vivas.filter(t=>t.e===1).length,1],['Atoradas',atoradas.length,2],['Hechas',hechas,3]];
   const filtradas=inicioFiltro===null?[]:ts.filter(t=>t.e===inicioFiltro);
   const nombreFiltro=inicioFiltro===null?'':filtros.find(([, ,f])=>f===inicioFiltro)[0];
   c.replaceChildren(
@@ -884,7 +899,7 @@ function vistaInicio(c){const ts=todas(),hechas=ts.filter(t=>t.e===3).length;
     ...todosTableros().map(b=>{const h=b.tareas.filter(t=>t.e===3).length,p=b.tareas.length?Math.round(h*100/b.tareas.length):0;
       const barra=el('i');barra.style.width=p+'%';
       return el('div',{className:'card'},el('b',{textContent:b.nombre}),b.compartido?el('span',{className:'tag pillNormal',textContent:'Compartido'}):null,
-        el('div',{},el('small',{textContent:h+' de '+b.tareas.length+' tareas hechas ('+p+'%)'})),
+        el('div',{},el('small',{textContent:h+' de '+b.tareas.length+' tareas hechas ('+p+'%)'+(b.tareas.some(t=>t.archivada)?' · '+b.tareas.filter(t=>t.archivada).length+' archivadas':'')})),
         el('div',{className:'bar'},barra),
         btn('Abrir tablero',()=>{seleccionarTablero(b);view='tableros';save();render()}))}))}
 
@@ -950,6 +965,10 @@ function editarNota(nota){const x=nota||{titulo:'',texto:'',color:'amarillo',pri
 function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compartidosSala=db.chatSala;cargarCompartidos(db.chatSala).then(()=>{if(view==='tableros')render()}).catch(e=>{console.warn('Tableros compartidos:',e?.message||e);compartidoEstado='No se pudieron cargar los tableros compartidos.';if(view==='tableros')render()})}
   const b=board(),h=b.tareas.filter(t=>t.e===3).length;
   const pc=b.tareas.length?Math.round(h*100/b.tareas.length):0;
+  const enLista=b.tareas.filter(t=>!t.archivada);
+  const archivadas=b.tareas.filter(t=>t.archivada)
+    .sort((a,x)=>String(x.archivadaEn||x.hechaEn||'').localeCompare(String(a.archivadaEn||a.hechaEn||'')));
+  const hechasEnLista=enLista.filter(t=>t.e===3);
   const tabs=el('div',{className:'row'},...todosTableros().map(x=>{
     const a=btn(x.nombre+(x.compartido?' · Compartido':''),()=>{seleccionarTablero(x);save();render()});a.setAttribute('aria-pressed',x===b);
     if(x===b)a.className='pri';return a}),btn('+ Tablero',()=>nombreTablero()),
@@ -959,9 +978,20 @@ function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compart
     if(vistaTablero===v)a.className='pri';return a}),btn('+ Tarea',()=>editarTarea(),'pri'));
   const barra=el('i');barra.style.width=pc+'%';
   const cuerpo=vistaTablero==='kanban'
-    ?el('div',{className:'kan'},...E.map((n,i)=>el('section',{},el('h3',{textContent:n+' ('+b.tareas.filter(t=>t.e===i).length+')'}),
-      ...(b.tareas.filter(t=>t.e===i).length?b.tareas.filter(t=>t.e===i).map(t=>tarjeta(t)): [el('div',{className:'card mut',textContent:'Sin tareas aquí.'})]))))
-    :el('div',{},...(b.tareas.length?b.tareas.map(t=>tarjeta(t)):[el('div',{className:'card mut',textContent:'Agrega tu primera tarea con “+ Tarea”.'})]));
+    ?el('div',{className:'kan'},...E.map((n,i)=>el('section',{},el('h3',{textContent:n+' ('+enLista.filter(t=>t.e===i).length+')'}),
+      ...(enLista.filter(t=>t.e===i).length?enLista.filter(t=>t.e===i).map(t=>tarjeta(t)): [el('div',{className:'card mut',textContent:i===3?'Las hechas se archivan y quedan abajo, en Tareas archivadas.':'Sin tareas aquí.'})]))))
+    :el('div',{},...(enLista.length?enLista.map(t=>tarjeta(t)):[el('div',{className:'card mut',textContent:b.tareas.length?'Sin tareas en la lista. Las hechas están abajo, en Tareas archivadas.':'Agrega tu primera tarea con “+ Tarea”.'})]));
+  const seccionArchivadas=el('div',{id:'archivadas'},
+    el('h3',{textContent:'Tareas archivadas ('+archivadas.length+')'}),
+    el('p',{className:'mut',textContent:'Salen de la lista para que no estorben, pero siguen contando para tu avance y tu productividad. Restaura la que necesites ver otra vez en el tablero.'+(b.compartido?' En este tablero compartido, archivar y restaurar se refleja para todo tu equipo.':'')}),
+    ...(hechasEnLista.length?[el('div',{className:'row'},
+      btn('Archivar hechas ('+hechasEnLista.length+')',()=>{
+        for(const t of hechasEnLista)archivarTarea(b,t);verArchivadas=true;save();render()},'pri'))]:[]),
+    ...(archivadas.length
+      ?[btn(verArchivadas?'Ocultar archivadas':'Ver archivadas ('+archivadas.length+')',
+          ()=>{verArchivadas=!verArchivadas;render()}),
+        ...(verArchivadas?archivadas.map(t=>tarjeta(t)):[])]
+      :[el('div',{className:'card mut',textContent:'Todavía no hay tareas archivadas. Al marcar una tarea como Hecha se archiva sola.'})]));
   const file=el('input',{type:'file',accept:'.json'});
   file.onchange=async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;
     if(confirm('Esto reemplaza tus tableros personales actuales. Los compartidos no se tocan. ¿Continuar?')){const tema=db.tema,perfil=db.perfil,sala=db.chatSala,notif=db.notificaciones,notas=db.notas;db=o;ensure();db.tema=tema;db.perfil=perfil;db.chatSala=sala;if(notif)db.notificaciones=notif;if(!db.notas.length&&notas?.length)db.notas=notas;db.modoTablero='personal';locked=false;save();if(sala){conectarChat(sala);sincronizarMiembroSala(sala).then(()=>cargarMiembros(sala)).then(()=>render()).catch(()=>{});cargarCompartidos(sala).then(()=>render()).catch(()=>{});cargarDocumentos(sala).then(()=>render()).catch(()=>{})}render()}}
@@ -979,7 +1009,7 @@ function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compart
           btn('Crear código nuevo',()=>{codigo.value=generarCodigoSala();entrarSala(codigo.value,msg)})),msg)})();
   c.replaceChildren(salaCard,tabs,el('h2',{textContent:txtSeguro(b.nombre,'Tablero sin nombre')}),...(b.compartido?[el('span',{className:'tag pillNormal',textContent:'Compartido con tu equipo'})]:[]),
     el('small',{textContent:h+' de '+b.tareas.length+' tareas hechas ('+pc+'%)'}),
-    el('div',{className:'bar'},barra),vistas,cuerpo,
+    el('div',{className:'bar'},barra),vistas,cuerpo,seccionArchivadas,
     el('h3',{textContent:'Opciones del tablero'}),
     el('div',{className:'row'},btn('Renombrar tablero',()=>nombreTablero(b)),
       btn('Borrar tablero',()=>{if(b.compartido)return borrarTableroCompartido(b);
@@ -998,7 +1028,7 @@ function vistaCalendario(c){
   const hoyIso=hoy();
   if(!calDia)calDia=hoyIso;
   if(!calMes){const d=new Date(calDia+'T12:00:00');calMes=new Date(d.getFullYear(),d.getMonth(),1)}
-  const ts=todas();
+  const ts=activas();
   const conFecha=ts.filter(t=>/^\d{4}-\d{2}-\d{2}$/.test(t.f||''));
   const porDia={};for(const t of conFecha)(porDia[t.f]=porDia[t.f]||[]).push(t);
   const orden=(a,b)=>(a.e===3)-(b.e===3)||({Alta:0,Normal:1,Baja:2}[a.p]??1)-({Alta:0,Normal:1,Baja:2}[b.p]??1)||a.t.localeCompare(b.t,'es');
@@ -1683,7 +1713,9 @@ function cambioCompartido(anterior,nuevo){
   const antes=new Map(anterior.tareas.map(t=>[t.id,t])),ahora=new Map(nuevo.tareas.map(t=>[t.id,t]));
   for(const t of nuevo.tareas){const a=antes.get(t.id);
     if(!a){cambios.push((esParaMi(t.r)?'Te asignaron: ':'Nueva tarea: ')+t.t);continue}
-    if(a.e!==t.e)cambios.push(t.e===3?'Tarea hecha: '+t.t:'“'+t.t+'” ahora está: '+E[t.e]);
+    if(a.e!==t.e)cambios.push(t.e===3?'Tarea hecha y archivada: '+t.t:'“'+t.t+'” ahora está: '+E[t.e]);
+    else if(!a.archivada&&t.archivada)cambios.push('Tarea archivada: '+t.t);
+    else if(a.archivada&&!t.archivada)cambios.push('Tarea restaurada: '+t.t);
     else if(textoResponsables(listaResponsables(a.r))!==textoResponsables(listaResponsables(t.r))&&esParaMi(t.r))cambios.push('Te asignaron: '+t.t);
     else if(a.t!==t.t)cambios.push('Tarea editada: '+t.t);
     else if(a.f!==t.f)cambios.push('Fecha cambiada: '+t.t+(t.f?' · '+fechaTxt(t.f):''))}
@@ -2051,10 +2083,12 @@ function abrirAsistente(){const p=asistentePanel;
       b.append(el('b',{textContent:titulo}),el('div',{},el('small',{textContent:detalle})));
       if(!primeraAccion)primeraAccion=accion;return b};
     resultados.append(
-      ...tareas.map(t=>resultado(t.t,'Tarea · '+t.tablero+' · '+E[t.e]+(t.r?' · '+t.r:''),()=>{
+      ...tareas.map(t=>resultado(t.t,'Tarea · '+t.tablero+' · '+E[t.e]+(t.archivada?' · Archivada':'')+(t.r?' · '+t.r:''),()=>{
         const destino=todosTableros().find(x=>x.id===t.tableroId&&!!x.compartido===!!t.compartido);
-        if(destino)seleccionarTablero(destino);cerrarAsistente();view='tableros';save();render();scrollTo({top:0,behavior:'smooth'})})),
-      ...tableros.map(b=>resultado(b.nombre,'Tablero'+(b.compartido?' compartido':'')+' · '+b.tareas.length+' tareas',()=>{
+        if(destino)seleccionarTablero(destino);if(t.archivada)verArchivadas=true;
+        cerrarAsistente();view='tableros';save();render();
+        requestAnimationFrame(()=>document.getElementById(t.archivada?'archivadas':null)?.scrollIntoView({behavior:'smooth',block:'start'}))})),
+      ...tableros.map(b=>resultado(b.nombre,'Tablero'+(b.compartido?' compartido':'')+' · '+b.tareas.filter(t=>!t.archivada).length+' tareas en la lista'+(b.tareas.some(t=>t.archivada)?' · '+b.tareas.filter(t=>t.archivada).length+' archivadas':''),()=>{
         seleccionarTablero(b);cerrarAsistente();view='tableros';save();render();scrollTo({top:0,behavior:'smooth'})})),
       ...notas.map(n=>resultado(n.titulo||'Nota sin título','Nota · prioridad '+(n.prioridad||'Normal').toLowerCase()+(n.prioridad==='Alta'?' · en Inicio':''),()=>{cerrarAsistente();view='notas';render();scrollTo({top:0,behavior:'smooth'})})),
       ...docs.map(d=>resultado(d.nombre,'Drive · '+tamanoTxt(d.tamano)+' · '+(d.autor||'Una integrante'),()=>{
@@ -2076,6 +2110,7 @@ function abrirAsistente(){const p=asistentePanel;
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde se guardan mis tableros?'}),el('p',{textContent:'Los personales, en tu cuenta en la nube; verás “Guardado en la nube ✓” arriba. Los compartidos se guardan para tu sala y todo tu equipo los edita en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde veo mi agenda?'}),el('p',{textContent:'En Calendario: ves el mes completo, tocas un día y ves su agenda, además de tus próximas fechas, vencidas y tareas sin fecha. Ahí mismo puedes agregar una tarea para el día elegido.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo asigno una tarea?'}),el('p',{textContent:'Al crear o editar la tarea toca una o varias integrantes de tu equipo. Quienes entren a tu sala con tu código aparecen solas en Equipo con su nombre; si falta alguien sin cuenta, agrégala ahí mismo.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Dónde quedan las tareas hechas?'}),el('p',{textContent:'Al marcar una tarea como Hecha se archiva: sale de la lista de tu tablero y queda en Tareas archivadas, abajo del tablero. Ahí tocas Ver archivadas y Restaurar para regresarla a la lista. Siguen contando para tu avance y tu productividad, y en tableros compartidos se refleja para todo tu equipo.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo comento en una tarea?'}),el('p',{textContent:'Toca Comentarios en la tarea, escribe y toca Comentar. En tableros compartidos tu equipo lo ve en tiempo real; en tus tableros personales solo tú. El botón muestra cuántos comentarios lleva la tarea.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo aparece mi equipo?'}),el('p',{textContent:'En Equipo crea el código de tu sala y compártelo. Cada integrante se registra gratis y entra con ese código en Equipo, Chat, Tableros o Drive: en ese momento aparece en tu equipo con su nombre y ya comparten chat, tableros y documentos en tiempo real. Registrarse sin entrar con el código no basta.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo sé si vieron mi mensaje?'}),el('p',{textContent:'En tus mensajes: una palomita es Enviado, dos palomitas es Entregado y dos palomitas verdes con Visto es que tu equipo ya lo leyó. Si son varias integrantes, te dice cuántas lo vieron. El botón Chat muestra un número con tus mensajes nuevos.'})),
