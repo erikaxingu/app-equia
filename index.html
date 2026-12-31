@@ -149,7 +149,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
 .videoControles .colgar{background:#c2183f;border-color:#c2183f;color:#fff;font-weight:800}
 .minutaTexto{width:100%;min-height:120px;resize:vertical}
 .minutaEstado{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-weight:600}.minutaEstado.grabando{border-color:#c0392b;color:#c0392b}.minutaBorrador{font-size:12.5px;color:var(--mut);margin:4px 0 0}
-.reunionMinuta{margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.reunionMinuta p{margin:5px 0 0;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere}.syncCal{border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}.syncCal h3{margin-top:0}.syncCal .opciones{display:grid;gap:2px;margin:8px 0}.syncCal .opciones label{margin:5px 0}.enlaceCal{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.pasosCal{margin:8px 0;padding-left:22px;color:var(--mut)}.pasosCal li{margin:5px 0}
+.reunionMinuta{margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.reunionMinuta p{margin:5px 0 0;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere}.syncCal{border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}.syncCal h3{margin-top:0}.syncCal .opciones{display:grid;gap:2px;margin:8px 0}.syncCal .opciones label{margin:5px 0}.enlaceCal{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.pasosCal{margin:8px 0;padding-left:22px;color:var(--mut)}.pasosCal li{margin:5px 0}.btnGrandeCal{display:flex;width:100%;min-height:58px;padding:14px 18px;border-radius:16px;font-size:18px;font-weight:800;margin:12px 0 6px;box-sizing:border-box}.syncCal details{margin-top:10px}.syncCal summary{cursor:pointer;font-weight:700;color:var(--mut);padding:6px 0}
 .acuerdoFila{display:grid;grid-template-columns:1fr;gap:6px;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:var(--soft)}
 #dlgLegal{width:min(640px,94vw);max-height:86vh;overflow:auto}#dlgLegal h4{margin:18px 0 4px}#dlgLegal p{color:var(--mut);margin:4px 0}
 .tema-op{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;min-height:44px}
@@ -3272,28 +3272,33 @@ function tarjetaSincronizarCalendario(contexto){
       'aria-label':'Enlace privado de suscripción iCal'});
     campo.onclick=()=>campo.select();
     resultado.replaceChildren(
-      el('label',{},'Tu enlace privado de suscripción',campo),
-      el('p',{className:'mut',textContent:'Guárdalo como una contraseña: quien lo tenga verá los eventos, reuniones y tareas que elegiste. Por seguridad no se puede volver a mostrar; si lo pierdes, regenera otro y el anterior dejará de servir.'}),
+      el('label',{},'Tu enlace privado',campo),
+      el('p',{className:'mut',textContent:'Guárdalo como una contraseña. No se vuelve a mostrar; si lo pierdes, regenera otro.'}),
       el('div',{className:'acts'},
-        el('a',{className:'btn pri',href:webcal,textContent:'Agregar en iPhone'}),
+        el('a',{className:'btn',href:webcal,textContent:'Agregar en iPhone'}),
         el('a',{className:'btn',target:'_blank',rel:'noopener',
           href:'https://calendar.google.com/calendar/r?cid='+encodeURIComponent(webcal),
-          textContent:'Agregar en Google Calendar'}),
+          textContent:'Google Calendar'}),
         btn('Copiar enlace',async()=>{try{await navigator.clipboard.writeText(enlace);
             aviso.textContent='Enlace copiado ✓'}catch{campo.select();
             aviso.textContent='Toca el enlace y cópialo.'}}),
         ...(navigator.share?[btn('Compartir',async()=>{
           try{await navigator.share({title:'Calendario EquIA',url:enlace})}catch{}})] :[])),
       el('ol',{className:'pasosCal'},
-        el('li',{textContent:'iPhone: toca Agregar en iPhone y acepta la suscripción. Si no abre, ve a Ajustes → Calendario → Cuentas → Agregar cuenta → Otra → Agregar calendario suscrito y pega el enlace.'}),
-        el('li',{textContent:'Google Calendar: toca Agregar en Google Calendar, inicia sesión y acepta agregar el calendario. En Android puede tardar en aparecer y debes activar su sincronización en la app Calendario.'})))};
+        el('li',{textContent:'iPhone: si no abre, Ajustes → Calendario → Cuentas → Agregar cuenta → Otra → Agregar calendario suscrito y pega el enlace.'}),
+        el('li',{textContent:'Android: acepta en Google Calendar y activa la sincronización en tu app Calendario. Puede tardar en aparecer.'})))};
   pintarEnlace(calSyncEnlace);
-  const crear=btn(calSync?'Regenerar enlace seguro':'Crear enlace de suscripción',async()=>{
-    if(!sb||!sessionUser){aviso.textContent='Inicia sesión para crear tu suscripción.';return}
+  const esIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)
+    ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const destinoCal=enlace=>esIOS?enlace.replace(/^https:/,'webcal:')
+    :'https://calendar.google.com/calendar/r?cid='
+      +encodeURIComponent(enlace.replace(/^https:/,'webcal:'));
+  const crearSuscripcion=async(abrir)=>{
+    if(!sb||!sessionUser){aviso.textContent='Inicia sesión primero.';return null}
     const o=opciones();
     if(!o.equipo&&!o.privados&&!o.tareas&&!o.tareasEquipo){
-      aviso.textContent='Elige al menos una cosa para sincronizar.';return}
-    crear.disabled=true;aviso.textContent='Creando tu enlace seguro…';
+      aviso.textContent='Elige al menos una cosa para sincronizar.';return null}
+    aviso.textContent='Un momento…';
     try{
       const token=generarTokenVideo();
       const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Merida'}catch{return'America/Merida'}})();
@@ -3307,13 +3312,19 @@ function tarjetaSincronizarCalendario(contexto){
         incluir_tareas:o.tareas,incluir_tareas_equipo:o.tareasEquipo,
         zona_horaria:tz}).select(COLS_CAL_SYNC).single();
       if(error)throw error;
-      calSync=data;calSyncSala=sala;calSyncCargada=true;calSyncEstado='';
+      calSync=data;calSyncSala=sala;calSyncCargada=true;
       calSyncEnlace=CAL_SYNC_BASE+token+'.ics';
-      aviso.textContent='Suscripción lista ✓ Agrega el enlace en iPhone o Google Calendar.';
+      calSyncEstado='Listo ✓ Si no se abrió tu calendario, toca el botón otra vez y acepta.';
+      const enlace=calSyncEnlace;
       render();
+      if(abrir)location.href=destinoCal(enlace);
+      return enlace;
     }catch(err){console.warn('Suscripción calendario:',err?.message||err);
-      aviso.textContent='No se pudo crear la suscripción. Revisa tu conexión e inténtalo otra vez.';
-      crear.disabled=false}},'pri');
+      aviso.textContent='No se pudo. Revisa tu conexión e inténtalo otra vez.';
+      return null}};
+  const crear=btn(calSync?'Regenerar enlace':'Crear enlace',async()=>{
+    crear.disabled=true;
+    if(!await crearSuscripcion(false))crear.disabled=false});
   const revocar=calSync?btn('Revocar suscripción',async()=>{
     if(!confirm('¿Revocar tu suscripción? El enlace dejará de actualizar tu calendario. Los eventos ya descargados pueden quedarse hasta que Apple o Google refresquen o quites el calendario suscrito.'))return;
     revocar.disabled=true;aviso.textContent='Revocando…';
@@ -3332,20 +3343,36 @@ function tarjetaSincronizarCalendario(contexto){
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     aviso.textContent='Archivo .ics exportado. Es una foto de hoy: no se actualiza solo.'});
+  const yaAgregado=!!(calSync&&calSync.ultimo_acceso_en&&!calSyncEnlace);
+  const botonGrande=calSyncEnlace
+    ?el('a',{className:'btn pri btnGrandeCal',href:destinoCal(calSyncEnlace),
+        ...(esIOS?{}:{target:'_blank',rel:'noopener'}),
+        textContent:'Agregar al calendario'})
+    :btn('Agregar al calendario',async()=>{
+        if(yaAgregado&&!confirm('Ya está en tu calendario. ¿Crear un enlace nuevo para agregarlo otra vez? El anterior dejará de actualizarse.'))return;
+        botonGrande.disabled=true;botonGrande.textContent='Un momento…';
+        if(!await crearSuscripcion(true)){
+          botonGrande.disabled=false;botonGrande.textContent='Agregar al calendario'}},
+      'pri btnGrandeCal');
   return el('section',{className:'card syncCal',id:'sincronizarCalendario'},
     el('h3',{textContent:'Calendario de mi teléfono'}),
-    el('p',{className:'mut',textContent:'Sincroniza tus eventos, reuniones y tareas con iPhone o Google Calendar mediante una suscripción iCal privada. EquIA actualiza el enlace en cuanto cambian tus datos, pero Apple y Google deciden cada cuánto lo revisan: un cambio puede tardar horas en verse en tu teléfono, no es instantáneo.'}),
-    calSync?el('p',{},el('b',{textContent:'Suscripción activa'}),
-      el('span',{className:'mut',textContent:' · creada '+fechaHoraTxt(calSync.creada_en)
-        +(calSync.ultimo_acceso_en?' · última revisión de tu calendario '+fechaHoraTxt(calSync.ultimo_acceso_en):' · tu calendario aún no la revisa')
-        +' · zona '+(calSync.zona_horaria||'local')})):null,
-    el('div',{className:'opciones'},equipo.fila,privados.fila,tareas.fila,tareasEquipo.fila),
-    el('p',{className:'mut',textContent:calSync&&!calSyncEnlace
-      ?'Tu enlace no se vuelve a mostrar por seguridad. Si ya lo agregaste, sigue funcionando. Para verlo otra vez o cambiar qué se sincroniza, regenera el enlace: el anterior dejará de servir.'
-      :'Elige qué quieres ver en tu teléfono y crea tu enlace. Tus eventos privados solo van a tu calendario personal; tu equipo sigue viendo solo “Ocupado”.'}),
-    el('div',{className:'acts'},crear,exportar,...(revocar?[revocar]:[])),
-    resultado,aviso,
-    el('p',{className:'mut',textContent:'Exportar .ics sirve para importar una sola vez. Para que se actualice, usa la suscripción.'}))}
+    el('p',{className:'mut',textContent:yaAgregado
+      ?'✓ Ya está en tu calendario. Se actualiza solo.'
+      :'Tus reuniones, eventos y tareas, en tu teléfono.'}),
+    botonGrande,
+    yaAgregado?null:el('p',{className:'mut',textContent:'Toca el botón y acepta. Ya queda sincronizado.'}),
+    aviso,
+    el('details',{},
+      el('summary',{textContent:'Opciones avanzadas'}),
+      calSync?el('p',{className:'mut',textContent:'Suscripción activa · creada '
+        +fechaHoraTxt(calSync.creada_en)
+        +(calSync.ultimo_acceso_en?' · tu calendario la revisó '+fechaHoraTxt(calSync.ultimo_acceso_en):' · tu calendario aún no la revisa')
+        +' · zona '+(calSync.zona_horaria||'local')}):null,
+      el('p',{className:'mut',textContent:'Qué se sincroniza. Tus eventos privados solo van a tu teléfono; tu equipo sigue viendo solo “Ocupado”. Para aplicar un cambio, regenera el enlace.'}),
+      el('div',{className:'opciones'},equipo.fila,privados.fila,tareas.fila,tareasEquipo.fila),
+      el('div',{className:'acts'},crear,exportar,...(revocar?[revocar]:[])),
+      resultado,
+      el('p',{className:'mut',textContent:'Apple y Google deciden cada cuánto actualizan: un cambio puede tardar horas en verse. Exportar .ics es una sola vez, no se actualiza.'})))}
 
 function vistaCalendario(c){
   if(db.chatSala&&compartidosSala!==db.chatSala){compartidosSala=db.chatSala;
@@ -4571,7 +4598,7 @@ function abrirAsistente(){const p=asistentePanel;
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde se guardan mis tableros?'}),el('p',{textContent:'Los personales, en tu cuenta en la nube; verás “Guardado en la nube ✓” arriba. Los compartidos y los proyectos se guardan para tu sala y todo tu equipo los edita en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde veo mi agenda?'}),el('p',{textContent:'En Calendario: la agenda es pública para tu equipo y los eventos públicos los ven todas las integrantes de tu sala. Al crear o editar un evento con + Evento puedes marcarlo Privado: tú ves todo el detalle en tu calendario personal y tu equipo solo ve “Ocupado” con la fecha y la hora. Filtra por integrante para ver la agenda de cada quien o la de todas. También ves el mes completo, la agenda de cada día, próximas fechas, vencidas y tareas sin fecha.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde creo mis reuniones y minutas?'}),el('p',{textContent:'En el módulo Reuniones: toca + Nueva reunión, agenda fecha y hora e invita a tu equipo. Nace pública con videollamada dentro de EquIA, se agrega en automático a tu Calendario y ahí mismo ves próximas, pasadas, invitadas, clientes y la minuta. Si una reunión quedó privada, no tendrá videollamada ni enlace para clientes: en su tarjeta toca Convertir en reunión pública con videollamada.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cómo sincronizo EquIA con el calendario de mi teléfono?'}),el('p',{textContent:'En Calendario o Reuniones, en Calendario de mi teléfono, elige qué quieres ver y crea tu enlace privado de suscripción iCal. Toca Agregar en iPhone o Agregar en Google Calendar. EquIA actualiza el enlace al cambiar tus datos, pero Apple y Google deciden cada cuánto revisarlo: puede tardar horas en verse un cambio. Exportar .ics es solo una foto del momento. Guarda tu enlace como una contraseña y revócalo si se comparte por error.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo sincronizo EquIA con el calendario de mi teléfono?'}),el('p',{textContent:'En Calendario o Reuniones, toca el botón grande Agregar al calendario y acepta. Ya queda sincronizado; Apple y Google pueden tardar horas en mostrar un cambio. En Opciones avanzadas eliges qué se sincroniza, exportas .ics o revocas el enlace.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Puedo hacer la videollamada dentro de EquIA?'}),el('p',{textContent:'Sí. En una reunión pública toca “Videollamada en EquIA”: se abre dentro de la app con tu cámara y micrófono, tu nombre y botón Colgar; tu equipo entra desde la misma reunión. Es sin costo y solo entra tu sala y las clientes que invites con enlace. Si una red cerrada no conecta, usa el enlace externo de Meet, Zoom o Teams de la reunión. En la misma pantalla llevas la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardar y exportar. La minuta se autoguardará sola en tu teléfono y con tu equipo aunque cuelgues o cierres. La transcripción gratis depende del navegador (Chrome o Edge sí; en iPhone puede cortarse durante la videollamada y ahí dictas con el micrófono de tu teclado) y solo escucha el micrófono de ese dispositivo, no la voz remota.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Puedo invitar clientes a la videollamada?'}),el('p',{textContent:'Sí, sin cuenta. En la reunión pública con videollamada toca “Invitar clientes”, elige cuánto dura el enlace y cópialo o mándalo por WhatsApp. Tu clienta solo escribe su nombre y entra a esa videollamada: no ve tu equipo, tu chat, tus documentos ni tus datos. El enlace vence cuando elegiste y lo puedes revocar en la misma pantalla; al revocarlo ya no sirve para entrar otra vez.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo asigno una tarea?'}),el('p',{textContent:'Al crear o editar la tarea toca una o varias integrantes de tu equipo. Quienes entren a tu sala con tu código aparecen solas en Equipo con su nombre; si falta alguien sin cuenta, agrégala ahí mismo.'})),
