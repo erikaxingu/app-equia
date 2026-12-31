@@ -182,7 +182,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿Puedo subir documentos para mi equipo?</summary><p>Sí. En Drive subes PDF, ZIP y otros documentos de hasta 25 MB por archivo. Solo las integrantes de tu sala pueden verlos y descargarlos.</p></details>
   <details class="card"><summary>¿Puedo poner mi foto y mi perfil?</summary><p>Sí. En tu Perfil tocas Subir mi foto y eliges una imagen de tu teléfono; tu foto se ve junto a tu nombre en el chat y en Equipo. Ahí mismo puedes poner tu puesto, tu fecha de cumpleaños, tus hobbies, tu bebida y snacks favoritos, tu libro y película favoritos, tus mascotas y una bio corta: se ven en Equipo y al tocar su foto o su nombre en el chat o en Equipo, solo para las integrantes de tu sala. Deja vacío lo que no quieras compartir y cámbialo cuando quieras.</p></details>
   <details class="card"><summary>¿EquIA me avisa del chat y de mis tareas?</summary><p>Sí. Primero agrega EquIA a tu pantalla de inicio y ábrela desde ahí; en tu Perfil activas las notificaciones y eliges qué quieres recibir: mensajes del chat, documentos nuevos, cambios en tableros y tareas compartidas, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas. Si la abres en el navegador, EquIA te muestra el aviso con los pasos para instalarla.</p></details>
-  <details class="card"><summary>¿Cómo se calcula la calificación de productividad?</summary><p>De 0 a 100, con los últimos 30 días: 70 puntos por tareas hechas en tiempo y forma (hecha tarde vale la mitad y vencida sin hacer no suma), 15 por tu avance de tareas hechas y 15 por usar EquIA (días activa y minutos en la última semana). La ves en Inicio, en Equipo y en el perfil de cada integrante de tu sala.</p></details>
+  <details class="card"><summary>¿Cómo se calcula la calificación de productividad?</summary><p>De 0 a 100, con los últimos 30 días: 70 puntos por tareas hechas en tiempo y forma (hecha tarde vale la mitad y vencida sin hacer no suma), 15 por tu avance de tareas hechas y 15 por usar EquIA (días activa y minutos en la última semana). Es pública para todo tu equipo: cada quien ve la suya y la de todas en Inicio, en Equipo y en el perfil de cada integrante de tu sala.</p></details>
   <details class="card"><summary>¿Cómo pido ayuda?</summary><p>Con el botón de Soporte de esta página o desde tu Perfil dentro de la app.</p></details>
 
   <h2>Soporte</h2>
@@ -727,8 +727,13 @@ function iniciarUso(){if(!sessionUser)return;
     minutos++;registrarUso(1,false);if(minutos%5===0)save()},60000)}
 function calcularProductividad(nombre,uid){
   const hoyIso=hoy(),hace30=isoHace(30),hace6=isoHace(6);
-  const asignadas=nombre?todas().filter(t=>listaResponsables(t.r)
-    .some(r=>coincideNombre(r,nombre)||(uid&&uid===sessionUser?.id&&claveNombre(r)==='yo'))):[];
+  const miembro=uid?miembroDe(uid):null;
+  const alias=[nombre,miembro?.nombre,miembro?.correo,
+    uid&&uid===sessionUser?.id?db.perfil?.nombre:null,
+    uid&&uid===sessionUser?.id?sessionUser?.email:null].filter(Boolean);
+  const asignadas=alias.length?todas().filter(t=>listaResponsables(t.r)
+    .some(r=>alias.some(a=>coincideNombre(r,a)||claveNombre(r)===claveNombre(a))||
+      (uid&&uid===sessionUser?.id&&claveNombre(r)==='yo'))):[];
   const hechas=asignadas.filter(t=>t.e===3);
   const evaluables=asignadas.filter(t=>fechaValida(t.f)&&t.f<=hoyIso&&
     (t.f>=hace30||(fechaValida(t.hechaEn)&&t.hechaEn>=hace30)));
@@ -756,13 +761,17 @@ function calcularProductividad(nombre,uid){
   const sinDatos=tiempo===null&&avance===null;
   const total=sinDatos?null:Math.round(puntos/maximo*100);
   const nivel=total===null?'En formación':total>=85?'Excelente':total>=70?'Muy bien':total>=50?'En marcha':'A retomar';
-  return{total,nivel,partes,sinDatos,asignadas:asignadas.length,hechas:hechas.length,
+  const proximas=asignadas.filter(t=>t.e<3&&fechaValida(t.f)&&t.f>hoyIso).length;
+  const sinFecha=asignadas.filter(t=>t.e<3&&!fechaValida(t.f)).length;
+  return{total,nivel,partes,sinDatos,asignadas:asignadas.length,hechas:hechas.length,proximas,sinFecha,
     evaluables:evaluables.length,aTiempo,tarde,sinRegistro,vencidasSinHacer,
     diasActiva,minutosSemana,sesionesSemana,tiempo,avance,uso}}
 function bloqueProductividad(nombre,uid){const p=calcularProductividad(nombre,uid);
   if(p.sinDatos)return el('div',{},el('span',{className:'prodTag',
     textContent:'Productividad en formación'}),
-    el('div',{},el('small',{textContent:'Se calcula con sus tareas hechas en tiempo y forma y su uso de EquIA.'})));
+    el('div',{},el('small',{textContent:p.asignadas
+      ?p.asignadas+(p.asignadas===1?' tarea asignada':' tareas asignadas')+' · '+p.proximas+' próximas · '+p.sinFecha+' sin fecha. Su calificación aparece cuando una tarea venza o la marque hecha.'
+      :'Sin tareas asignadas todavía. Su calificación aparece con sus tareas hechas en tiempo y forma y su uso de EquIA.'})));
   return el('div',{},el('span',{className:'prodTag',
       textContent:'Productividad '+p.total+' de 100 · '+p.nivel}),
     el('div',{},el('small',{textContent:p.aTiempo+' a tiempo · '+p.tarde+' tarde · '+
@@ -772,7 +781,15 @@ function tarjetaProductividad(nombre,uid,enModal){const p=calcularProductividad(
   const soyYo=uid&&uid===sessionUser?.id;
   if(p.sinDatos)return el('div',{className:enModal?'':'card'},
     el('h3',{textContent:soyYo?'Mi productividad':'Productividad'}),
-    el('p',{className:'mut',textContent:'En formación. Tu calificación se calcula con tus tareas hechas en tiempo y forma y tu uso de EquIA: asigna tareas con fecha límite y márcalas hechas.'}));
+    el('p',{className:'mut',textContent:'En formación. '+(p.asignadas
+      ?(soyYo?'Tienes ':'Tiene ')+p.asignadas+(p.asignadas===1?' tarea asignada':' tareas asignadas')+': '+p.proximas+' próximas con fecha futura y '+p.sinFecha+' sin fecha. Todavía ninguna venció ni está marcada hecha, por eso aún no hay calificación; aparece en cuanto una tarea venza o se marque hecha.'
+      :(soyYo?'Tu calificación se calcula con tus tareas hechas en tiempo y forma y tu uso de EquIA: asigna tareas con fecha límite y márcalas hechas.'
+        :'Su calificación se calcula con sus tareas hechas en tiempo y forma y su uso de EquIA.'))}),
+    ...p.partes.map(([etiqueta,pts,max])=>{const barra=el('i');
+      barra.style.width=Math.round(pts/max*100)+'%';
+      return el('div',{className:'prodFila'},
+        el('small',{textContent:etiqueta+': '+Math.round(pts)+' de '+max+' puntos'}),
+        el('div',{className:'bar'},barra))}));
   return el('div',{className:enModal?'':'card'},
     el('div',{className:'prodCab'},
       el('span',{className:'prodNum'},String(p.total),el('small',{textContent:' / 100'})),
@@ -1481,7 +1498,7 @@ function vistaEquipo(c){const ts=todas(),sala=db.chatSala;refrescarUsoSiViejo();
             ...(info.mascotas?[el('div',{},el('b',{textContent:'Mascotas: '}),info.mascotas)]:[]))]
         :[]),
       el('div',{},el('small',{textContent:suyas.length+' tareas · '+hechas+' hechas · '+suyas.filter(t=>t.e===2).length+' atoradas'+(extra?' · '+extra:'')})),
-      ...(miembro?[bloqueProductividad(nombre,miembro.user_id)]:[]),
+      bloqueProductividad(nombre,miembro?miembro.user_id:null),
       ...(suyas.filter(t=>t.e<3).slice(0,5).map(t=>el('div',{className:'mut',textContent:'· '+t.t+' ('+E[t.e]+')'}))),
       ...(quitable?[el('div',{className:'row'},btn('Quitar del equipo',()=>{
         if(confirm('¿Quitar a '+nombre+' de tu equipo? Sus tareas conservan su nombre.')){
@@ -1983,7 +2000,7 @@ function abrirAsistente(){const p=asistentePanel;
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo aparece mi equipo?'}),el('p',{textContent:'En Equipo crea el código de tu sala y compártelo. Cada integrante se registra gratis y entra con ese código en Equipo, Chat, Tableros o Drive: en ese momento aparece en tu equipo con su nombre y ya comparten chat, tableros y documentos en tiempo real. Registrarse sin entrar con el código no basta.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo sé si vieron mi mensaje?'}),el('p',{textContent:'En tus mensajes: una palomita es Enviado, dos palomitas es Entregado y dos palomitas verdes con Visto es que tu equipo ya lo leyó. Si son varias integrantes, te dice cuántas lo vieron. El botón Chat muestra un número con tus mensajes nuevos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo pongo mi foto y mi perfil?'}),el('p',{textContent:'En Perfil, en Mi foto, toca Subir mi foto y elige una imagen de tu teléfono: se ve junto a tu nombre en el chat y en Equipo. En Mis datos puedes poner tu puesto, fecha de cumpleaños, hobbies, bebida y snacks favoritos, libro y película favoritos, mascotas y una bio corta; se ven en Equipo y al tocar tu foto o tu nombre en el chat o en Equipo, solo para tu sala. Deja vacío lo que no quieras compartir.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cómo se calcula mi productividad?'}),el('p',{textContent:'De 0 a 100 con los últimos 30 días: 70 puntos por tareas hechas en tiempo y forma (hecha tarde vale la mitad), 15 por tu avance de tareas hechas y 15 por usar EquIA en la última semana. La ves en Inicio, en Equipo y en el perfil de cada integrante.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo se calcula mi productividad?'}),el('p',{textContent:'De 0 a 100 con los últimos 30 días: 70 puntos por tareas hechas en tiempo y forma (hecha tarde vale la mitad), 15 por tu avance de tareas hechas y 15 por usar EquIA en la última semana. Es pública para todo tu equipo: ves la tuya y la de todas en Inicio, en Equipo y en el perfil de cada integrante.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'Si estás en el navegador, EquIA te muestra arriba el aviso para instalarla en tu inicio: en iPhone toca Compartir y Agregar a pantalla de inicio, y ábrela desde el icono nuevo. Ya instalada, en Perfil, en Notificaciones, toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA.'})),
     el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'}),
