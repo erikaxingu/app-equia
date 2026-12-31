@@ -623,10 +623,34 @@ function vistaChat(c){const sala=db.chatSala;
             .eq('sala',sala).eq('user_id',sessionUser.id);
           desconectarChat();db.chatSala='';db.modoTablero='personal';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();chatMensajes=[];chatCargadaSala='';chatBorrador='';save();render()}))));
   requestAnimationFrame(()=>{lista.scrollTop=lista.scrollHeight})}
+function tarjetaInvitarEquipo(){const sala=db.chatSala,msg=el('p',{className:'msg'});
+  if(!sala){const codigo=el('input',{placeholder:'Código de la sala, por ejemplo EQUIA-ABC123',autocomplete:'off'});
+    codigo.style.textTransform='uppercase';
+    return el('div',{className:'card'},el('b',{textContent:'Invita a tu equipo a EquIA'}),
+      el('p',{className:'mut',textContent:'Agregar un nombre aquí solo sirve para asignar tareas. Para que una integrante entre de verdad, crea el código de tu sala y compárteselo: se registra gratis en EquIA, entra a Equipo, Chat o Tableros, pega el código y ya comparten chat y tableros compartidos en tiempo real.'}),
+      el('label',{},'Código de la sala',codigo),
+      el('div',{className:'acts'},
+        btn('Crear código nuevo',()=>{codigo.value=generarCodigoSala();entrarSala(codigo.value,msg)},'pri'),
+        btn('Entrar con un código',()=>entrarSala(codigo.value,msg))),
+      msg)}
+  const invitacion='Te invito a mi equipo en EquIA. Regístrate gratis en https://app-equia.pages.dev/ y entra a Equipo, Chat o Tableros con este código de sala: '+sala;
+  const copiar=async(texto,ok)=>{try{await navigator.clipboard.writeText(texto);msg.textContent=ok}
+    catch{msg.textContent='Tu código es '+sala}};
+  return el('div',{className:'card'},el('b',{textContent:'Invita a tu equipo a EquIA'}),
+    el('p',{},el('span',{className:'mut',textContent:'Código de tu sala '}),
+      el('span',{className:'codigoSala',textContent:sala})),
+    el('p',{className:'mut',textContent:'Compártelo con cada integrante: se registra gratis en EquIA, entra a Equipo, Chat o Tableros, pega este código y ya comparten chat y tableros compartidos en tiempo real. Agregar un nombre abajo solo sirve para asignar tareas.'}),
+    el('div',{className:'acts'},
+      btn('Copiar código',()=>copiar(sala,'Código copiado.'),'pri'),
+      btn('Copiar invitación',()=>copiar(invitacion,'Invitación copiada. Pégala donde quieras.')),
+      ...(navigator.share?[btn('Compartir invitación',async()=>{
+        try{await navigator.share({title:'EquIA',text:invitacion})}catch{}} )]:[])),
+    msg)}
 function vistaEquipo(c){const ts=todas();
   const nombres=[...new Set([...db.equipo,...ts.map(t=>t.r).filter(Boolean)])];
   const nuevo=el('input',{placeholder:'Nombre de la integrante'});
   c.replaceChildren(el('h2',{textContent:'Mi equipo'}),
+    tarjetaInvitarEquipo(),
     el('p',{className:'mut',textContent:'Las responsables de tus tareas. Al crear una tarea puedes elegirlas o escribir un nombre nuevo.'}),
     el('div',{className:'row'},el('span',{style:'flex:1;min-width:200px'},nuevo),
       btn('+ Agregar',()=>{const n=nuevo.value.trim();if(!n)return;
