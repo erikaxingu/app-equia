@@ -284,6 +284,8 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
 .tarjetaGrande{max-width:520px;margin:12px auto}
 .contactoTarjeta{display:flex;gap:12px;align-items:flex-start}.contactoTarjeta .info{flex:1;min-width:0}.contactoTarjeta input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:none;margin-top:4px}
 .colaTarjeta{border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}
+.waQrCaja{text-align:center}.waQrCaja img{width:min(280px,80vw);height:auto;border-radius:18px;border:2px solid var(--softline);background:#fff;padding:10px;box-sizing:border-box}
+.waQrEstado{display:inline-block;border-radius:999px;padding:4px 12px;background:var(--soft);border:1px solid var(--softline);color:var(--softink);font-weight:800;font-size:13px}
 .progresoTarjetas{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.progresoTarjetas i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac))}
 .etiquetaFecha{display:inline-block;border-radius:999px;padding:2px 10px;background:var(--soft);border:1px solid var(--softline);color:var(--softink);font-size:12px;font-weight:800}
 .mencion{background:var(--ac2,#f3d9e2);border-radius:6px;padding:0 4px;font-weight:800}
@@ -455,7 +457,7 @@ const vistaParam=new URLSearchParams(location.search).get('vista');
    no viaje en registros del servidor. Solo da acceso a una reunión. */
 const tokenInvitada=(()=>{try{const t=new URLSearchParams(location.hash.slice(1)).get('reunion')||'';
   return /^[a-f0-9]{32,64}$/.test(t)?t:''}catch{return''}})();
-let sessionUser=null,authMode='registro',view=['inicio','buscar','proyectos','ventas','crm','tableros','calendario','reuniones','notas','tarjetas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
+let sessionUser=null,authMode='registro',view=['inicio','buscar','proyectos','ventas','crm','tableros','calendario','reuniones','notas','tarjetas','whatsapp','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
 let chatLecturas={},chatLecturasSala='';
 let equipoAviso='';
@@ -476,6 +478,8 @@ let calSync=null,calSyncSala='',calSyncCargada=false,calSyncEstado='',calSyncEnl
 let ventas=[],objetivosVentas=[],planTrabajo=[],ventasSala='',ventasCargadas=false,ventasEstado='',ventasMes='',ventasFiltroApp='Todas',ventasFiltroPersona='Todas';
 let integraciones=[],integracionesSala='',integracionesEstado='',apiTokens=[],apiTokensEstado='';
 let tarjetasDiseno='cumpleanos-1',tarjetasSeleccion=new Set(),tarjetasCanal='whatsapp',tarjetasCampanaId='',tarjetasTitulo='',tarjetasMensaje='',tarjetasBusqueda='';
+let waQr={status:'sin_servicio',qr:null,pairingCode:null,phone:null,daily:null,error:'',cargando:false,enviando:false},waQrTimer=null;
+let waSeleccion=new Set(),waListaId='',waBusqueda='';
 /* Planes EquIA: precio mensual por equipo/sala, no por usuaria. */
 const PLANES_EQUIA={
  freelance:{nombre:'Freelance',limite:3,mensual:99,linkMensual:'https://mpago.la/1UJt1qD'},
@@ -494,6 +498,14 @@ for(const k of['logo','foto']){const v=db.tarjetas.config[k];db.tarjetas.config[
 db.tarjetas.contactos=(Array.isArray(db.tarjetas.contactos)?db.tarjetas.contactos:[]).filter(x=>x&&typeof x==='object'&&txtSeguro(x.nombre)).map(x=>({id:txtSeguro(x.id)||('ct'+Math.random().toString(36).slice(2,10)),nombre:txtSeguro(x.nombre).trim().slice(0,120),tipo:['equipo','clienta','otra'].includes(x.tipo)?x.tipo:'clienta',telefono:txtSeguro(x.telefono).replace(/[^+0-9]/g,'').slice(0,20),correo:txtSeguro(x.correo).trim().toLowerCase().slice(0,160),cumpleanos:fechaSegura(x.cumpleanos),aniversario:fechaSegura(x.aniversario),nota:txtSeguro(x.nota).trim().slice(0,240),foto:(typeof x.foto==='string'&&x.foto.startsWith('data:image/')&&x.foto.length<300000)?x.foto:'',origen:txtSeguro(x.origen).slice(0,40)})).slice(0,1000);
 db.tarjetas.campanas=(Array.isArray(db.tarjetas.campanas)?db.tarjetas.campanas:[]).filter(x=>x&&typeof x==='object').map(x=>({id:txtSeguro(x.id)||('cp'+Math.random().toString(36).slice(2,10)),diseno:txtSeguro(x.diseno).slice(0,60),categoria:txtSeguro(x.categoria).slice(0,60),titulo:txtSeguro(x.titulo).slice(0,180),mensaje:txtSeguro(x.mensaje).slice(0,1600),canal:['whatsapp','correo'].includes(x.canal)?x.canal:'whatsapp',programada:typeof x.programada==='string'?x.programada.slice(0,30):'',creada:typeof x.creada==='string'?x.creada:'',config:(x.config&&typeof x.config==='object')?{remitente:txtSeguro(x.config.remitente).slice(0,100),negocio:txtSeguro(x.config.negocio).slice(0,100),firma:txtSeguro(x.config.firma).slice(0,140),logo:(typeof x.config.logo==='string'&&x.config.logo.startsWith('data:image/')&&x.config.logo.length<700000)?x.config.logo:'',foto:(typeof x.config.foto==='string'&&x.config.foto.startsWith('data:image/')&&x.config.foto.length<700000)?x.config.foto:''}:{remitente:'',negocio:'',firma:'',logo:'',foto:''},destinatarias:(Array.isArray(x.destinatarias)?x.destinatarias:[]).filter(d=>d&&typeof d==='object'&&txtSeguro(d.nombre)).map(d=>({id:txtSeguro(d.id)||('dt'+Math.random().toString(36).slice(2,10)),contactoId:txtSeguro(d.contactoId).slice(0,80),nombre:txtSeguro(d.nombre).trim().slice(0,120),tipo:txtSeguro(d.tipo).slice(0,30),telefono:txtSeguro(d.telefono).replace(/[^+0-9]/g,'').slice(0,20),correo:txtSeguro(d.correo).trim().toLowerCase().slice(0,160),estado:['pendiente','abierta','enviada','omitida'].includes(d.estado)?d.estado:'pendiente',enviadaEn:typeof d.enviadaEn==='string'?d.enviadaEn:''})).slice(0,1000)})).slice(0,200);
 db.tarjetas.whatsappRegistros=(Array.isArray(db.tarjetas.whatsappRegistros)?db.tarjetas.whatsappRegistros:[]).filter(x=>x&&typeof x==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(x.fecha||'')&&txtSeguro(x.clave)).map(x=>({fecha:x.fecha,clave:txtSeguro(x.clave).slice(0,160)})).slice(-500);
+db.tarjetas.whatsappQR=(db.tarjetas.whatsappQR&&typeof db.tarjetas.whatsappQR==='object')?db.tarjetas.whatsappQR:{};
+db.tarjetas.whatsappQR.url=(()=>{const u=txtSeguro(db.tarjetas.whatsappQR.url).trim().replace(/\/+$/,'').slice(0,200);
+ try{const x=new URL(u);return(x.protocol==='https:'||((x.hostname==='localhost'||x.hostname==='127.0.0.1')&&x.protocol==='http:'))?u:''}catch{return ''}})();
+db.whatsapp=(db.whatsapp&&typeof db.whatsapp==='object')?db.whatsapp:{};
+db.whatsapp.mensaje=txtSeguro(db.whatsapp.mensaje).slice(0,1600);
+db.whatsapp.imagen=(typeof db.whatsapp.imagen==='string'&&db.whatsapp.imagen.startsWith('data:image/')&&db.whatsapp.imagen.length<900000)?db.whatsapp.imagen:'';
+db.whatsapp.listas=(Array.isArray(db.whatsapp.listas)?db.whatsapp.listas:[]).filter(x=>x&&typeof x==='object'&&txtSeguro(x.nombre)).map(x=>({id:txtSeguro(x.id)||('wl'+Math.random().toString(36).slice(2,10)),nombre:txtSeguro(x.nombre).trim().slice(0,80),contactoIds:(Array.isArray(x.contactoIds)?x.contactoIds:[]).map(id=>txtSeguro(id).slice(0,80)).filter(Boolean).slice(0,1000)})).slice(0,100);
+db.whatsapp.envios=(Array.isArray(db.whatsapp.envios)?db.whatsapp.envios:[]).filter(x=>x&&typeof x==='object').map(x=>({id:txtSeguro(x.id)||('we'+Math.random().toString(36).slice(2,10)),fecha:typeof x.fecha==='string'?x.fecha:'',mensaje:txtSeguro(x.mensaje).slice(0,1600),lista:txtSeguro(x.lista).slice(0,80),total:Math.max(0,+x.total||0),enviadas:Math.max(0,+x.enviadas||0)})).slice(0,100);
 db.crm=(Array.isArray(db.crm)?db.crm:[]).filter(x=>x&&typeof x==='object'&&txtSeguro(x.nombre))
  .map(x=>({id:txtSeguro(x.id)||('cl'+Math.random().toString(36).slice(2,10)),
   nombre:txtSeguro(x.nombre).trim().slice(0,120),empresa:txtSeguro(x.empresa).trim().slice(0,120),
@@ -591,6 +603,7 @@ ventas:'<svg viewBox="0 0 64 64"><path d="M10 54h44"/><path d="M14 44l10-12 8 7 
 reuniones:'<svg viewBox="0 0 64 64"><rect x="8" y="18" width="34" height="28" rx="7"/><path d="M42 28l14-8v24l-14-8" class="bl"/><circle cx="25" cy="32" r="6" class="pi"/></svg>',
 notas:'<svg viewBox="0 0 64 64"><path d="M14 8h36v30L36 52H14z" class="pif"/><path d="M50 38H36v14"/><path d="M22 22h20M22 31h14" class="bl"/></svg>',
 tarjetas:'<svg viewBox="0 0 64 64"><rect x="10" y="14" width="38" height="42" rx="6"/><path d="M18 24h22M18 33h16" class="pi"/><path d="M42 45c7-6 12-3 12 2 0 6-7 9-12 13-5-4-12-7-12-13 0-5 5-8 12-2z" class="bl"/></svg>',
+whatsapp:'<svg viewBox="0 0 64 64"><path d="M32 8a24 24 0 1 0 20 36L56 56l-3-13A24 24 0 0 0 32 8z"/><path d="M23 22c1 9 8 16 17 17l3-5-7-3-3 3c-3-2-5-4-6-7l3-3-3-7z" class="bl"/></svg>',
 buscar:'<svg viewBox="0 0 64 64"><circle cx="27" cy="27" r="16"/><path d="M39 39l14 14" class="pi"/><path d="M20 27h14M27 20v14" class="bl"/></svg>',
 crm:'<svg viewBox="0 0 64 64"><circle cx="24" cy="20" r="8"/><path d="M8 52c2-9 8-14 16-14s14 5 16 14"/><path d="M44 18c6-4 12 0 12 6 0 6-6 9-12 14-6-5-12-8-12-14 0-6 6-10 12-6z" class="bl"/></svg>',
 notificaciones:'<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4c8 2 12 8 12 18l3 12H13l3-12c0-10 4-16 12-18a4 4 0 0 1 4-4z"/><path d="M26 50a6 6 0 0 0 12 0" class="bl"/></svg>'};
@@ -673,7 +686,7 @@ const FEATURES=[
 ['chat','Chat del equipo','Habla con tu equipo en tiempo real, con aviso de mensajes nuevos y palomitas de entregado y visto.'],
 ['documentos','Drive del equipo','Sube PDF, ZIP y documentos para que tu sala los descargue cuando los necesite.'],
 ['notas','Notas y recordatorios','Crea notas por prioridad: las de prioridad Alta aparecen en tu Inicio como post-it; las normales y bajas viven solo en Notas.'],
-['tarjetas','Tarjetas para tu equipo y clientas','Tarjetas prediseñadas de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo y San Valentín. Personalízalas con tu nombre, negocio, logo o foto; elige contactos, programa la fecha y envía por WhatsApp o correo en una cola uno por uno, con historial y límite de 35 mensajes de WhatsApp al día por usuaria para cuidar tu número.'],
+['tarjetas','Tarjetas para tu equipo y clientas','Tarjetas prediseñadas de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo y San Valentín. Personalízalas con tu nombre, negocio, logo o foto; elige contactos, programa la fecha y conecta tu propio WhatsApp en el módulo WhatsApp para enviar la cola automáticamente, o envía uno por uno; historial y límite de 35 mensajes de WhatsApp al día por usuaria para cuidar tu número.'],
 ['notificaciones','Notificaciones','Avisos del chat, documentos, tu equipo y tus tareas vencidas o para hoy.'],
 ['nube','Respaldo en la nube','Tus tableros se guardan en tu cuenta y te acompañan en tus dispositivos.']];
 const ORDEN_PRINCIPAL=['proyectos','tableros','ventas'];
@@ -1355,7 +1368,7 @@ function tarjetaProductividad(nombre,uid,enModal){const p=calcularProductividad(
       ' minutos en EquIA esta semana. Hecha tarde vale la mitad.'}))}
 
 /* Vistas */
-const NAV=[['inicio','Inicio'],['buscar','Buscar'],['proyectos','Proyectos'],['ventas','Ventas'],['crm','Clientas'],['tableros','Tableros'],['calendario','Calendario'],['reuniones','Reuniones'],['notas','Notas'],['tarjetas','Tarjetas'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
+const NAV=[['inicio','Inicio'],['buscar','Buscar'],['proyectos','Proyectos'],['ventas','Ventas'],['crm','Clientas'],['tableros','Tableros'],['calendario','Calendario'],['reuniones','Reuniones'],['notas','Notas'],['tarjetas','Tarjetas'],['whatsapp','WhatsApp'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
 function renderNav(){$('#nav').replaceChildren(...NAV.map(([v,n])=>{
   const b=btn('',()=>{view=v;render()});const i=el('span',{className:'ico'});i.innerHTML=ico[v==='calendario'?'fechas':v];
   b.append(i,el('span',{textContent:n}));
@@ -1378,6 +1391,7 @@ function render(){renderNav();const c=$('#vista');
   if(view==='reuniones')return vistaReuniones(c);
   if(view==='notas')return vistaNotas(c);
   if(view==='tarjetas')return vistaTarjetas(c);
+  if(view==='whatsapp')return vistaWhatsapp(c);
   if(view==='chat')return vistaChat(c);
   if(view==='documentos')return vistaDocumentos(c);
   if(view==='equipo')return vistaEquipo(c);
@@ -1753,6 +1767,291 @@ function crearCampanaTarjetas(programada){
    telefono:c.telefono,correo:c.correo,estado:'pendiente',enviadaEn:''}))};
  campanasTarjetas().unshift(cp);tarjetasCampanaId=cp.id;save();render();
  requestAnimationFrame(()=>document.getElementById('colaTarjetas')?.scrollIntoView({behavior:'smooth',block:'start'}))}
+
+/* WhatsApp QR: cada usuaria conecta su propio celular escaneando el
+   código que genera el servicio Baileys (whatsapp-qr/). El token de
+   usuaria vive solo en este teléfono; la URL del servicio se guarda en
+   la cuenta. Sin servicio conectado, la cola sigue con wa.me. */
+const WA_QR_URL_DEFECTO='https://xgodz-2606-54c1-1-9ba--2c7-8f.run.pinggy-free.link';
+const waQrUrl=()=>{ensure();return db.tarjetas.whatsappQR?.url||WA_QR_URL_DEFECTO};
+const waQrTokenKey=()=>'equia_waqr_token_'+(sessionUser?.id||'');
+async function waQrToken(forzar=false){
+ let token=forzar?'':localStorage.getItem(waQrTokenKey())||'';
+ if(token)return token;
+ const{data}=await sb.auth.getSession();
+ const acceso=data?.session?.access_token;
+ if(!acceso)throw new Error('Vuelve a iniciar sesión en EquIA.');
+ const r=await fetch(waQrUrl()+'/v1/auth/token',{method:'POST',
+  headers:{'Content-Type':'application/json',Authorization:'Bearer '+acceso},body:'{}'});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.token)throw new Error(j.error||'El servicio no aceptó tu sesión de EquIA.');
+ localStorage.setItem(waQrTokenKey(),j.token);return j.token}
+async function waQrFetch(ruta,opciones={}){
+ if(!waQrUrl())throw new Error('Falta la dirección del servicio WhatsApp QR.');
+ let token=await waQrToken();
+ const hacer=()=>fetch(waQrUrl()+ruta,{...opciones,
+  headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(opciones.headers||{})}});
+ let r=await hacer();
+ if(r.status===401){token=await waQrToken(true);r=await hacer()}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw Object.assign(new Error(j.error||'El servicio WhatsApp QR no respondió.'),{daily:j.daily});
+ return j}
+function waQrAplicar(j){waQr={...waQr,status:j.status||'disconnected',qr:j.qr||null,pairingCode:j.pairingCode||null,
+ phone:j.phone||null,daily:j.daily||waQr.daily,error:j.lastError||'',cargando:false};
+ if(waQr.status==='waiting_qr'||waQr.status==='waiting_pairing'||waQr.status==='connecting'){
+  clearTimeout(waQrTimer);waQrTimer=setTimeout(()=>{if(view==='whatsapp'||view==='tarjetas')waQrRefrescar(false)},3000)}}
+async function waQrRefrescar(repintar=true){
+ if(!waQrUrl()){waQr.status='sin_servicio';if(repintar)render();return}
+ try{waQrAplicar(await waQrFetch('/v1/session'))}
+ catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
+ if(view==='whatsapp'||view==='tarjetas')render()}
+async function waQrConectar(){
+ waQr={...waQr,cargando:true,error:''};render();
+ try{waQrAplicar(await waQrFetch('/v1/session/connect',{method:'POST',body:'{}'}))}
+ catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
+ render()}
+async function waQrCodigoManual(telefono){
+ waQr={...waQr,cargando:true,error:''};render();
+ try{waQrAplicar(await waQrFetch('/v1/session/pair',{method:'POST',
+  body:JSON.stringify({phone:telefono})}))}
+ catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
+ render()}
+async function waQrDesconectar(){
+ if(!confirm('¿Desconectar tu WhatsApp de EquIA? Podrás volver a escanear el QR cuando quieras.'))return;
+ waQr={...waQr,cargando:true};render();
+ try{waQrAplicar(await waQrFetch('/v1/session/disconnect',{method:'POST',body:'{}'}))}
+ catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
+ render()}
+const blobABase64=blob=>new Promise((res,rej)=>{const r=new FileReader();
+ r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(blob)});
+async function enviarAutomaticoTarjeta(cp,dest,conImagen=true){
+ const tel=telefonoTarjeta(dest.telefono);
+ if(tel.length<10)throw new Error(dest.nombre+' no tiene WhatsApp válido.');
+ if(!registrarWhatsappTarjeta(cp,dest))throw new Error(avisoLimiteWhatsapp());
+ let imageBase64='';
+ if(conImagen){const blob=await imagenTarjetaBlob(cp,dest);
+  if(blob)imageBase64=await blobABase64(blob)}
+ const j=await waQrFetch('/v1/messages',{method:'POST',body:JSON.stringify({
+  to:tel,text:mensajeCompletoTarjeta(cp,dest),caption:mensajeCompletoTarjeta(cp,dest),
+  imageBase64,idempotencyKey:claveWhatsappTarjeta(cp,dest)})});
+ if(j.daily)waQr.daily=j.daily;
+ dest.estado='enviada';dest.enviadaEn=new Date().toISOString();save();return j}
+async function enviarColaAutomaticaTarjetas(cp){
+ if(waQr.enviando)return;
+ if(waQr.status!=='connected'){alert('Primero conecta tu WhatsApp escaneando el QR.');return}
+ const pendientes=cp.destinatarias.filter(d=>d.estado==='pendiente'||d.estado==='abierta');
+ if(!pendientes.length)return;
+ const quedan=whatsappHoyTarjetas().quedan;
+ if(!quedan){alert(avisoLimiteWhatsapp());return}
+ const lote=pendientes.slice(0,quedan);
+ if(!confirm('Se enviarán automáticamente '+lote.length+' tarjeta(s) desde tu WhatsApp, una cada 12 segundos para cuidar tu número.'+
+  (pendientes.length>lote.length?' El resto queda en pausa hasta mañana.':'')+' ¿Empezar?'))return;
+ waQr.enviando=true;render();let enviadas=0;
+ for(const dest of lote){
+  try{await enviarAutomaticoTarjeta(cp,dest);enviadas++}
+  catch(e){waQr.error=e.message;break}
+  render();
+  if(dest!==lote[lote.length-1])await new Promise(r=>setTimeout(r,12000));
+  if(view!=='tarjetas')break}
+ waQr.enviando=false;save();render();
+ alert(enviadas?('Listo: '+enviadas+' tarjeta(s) enviadas desde tu WhatsApp.'):'No se pudo enviar. '+(waQr.error||''))}
+function tarjetaConectarWhatsappQR(){
+ const telefono=el('input',{type:'tel',maxLength:20,placeholder:'Tu WhatsApp con lada, ej. 999 123 4567',autocomplete:'tel'});
+ const estadoTxt={sin_servicio:'Sin conectar',disconnected:'Desconectado',connecting:'Conectando…',
+  waiting_qr:'Escanea el código QR',waiting_pairing:'Escribe el código en tu WhatsApp',
+  connected:'Conectado',error:'Sin conexión con el servicio'}[waQr.status]||waQr.status;
+ const caja=el('div',{className:'card waQrCaja'},
+  el('h3',{textContent:'Conectar mi WhatsApp'}),
+  el('p',{className:'mut',textContent:'Conecta tu propio celular y EquIA envía los masivos automáticamente, imagen y mensaje personalizado, máximo 35 mensajes al día. En tu teléfono: WhatsApp → Ajustes → Dispositivos vinculados → Vincular un dispositivo.'}),
+  el('p',{},el('span',{className:'waQrEstado',textContent:estadoTxt+
+   (waQr.status==='connected'&&waQr.phone?' · '+waQr.phone:'')})),
+  waQr.daily?el('p',{className:'mut',textContent:'Servidor: '+waQr.daily.used+' de '+waQr.daily.limit+' hoy · quedan '+waQr.daily.remaining+'.'}):null,
+  waQr.status==='waiting_qr'&&waQr.qr?el('img',{src:waQr.qr,alt:'Código QR para vincular tu WhatsApp'}):null,
+  waQr.status==='waiting_qr'?el('p',{className:'mut',textContent:'El código QR se renueva solo. Si expira, espera unos segundos.'}):null,
+  waQr.status==='waiting_pairing'&&waQr.pairingCode?el('div',{},
+   el('p',{className:'mut',textContent:'En tu WhatsApp toca “Vincular con número de teléfono” y escribe este código:'}),
+   el('p',{style:'font-size:34px;font-weight:900;letter-spacing:3px;margin:8px 0',textContent:waQr.pairingCode})):null,
+  waQr.error?el('p',{className:'msg',textContent:waQr.error}):null,
+  waQr.status==='connected'
+   ?el('div',{className:'acts'},btn('Desconectar mi WhatsApp',waQrDesconectar))
+   :el('div',{},
+     el('div',{className:'acts'},
+      btn(waQr.cargando?'Generando QR…':'Conectar con QR',()=>waQrConectar(),'pri'),
+      btn('Revisar estado',()=>waQrRefrescar())),
+     el('label',{},'O con código manual: tu número de WhatsApp',telefono),
+     el('div',{className:'acts'},
+      btn(waQr.cargando?'Generando código…':'Conectar con código manual',()=>{
+       if(telefonoTarjeta(telefono.value).length<10){alert('Escribe tu número de WhatsApp con lada.');return}
+       waQrCodigoManual(telefono.value)}))),
+  el('p',{className:'mut',textContent:'Es tu número personal: úsalo solo con contactos que te conocen. WhatsApp puede limitar números que automatizan envíos; por eso EquIA manda máximo 35 al día y con pausa entre mensajes.'}));
+ return caja}
+function estadoWhatsappTarjetas(){
+ const conectado=waQr.status==='connected';
+ return el('div',{className:'card'},
+  el('h3',{textContent:'WhatsApp '+(conectado?'conectado':'sin conectar')}),
+  el('p',{className:'mut',textContent:conectado
+   ?'Tu WhatsApp está conectado desde el módulo WhatsApp: la cola de tarjetas se envía automáticamente, imagen y texto, máximo 35 al día.'
+   :'Conecta tu WhatsApp en el módulo WhatsApp, con QR o código manual, y la cola de tarjetas se enviará automáticamente. Sin conectar, EquIA abre cada mensaje y tú confirmas.'}),
+  el('div',{className:'acts'},btn('Ir al módulo WhatsApp',()=>{view='whatsapp';render()},'pri')))}
+function datosWhatsapp(){ensure();return db.whatsapp}
+function importarCSVWhatsapp(){
+ importarArchivoCSV((filas)=>{
+  if(filas.length<2)return alert('El archivo no trae filas. Primera fila: nombre,telefono,correo');
+  const cab=filas[0].map(normCol);
+  const col=(...nombres)=>cab.findIndex(c=>nombres.includes(c));
+  const iN=col('nombre','name','contacto','clienta','cliente'),
+   iT=col('telefono','whatsapp','celular','phone','numero'),
+   iC=col('correo','email','mail');
+  if(iN<0||iT<0)return alert('Faltan columnas. Usa: nombre,telefono,correo');
+  let agregados=0,actualizados=0;
+  for(const f of filas.slice(1)){
+   const nombre=String(f[iN]||'').trim(),telefono=String(f[iT]||'').trim(),
+    correo=iC>=0?String(f[iC]||'').trim().toLowerCase():'';
+   if(!nombre||telefonoTarjeta(telefono).length<10)continue;
+   const existente=contactosTarjetas().find(c=>claveNombre(c.nombre)===claveNombre(nombre)||
+    telefonoTarjeta(c.telefono)===telefonoTarjeta(telefono));
+   if(existente){if(!existente.telefono){existente.telefono=telefono;actualizados++}
+    waSeleccion.add(existente.id);continue}
+   const nuevo={id:nuevoId(),nombre,tipo:'clienta',telefono,correo,
+    cumpleanos:'',aniversario:'',nota:'',foto:'',origen:'csv-whatsapp'};
+   contactosTarjetas().unshift(nuevo);waSeleccion.add(nuevo.id);agregados++}
+  save();render();
+  alert('Base lista: '+agregados+' contactos nuevos y '+actualizados+' actualizados, ya seleccionados.')})}
+async function enviarMasivoWhatsapp(){
+ if(waQr.enviando)return;
+ if(waQr.status!=='connected'){alert('Primero conecta tu WhatsApp con QR o código manual.');return}
+ const datos=datosWhatsapp();
+ const mensaje=String(datos.mensaje||'').trim();
+ if(!mensaje&&!datos.imagen){alert('Escribe el mensaje o sube una imagen.');return}
+ const elegidas=contactosTarjetas().filter(c=>waSeleccion.has(c.id)&&telefonoTarjeta(c.telefono).length>=10);
+ if(!elegidas.length){alert('Selecciona contactos con WhatsApp válido.');return}
+ const quedan=whatsappHoyTarjetas().quedan;
+ if(!quedan){alert(avisoLimiteWhatsapp());return}
+ const lote=elegidas.slice(0,quedan);
+ if(!confirm('Se enviarán automáticamente '+lote.length+' mensaje(s) desde tu WhatsApp, uno cada 12 segundos para cuidar tu número.'+
+  (elegidas.length>lote.length?' El resto queda para mañana.':'')+' ¿Empezar?'))return;
+ const envio={id:nuevoId(),fecha:new Date().toISOString(),mensaje,
+  lista:datos.listas.find(l=>l.id===waListaId)?.nombre||'Selección manual',
+  total:lote.length,enviadas:0};
+ datos.envios.unshift(envio);datos.envios=datos.envios.slice(0,100);
+ waQr.enviando=true;render();
+ const imageBase64=datos.imagen?datos.imagen.split(',')[1]||'':'';
+ for(const ct of lote){
+  const texto=textoTarjeta(mensaje,ct);
+  if(!registrarWhatsappTarjeta(envio,{id:ct.id})){waQr.error=avisoLimiteWhatsapp();break}
+  try{
+   const j=await waQrFetch('/v1/messages',{method:'POST',body:JSON.stringify({
+    to:telefonoTarjeta(ct.telefono),text:texto,caption:texto,imageBase64,
+    idempotencyKey:envio.id+':'+ct.id})});
+   if(j.daily)waQr.daily=j.daily;
+   envio.enviadas++;save()}
+  catch(e){waQr.error=e.message;break}
+  render();
+  if(ct!==lote[lote.length-1])await new Promise(r=>setTimeout(r,12000));
+  if(view!=='whatsapp')break}
+ waQr.enviando=false;save();render();
+ alert(envio.enviadas?('Listo: '+envio.enviadas+' mensaje(s) enviados desde tu WhatsApp.')
+  :'No se pudo enviar. '+(waQr.error||''))}
+function vistaWhatsapp(c){
+ ensure();
+ if(waQr.status==='sin_servicio'&&!waQr.cargando){waQr.cargando=true;setTimeout(()=>waQrRefrescar(),0)}
+ const datos=datosWhatsapp();
+ const contactos=contactosTarjetas().filter(ct=>telefonoTarjeta(ct.telefono).length>=10);
+ const q=claveNombre(waBusqueda);
+ const visibles=contactos.filter(ct=>!q||claveNombre(ct.nombre+' '+ct.telefono+' '+ct.correo).includes(q));
+ const buscar=el('input',{value:waBusqueda,placeholder:'Buscar en tu base…',type:'search'});
+ buscar.id='buscarWhatsapp';
+ buscar.oninput=()=>{waBusqueda=buscar.value;clearTimeout(buscar._t);
+  buscar._t=setTimeout(()=>{render();const n=document.getElementById('buscarWhatsapp');
+   n?.focus();n?.setSelectionRange(n.value.length,n.value.length)},220)};
+ const mensaje=el('textarea',{value:datos.mensaje||'',rows:5,maxLength:1600,
+  placeholder:'Hola {nombre}, te escribo de {negocio}…'});
+ mensaje.oninput=()=>{datos.mensaje=mensaje.value};
+ mensaje.onchange=()=>{save();render()};
+ const imagenInput=el('input',{type:'file',accept:'image/*'});
+ imagenInput.onchange=()=>{
+  const archivo=imagenInput.files[0];if(!archivo)return;
+  const img=new Image(),url=URL.createObjectURL(archivo);
+  img.onload=()=>{const esc=Math.min(1,1080/Math.max(img.width,img.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(img.width*esc));
+   canvas.height=Math.max(1,Math.round(img.height*esc));
+   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+   datos.imagen=canvas.toDataURL('image/jpeg',.88);
+   URL.revokeObjectURL(url);save();render()};
+  img.onerror=()=>{URL.revokeObjectURL(url);alert('No se pudo leer esa imagen.')};
+  img.src=url};
+ const nombreLista=el('input',{maxLength:80,placeholder:'Nombre de la lista, ej. Clientas Mérida'});
+ const w=whatsappHoyTarjetas();
+ const nodos=[
+  el('h2',{textContent:'WhatsApp'}),
+  el('p',{className:'mut',textContent:'Tu módulo de mensajes masivos: conecta tu propio celular, arma tus bases y listas de contactos y envía imagen y mensaje personalizado con {nombre}. Máximo 35 mensajes al día para cuidar tu número. Tarjetas también usa esta conexión.'}),
+  el('p',{className:'mut',textContent:'WhatsApp hoy: '+w.usados+' de 35 mensajes · te quedan '+w.quedan+'.'}),
+  tarjetaConectarWhatsappQR(),
+  el('div',{className:'kpis'},
+   el('div',{className:'card kpiVentas'},el('b',{textContent:contactos.length}),el('span',{textContent:'Contactos con WhatsApp'})),
+   el('div',{className:'card kpiVentas'},el('b',{textContent:datos.listas.length}),el('span',{textContent:'Listas'})),
+   el('div',{className:'card kpiVentas'},el('b',{textContent:waSeleccion.size}),el('span',{textContent:'Seleccionadas'})),
+   el('div',{className:'card kpiVentas'},el('b',{textContent:w.quedan}),el('span',{textContent:'Mensajes hoy'}))),
+  el('div',{className:'card'},
+   el('h3',{textContent:'1. Tu base de contactos'}),
+   el('p',{className:'mut',textContent:'La misma base que usa Tarjetas. Mete clientas a mano, importa tu Excel en CSV (nombre,telefono,correo) o trae contactos de tu equipo y de Ventas.'}),
+   el('div',{className:'acts'},
+    btn('+ Contacto',()=>editarContactoTarjeta(),'pri'),
+    btn('Importar CSV / Excel',importarCSVWhatsapp),
+    btn('Importar de mi equipo',()=>importarContactosTarjetas('equipo')),
+    btn('Importar de Ventas',()=>importarContactosTarjetas('ventas'))),
+   buscar,
+   el('div',{className:'acts'},
+    btn('Seleccionar visibles',()=>{visibles.forEach(ct=>waSeleccion.add(ct.id));render()}),
+    btn('Solo clientas',()=>{waSeleccion=new Set(contactos.filter(ct=>ct.tipo==='clienta').map(ct=>ct.id));render()}),
+    btn('Limpiar selección',()=>{waSeleccion=new Set();waListaId='';render()})),
+   visibles.length?el('div',{},...visibles.slice(0,200).map(ct=>{
+    const check=el('input',{type:'checkbox',checked:waSeleccion.has(ct.id)});
+    check.onchange=()=>{check.checked?waSeleccion.add(ct.id):waSeleccion.delete(ct.id);render()};
+    return el('div',{className:'row'},
+     el('label',{style:'display:flex;gap:10px;align-items:center;flex:1'},check,
+      el('span',{},el('b',{textContent:ct.nombre}),
+       el('div',{className:'mut',textContent:ct.telefono+(ct.correo?' · '+ct.correo:'')}))),
+     btn('Editar',()=>editarContactoTarjeta(ct)))}))
+    :el('p',{className:'mut',textContent:'Todavía no hay contactos con WhatsApp. Agrega el primero o importa tu base.'})),
+  el('div',{className:'card'},
+   el('h3',{textContent:'2. Tus listas'}),
+   el('p',{className:'mut',textContent:'Guarda la selección actual como lista y vuelve a usarla cuando quieras.'}),
+   el('label',{},'Nombre de la lista',nombreLista),
+   el('div',{className:'acts'},btn('Guardar selección como lista',()=>{
+    if(!nombreLista.value.trim()){alert('Ponle nombre a la lista.');return}
+    if(!waSeleccion.size){alert('Selecciona contactos primero.');return}
+    const lista={id:nuevoId(),nombre:nombreLista.value.trim(),contactoIds:[...waSeleccion]};
+    datos.listas.unshift(lista);waListaId=lista.id;save();render()},'pri')),
+   datos.listas.length?el('div',{},...datos.listas.map(l=>el('div',{className:'row'},
+    el('span',{style:'flex:1'},el('b',{textContent:l.nombre}),
+     el('div',{className:'mut',textContent:l.contactoIds.length+' contacto(s)'})),
+    btn('Usar lista',()=>{waListaId=l.id;waSeleccion=new Set(l.contactoIds);render()}),
+    btn('Borrar',()=>{if(!confirm('¿Borrar la lista “'+l.nombre+'”? Los contactos no se borran.'))return;
+     datos.listas=datos.listas.filter(x=>x.id!==l.id);save();render()}))))
+    :el('p',{className:'mut',textContent:'Sin listas todavía.'})),
+  el('div',{className:'card'},
+   el('h3',{textContent:'3. Mensaje masivo'}),
+   el('label',{},'Mensaje · usa {nombre}, {negocio} o {remitente}',mensaje),
+   el('label',{},'Imagen (opcional)',imagenInput),
+   datos.imagen?el('div',{},el('img',{src:datos.imagen,alt:'Imagen del envío',
+     style:'max-width:min(320px,100%);border-radius:16px'}),
+    el('div',{className:'acts'},btn('Quitar imagen',()=>{datos.imagen='';save();render()}))):null,
+   el('p',{className:'mut',textContent:'Vista previa: '+
+    textoTarjeta(datos.mensaje||'Hola {nombre}',contactos.find(ct=>waSeleccion.has(ct.id))||contactos[0]||{nombre:'Sofía'})}),
+   el('div',{className:'acts'},
+    btn(waQr.enviando?'Enviando…':'Enviar masivo a '+waSeleccion.size+' seleccionada(s)',
+     enviarMasivoWhatsapp,'pri'))),
+  datos.envios.length?el('div',{className:'card'},
+   el('h3',{textContent:'Historial de envíos'}),
+   ...datos.envios.slice(0,20).map(e=>el('div',{className:'row'},
+    el('span',{style:'flex:1'},el('b',{textContent:e.lista||'Envío'}),
+     el('div',{className:'mut',textContent:new Date(e.fecha).toLocaleString('es-MX')+
+      ' · '+e.enviadas+' de '+e.total+' enviados'})),
+    el('span',{className:'mut',textContent:(e.mensaje||'').slice(0,60)})))):null];
+ c.replaceChildren(...nodos.filter(Boolean))}
+
 function abrirEnvioTarjeta(cp,dest){
  const texto=mensajeCompletoTarjeta(cp,dest);let url='';
  if(cp.canal==='whatsapp'){
@@ -1769,6 +2068,7 @@ function abrirEnvioTarjeta(cp,dest){
  save();render()}
 function vistaTarjetas(c){
  ensure();
+ if(waQrUrl()&&waQr.status==='sin_servicio'&&!waQr.cargando){waQr.cargando=true;setTimeout(()=>waQrRefrescar(),0)}
  if(db.chatSala&&miembrosSalaCodigo!==db.chatSala&&!miembrosEstado.startsWith('Cargando'))
   cargarMiembros(db.chatSala).then(()=>{if(view==='tarjetas')render()});
  if(db.chatSala&&ventasSala!==db.chatSala)
@@ -1811,7 +2111,8 @@ function vistaTarjetas(c){
  const nodos=[
   el('h2',{textContent:'Tarjetas'}),
   (()=>{const w=whatsappHoyTarjetas();return el('p',{className:'mut',textContent:'WhatsApp hoy: '+w.usados+' de 35 mensajes · te quedan '+w.quedan+'. Al llegar a 35, la cola se pausa hasta mañana para cuidar tu número.'})})(),
-  el('p',{className:'mut',textContent:'Tarjetas prediseñadas para tu equipo y tus clientas. Personaliza, elige contactos, programa la fecha y envía por WhatsApp o correo en una cola uno por uno. EquIA prepara cada mensaje con su nombre; tú confirmas cada envío.'}),
+  el('p',{className:'mut',textContent:'Tarjetas prediseñadas para tu equipo y tus clientas. Personaliza, elige contactos, programa la fecha y envía por WhatsApp o correo. Con tu WhatsApp conectado en el módulo WhatsApp, la cola se envía automáticamente; sin conectar, EquIA abre cada mensaje y tú confirmas.'}),
+  estadoWhatsappTarjetas(),
   el('div',{className:'kpis'},
    el('div',{className:'card kpiVentas'},el('b',{textContent:DISENOS_TARJETA.length}),el('span',{textContent:'Diseños'})),
    el('div',{className:'card kpiVentas'},el('b',{textContent:contactos.length}),el('span',{textContent:'Contactos'})),
@@ -1915,6 +2216,12 @@ function vistaTarjetas(c){
          encodeURIComponent(textoTarjeta(campana.titulo,siguiente,campana.config))+
          '&body='+encodeURIComponent(mensajeCompletoTarjeta(campana,siguiente));
         location.href=url;if(siguiente.estado==='pendiente')siguiente.estado='abierta';save();render()}):null,
+      campana.canal==='whatsapp'&&waQr.status==='connected'?btn(waQr.enviando?'Enviando…':'Enviar automáticamente a '+primerNombre(siguiente.nombre),
+       async()=>{if(waQr.enviando)return;waQr.enviando=true;render();
+        try{await enviarAutomaticoTarjeta(campana,siguiente);alert('Tarjeta enviada a '+siguiente.nombre+'.')}
+        catch(e){alert(e.message)}waQr.enviando=false;render()},'pri'):null,
+      campana.canal==='whatsapp'&&waQr.status==='connected'?btn('Enviar toda la cola automáticamente',
+       ()=>enviarColaAutomaticaTarjetas(campana),'pri'):null,
       btn('Compartir imagen',()=>compartirTarjeta(campana,siguiente)),
       btn('Descargar imagen',()=>descargarTarjeta(campana,siguiente)),
       btn('Ya la envié',()=>marcarEnviadaTarjeta(campana,siguiente),'pri'),
@@ -6276,7 +6583,7 @@ function abrirAsistente(){const p=asistentePanel;
     el('details',{className:'card'},el('summary',{textContent:'¿Qué notas aparecen en Inicio?'}),el('p',{textContent:'Solo las de prioridad Alta: al crear o editar una nota elige Prioridad alta y aparecerá como post-it en tu Inicio. Las de prioridad Normal o Baja se quedan solo en el módulo Notas.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cuánto cuesta EquIA?'}),el('p',{textContent:'7 días gratis. Freelance $99 MXN al mes, hasta 3 usuarias. Emprendedora $299 MXN al mes, hasta 10 usuarias. Precio mensual por equipo, no por usuaria. En Perfil → Mi plan tocas la tarjeta para pagar.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Roles, integraciones y reportes?'}),el('p',{textContent:'En Equipo, una administradora asigna roles Administradora, Editora o Lectora y conecta Slack, Zapier, Make o webhook; también crea tokens API. En Ventas exportas reportes corporativos CSV, Excel, PDF o JSON y envías el resumen por Gmail.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cómo mando tarjetas masivas?'}),el('p',{textContent:'En Tarjetas elige diseño de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo o San Valentín; personaliza nombre, negocio, logo o foto; importa tu equipo o clientas de Ventas; elige WhatsApp o correo y crea la cola. EquIA abre cada mensaje personalizado uno por uno y tú confirmas el envío, con límite de 35 mensajes de WhatsApp al día por usuaria; al llegar, la cola se pausa hasta mañana. Puedes programar la fecha y revisar el historial.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo mando tarjetas masivas?'}),el('p',{textContent:'En Tarjetas elige diseño de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo o San Valentín; personaliza nombre, negocio, logo o foto; importa tu equipo o clientas de Ventas; elige WhatsApp o correo y crea la cola. Puedes conectar tu propio WhatsApp escaneando un QR en Tarjetas para que la cola se envíe automáticamente, o abrir cada mensaje personalizado uno por uno y confirmar el envío; límite de 35 mensajes de WhatsApp al día por usuaria; al llegar, la cola se pausa hasta mañana. Puedes programar la fecha y revisar el historial.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'Si estás en el navegador, EquIA te muestra arriba el aviso para instalarla en tu inicio: en iPhone toca Compartir y Agregar a pantalla de inicio, y ábrela desde el icono nuevo. Ya instalada, en Perfil, en Notificaciones, toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA.'})),
     el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'}),
