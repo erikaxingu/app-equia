@@ -148,6 +148,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
 .videoControles{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .videoControles .colgar{background:#c2183f;border-color:#c2183f;color:#fff;font-weight:800}
 .minutaTexto{width:100%;min-height:120px;resize:vertical}
+.minutaEstado{position:sticky;bottom:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-weight:600}.minutaEstado.grabando{border-color:#c0392b;color:#c0392b}.minutaBorrador{font-size:12.5px;color:var(--mut);margin:4px 0 0}
 .reunionMinuta{margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.reunionMinuta p{margin:5px 0 0;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere}.syncCal{border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}.syncCal h3{margin-top:0}.syncCal .opciones{display:grid;gap:2px;margin:8px 0}.syncCal .opciones label{margin:5px 0}.enlaceCal{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.pasosCal{margin:8px 0;padding-left:22px;color:var(--mut)}.pasosCal li{margin:5px 0}
 .acuerdoFila{display:grid;grid-template-columns:1fr;gap:6px;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:var(--soft)}
 #dlgLegal{width:min(640px,94vw);max-height:86vh;overflow:auto}#dlgLegal h4{margin:18px 0 4px}#dlgLegal p{color:var(--mut);margin:4px 0}
@@ -219,7 +220,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿EquIA es gratis?</summary><p>Sí. EquIA es gratuita y libre de publicidad: creas tu cuenta y empiezas a organizar tus proyectos sin pagar.</p></details>
   <details class="card"><summary>¿Para quién es EquIA?</summary><p>Para mujeres que lideran proyectos y equipos y quieren ver de un vistazo qué falta, quién lo hace y para cuándo.</p></details>
   <details class="card"><summary>¿Mis tableros se guardan solos?</summary><p>Sí. Cada cambio se guarda en tu cuenta en la nube y verás el aviso “Guardado en la nube ✓”. También puedes descargar un respaldo en tu Perfil.</p></details>
-  <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. La agenda es pública para tu equipo: los eventos públicos los ven todas las integrantes de tu sala en tiempo real. Al crear o editar un evento también puedes marcarlo como privado: tú ves todo el detalle y tu equipo solo ve “Ocupado” con la fecha y la hora, sin título, descripción ni lugar. Con el filtro por integrante puedes ver la agenda de cada quien o la de todas. En cada reunión pública puedes unirte a la videollamada dentro de EquIA con cámara y micrófono, sin salir de la app y sin costo, o pegar tu enlace de Google Meet, Zoom o Microsoft Teams como alternativa. También puedes invitar clientes con un enlace seguro, sin cuenta: solo entran a esa videollamada con su nombre, el enlace vence cuando tú elijas y lo puedes revocar; no ven tu equipo, tu chat, tus documentos ni tus datos. También puedes llevar la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardada para tu equipo y exportable. La transcripción gratis depende del navegador (Chrome o Edge sí; Safari en iPhone puede no) y solo escucha el micrófono de ese dispositivo. En el módulo Reuniones creas y agendas tus videoconferencias, ves las próximas y las pasadas, invitas clientes y ahí mismo quedan las minutas; cada reunión se agrega en automático a tu Calendario. También puedes sincronizar EquIA con el calendario de tu teléfono con una suscripción iCal segura para iPhone o Google Calendar, o exportar un archivo .ics. En Calendario ves el mes completo, la agenda de cada día, tus próximas fechas, las vencidas y las tareas sin fecha.</p></details>
+  <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. La agenda es pública para tu equipo: los eventos públicos los ven todas las integrantes de tu sala en tiempo real. Al crear o editar un evento también puedes marcarlo como privado: tú ves todo el detalle y tu equipo solo ve “Ocupado” con la fecha y la hora, sin título, descripción ni lugar. Con el filtro por integrante puedes ver la agenda de cada quien o la de todas. En cada reunión pública puedes unirte a la videollamada dentro de EquIA con cámara y micrófono, sin salir de la app y sin costo, o pegar tu enlace de Google Meet, Zoom o Microsoft Teams como alternativa. También puedes invitar clientes con un enlace seguro, sin cuenta: solo entran a esa videollamada con su nombre, el enlace vence cuando tú elijas y lo puedes revocar; no ven tu equipo, tu chat, tus documentos ni tus datos. También puedes llevar la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardada para tu equipo y exportable. La minuta se autoguardará sola en tu teléfono y con tu equipo aunque cuelgues o cierres. La transcripción gratis depende del navegador (Chrome o Edge sí; en iPhone puede cortarse durante la videollamada y ahí dictas con el micrófono de tu teclado) y solo escucha el micrófono de ese dispositivo, no la voz remota. En el módulo Reuniones creas y agendas tus videoconferencias, ves las próximas y las pasadas, invitas clientes y ahí mismo quedan las minutas; cada reunión se agrega en automático a tu Calendario. También puedes sincronizar EquIA con el calendario de tu teléfono con una suscripción iCal segura para iPhone o Google Calendar, o exportar un archivo .ics. En Calendario ves el mes completo, la agenda de cada día, tus próximas fechas, las vencidas y las tareas sin fecha.</p></details>
   <details class="card"><summary>¿Dónde quedan las tareas hechas?</summary><p>Al marcar una tarea como Hecha se archiva: sale de la lista de tu tablero y queda en la sección Tareas archivadas de ese tablero, donde puedes restaurarla cuando quieras. Las archivadas siguen contando para tu avance y tu calificación de productividad. En tableros compartidos, archivar y restaurar se refleja para todo tu equipo.</p></details>
   <details class="card"><summary>¿Puedo hablar con mi equipo dentro de EquIA?</summary><p>Sí. En Chat creas el código de tu sala y se lo compartes a tu equipo: quien entre con ese código verá los mensajes en tiempo real. El botón Chat muestra cuántos mensajes nuevos tienes y cada mensaje que envías marca entregado y visto con palomitas. Solo las integrantes de la sala pueden leerlos.</p></details>
   <details class="card"><summary>¿Puedo compartir tableros con mi equipo?</summary><p>Sí. Con el mismo código de sala, los tableros compartidos se ven y se editan en tiempo real entre todas las integrantes. Tus tableros personales siguen siendo solo tuyos.</p></details>
@@ -2373,6 +2374,7 @@ async function borrarEvento(e){
 let videoActiva=null;
 const ICE_VIDEO={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 function cerrarVideollamada(){const v=videoActiva;if(!v)return;videoActiva=null;
+  try{v.minuta?.detenerYCerrar()}catch{}
   try{v.canal?.send({type:'broadcast',event:'senal',payload:{de:v.miId,tipo:'adios'}})}catch{}
   for(const pc of v.pares.values()){try{pc.close()}catch{}}
   v.flujo?.getTracks().forEach(t=>t.stop());
@@ -2390,7 +2392,7 @@ async function abrirVideollamada(e,opciones={}){
   const miNombreVideo=((opciones.invitada?opciones.nombre:autorVisible())||'Una integrante').trim().slice(0,120)+(opciones.invitada?' (invitada)':'');
   const estado=el('p',{className:'msg','aria-live':'polite',textContent:'Pidiendo cámara y micrófono…'});
   const grid=el('div',{className:'videoGrid'});
-  const v={miId,pares:new Map(),nombres:new Map(),flujo:null,pantalla:null,canal:null,tiles:new Map()};
+  const v={miId,pares:new Map(),nombres:new Map(),flujo:null,pantalla:null,canal:null,tiles:new Map(),minuta:null};
   videoActiva=v;
   const tile=(id,nombre,local)=>{
     if(v.tiles.has(id))return v.tiles.get(id);
@@ -2439,7 +2441,7 @@ async function abrirVideollamada(e,opciones={}){
         pista.onended=()=>{if(v.pantalla)btnPantalla.click()};
         btnPantalla.textContent='Dejar de compartir'}
       catch{estado.textContent='No se compartió la pantalla.'}}):null;
-  const minuta=opciones.invitada?null:crearMinuta(e,{compacta:true});
+  const minuta=opciones.invitada?null:crearMinuta(e,{compacta:true});v.minuta=minuta;
   d.classList.add('videoDlg');
   d.replaceChildren(el('h3',{textContent:'Videollamada · '+e.titulo}),
     el('p',{className:'mut',textContent:fechaTxt(e.fecha)+' · '+horarioEvento(e)+(opciones.invitada?' · Entras como invitada, solo a esta reunión.':' · Solo tu equipo de la sala y las clientes que invites con enlace pueden entrar.')+' Al unirte aceptas compartir tu cámara y micrófono en esta llamada.'}),
@@ -2549,63 +2551,187 @@ function textoMinuta(e,minuta){
   lineas.push('','Hecha en EquIA · AppIA - 2026');
   return lineas.join('\n')}
 function crearMinuta(e,opciones={}){
+  const esIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)
+    ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const claveBorrador='equia_minuta_borrador_'+(sessionUser?.id||'sin-cuenta')
+    +'_'+(db.chatSala||'sin-sala')+'_'+e.id;
   const consentimiento=el('input',{type:'checkbox'});
   const transcripcion=el('textarea',{className:'minutaTexto',
     placeholder:'Aquí aparece la transcripción. También puedes escribirla o pegarla a mano.',
     maxLength:50000,'aria-label':'Transcripción de la reunión'});
-  const estado=el('p',{className:'msg','aria-live':'polite'});
+  const estado=el('p',{className:'msg minutaEstado','aria-live':'polite',
+    textContent:'Minuta lista. Todo lo que escribas o transcribas se autoguardará.'});
+  const estadoBorrador=el('p',{className:'minutaBorrador','aria-live':'polite'});
   const proyecto=sel([['','Sin proyecto vinculado'],
     ...(proyectos||[]).map(p=>[String(p.id),p.nombre])],'');
   proyecto.setAttribute('aria-label','Proyecto vinculado');
   const listaAcuerdos=el('div',{});
-  let acuerdos=[];
+  let acuerdos=[],cerrada=false,guardando=false,autoTimer=null;
+  let servidorActualizadaEn='',servidorSnapshot='';
+  const datos=()=>({transcripcion:transcripcion.value.trim().slice(0,50000),
+    acuerdos:sanearAcuerdos(acuerdos),proyecto_id:proyecto.value||null});
+  const snapshot=()=>JSON.stringify(datos());
+  const hayContenido=()=>{const m=datos();
+    return !!m.transcripcion||m.acuerdos.length>0};
+  const horaCorta=iso=>new Date(iso).toLocaleTimeString('es-MX',
+    {hour:'numeric',minute:'2-digit'});
+  function guardarBorrador(){
+    try{const m=datos();
+      if(!m.transcripcion&&!m.acuerdos.length){
+        localStorage.removeItem(claveBorrador);return}
+      const ahora=new Date().toISOString();
+      localStorage.setItem(claveBorrador,JSON.stringify({...m,
+        consentimiento:consentimiento.checked,guardadoEn:ahora}));
+      estadoBorrador.textContent='Borrador guardado en este teléfono · '
+        +horaCorta(ahora)+' · se sube solo a tu equipo.'}
+    catch{estadoBorrador.textContent='No se pudo guardar el borrador en este teléfono.'}}
+  function programarAutoguardado(){
+    guardarBorrador();
+    clearTimeout(autoTimer);
+    if(!hayContenido()||snapshot()===servidorSnapshot)return;
+    autoTimer=setTimeout(()=>{guardarNube(true)},6000)}
   const pintarAcuerdos=()=>{listaAcuerdos.replaceChildren(
     ...(acuerdos.length?acuerdos.map((a,i)=>{
       const texto=el('input',{value:a.texto,maxLength:300,placeholder:'Acuerdo',
         'aria-label':'Acuerdo '+(i+1)});
-      texto.oninput=()=>a.texto=texto.value;
+      texto.oninput=()=>{a.texto=texto.value;programarAutoguardado()};
       const resp=el('input',{value:a.responsable,maxLength:120,placeholder:'Responsable',
         'aria-label':'Responsable del acuerdo '+(i+1)});
-      resp.oninput=()=>a.responsable=resp.value;
+      resp.oninput=()=>{a.responsable=resp.value;programarAutoguardado()};
       const fecha=el('input',{type:'date',value:a.fecha||'',
         'aria-label':'Fecha del acuerdo '+(i+1)});
-      fecha.onchange=()=>a.fecha=fecha.value;
+      fecha.onchange=()=>{a.fecha=fecha.value;programarAutoguardado()};
       return el('div',{className:'acuerdoFila'},texto,
         el('div',{className:'dosColumnas'},resp,fecha),
         el('div',{className:'acts'},btn('Quitar acuerdo',()=>{
-          acuerdos.splice(i,1);pintarAcuerdos()})))})
+          acuerdos.splice(i,1);pintarAcuerdos();programarAutoguardado()})))})
     :[el('p',{className:'mut',textContent:'Sin acuerdos todavía. Agrega el primero.'})]))};
   pintarAcuerdos();
+  /* Restaurar borrador local (sobrevive colgar, cerrar y recargar). */
+  let borrador=null;
+  try{borrador=JSON.parse(localStorage.getItem(claveBorrador)||'null')}catch{}
+  if(borrador&&(borrador.transcripcion||borrador.acuerdos?.length)){
+    transcripcion.value=String(borrador.transcripcion||'').slice(0,50000);
+    acuerdos=sanearAcuerdos(borrador.acuerdos);pintarAcuerdos();
+    if(borrador.proyecto_id)proyecto.value=String(borrador.proyecto_id);
+    consentimiento.checked=borrador.consentimiento===true;
+    estado.textContent='Recuperé tu borrador de esta minuta. Se autoguardará con tu equipo.';
+    estadoBorrador.textContent='Borrador recuperado de este teléfono'
+      +(borrador.guardadoEn?' · '+horaCorta(borrador.guardadoEn):'')+'.'}
+  transcripcion.addEventListener('input',programarAutoguardado);
+  proyecto.addEventListener('change',programarAutoguardado);
+  consentimiento.addEventListener('change',guardarBorrador);
+
+  /* Transcripción. En iPhone/iPad Safari se detiene sola tras cada
+     frase y puede fallar si la videollamada ya usa el micrófono:
+     se reinicia sola mientras quieras grabar, y queda el dictado
+     del teclado como alternativa que sí funciona en iPhone. */
   const Reconocimiento=window.SpeechRecognition||window.webkitSpeechRecognition;
-  let reconocimiento=null,grabando=false,baseTexto='';
+  let reconocimiento=null,quieroGrabar=false,grabando=false;
+  let baseTexto='',finalSesion='',inicioGrabacion=0,ultimoResultado=0;
+  let timerGrabacion=null,errorFatal=false;
   const btnGrabar=btn('Grabar y transcribir',()=>{
-    if(grabando){reconocimiento?.stop();return}
+    if(quieroGrabar){detenerTranscripcion(true);return}
     if(!consentimiento.checked){
-      estado.textContent='Primero confirma el consentimiento de todas las participantes.';return}
+      estado.textContent='Primero confirma el consentimiento de todas las participantes.';
+      consentimiento.focus();return}
     if(!Reconocimiento){
-      estado.textContent='Este navegador no transcribe gratis (pasa en Safari/iPhone). Escribe o pega la transcripción aquí, o abre EquIA en Chrome o Edge para dictarla.';return}
+      estado.textContent='Este navegador no transcribe solo. Toca “Dictar con el teclado” y usa el micrófono de tu teclado, o escribe la transcripción aquí.';
+      return}
+    quieroGrabar=true;errorFatal=false;inicioGrabacion=Date.now();
+    ultimoResultado=Date.now();
     baseTexto=transcripcion.value.trim()?transcripcion.value.trim()+'\n':'';
-    reconocimiento=new Reconocimiento();
-    reconocimiento.lang='es-MX';reconocimiento.continuous=true;
-    reconocimiento.interimResults=true;
-    let final='';
-    reconocimiento.onresult=ev=>{let parcial='';
-      for(let i=ev.resultIndex;i<ev.results.length;i++){
-        const r=ev.results[i];
-        if(r.isFinal)final+=r[0].transcript.trim()+' ';
-        else parcial+=r[0].transcript}
-      transcripcion.value=baseTexto+final+(parcial?'['+parcial.trim()+']':'')};
-    reconocimiento.onerror=ev=>{grabando=false;btnGrabar.textContent='Grabar y transcribir';
-      estado.textContent=ev.error==='not-allowed'
-        ?'El navegador no dio permiso de micrófono para transcribir.'
-        :'La transcripción se detuvo ('+ev.error+'). Lo transcrito quedó en el texto.'};
-    reconocimiento.onend=()=>{grabando=false;btnGrabar.textContent='Grabar y transcribir';
-      transcripcion.value=(baseTexto+final).trim();
-      if(estado.textContent.startsWith('Grabando'))estado.textContent='Transcripción detenida. Revisa el texto y guarda la minuta.'};
-    try{reconocimiento.start();grabando=true;
+    finalSesion='';
+    iniciarReconocimiento();
+    clearInterval(timerGrabacion);
+    timerGrabacion=setInterval(()=>{
+      if(!quieroGrabar)return;
+      const seg=Math.floor((Date.now()-inicioGrabacion)/1000);
+      const mm=String(Math.floor(seg/60)).padStart(2,'0');
+      const ss=String(seg%60).padStart(2,'0');
+      const palabras=transcripcion.value.trim()
+        ?transcripcion.value.trim().split(/\s+/).length:0;
+      estado.textContent='Grabando y transcribiendo '+mm+':'+ss+' · '
+        +palabras+' palabras · autoguardando. Solo escucha este micrófono.';
+      if(Date.now()-ultimoResultado>20000)
+        estado.textContent='Grabando '+mm+':'+ss+', pero no estoy escuchando voz. '
+          +(esIOS?'En iPhone, si la videollamada usa el micrófono, la transcripción puede fallar: toca “Dictar con el teclado”.'
+                 :'Revisa el micrófono y habla cerca del dispositivo.')},1000)});
+  function iniciarReconocimiento(){
+    if(!quieroGrabar||grabando)return;
+    try{
+      reconocimiento=new Reconocimiento();
+      reconocimiento.lang='es-MX';
+      reconocimiento.continuous=!esIOS;
+      reconocimiento.interimResults=true;
+      reconocimiento.maxAlternatives=1;
+      reconocimiento.onresult=ev=>{let parcial='';
+        ultimoResultado=Date.now();
+        for(let i=ev.resultIndex;i<ev.results.length;i++){
+          const r=ev.results[i];
+          if(r.isFinal)finalSesion+=r[0].transcript.trim()+' ';
+          else parcial+=r[0].transcript}
+        transcripcion.value=baseTexto+finalSesion
+          +(parcial?'['+parcial.trim()+']':'');
+        guardarBorrador()};
+      reconocimiento.onerror=ev=>{
+        const mensajes={
+          'not-allowed':'El navegador no dio permiso de micrófono para transcribir. Revisa los permisos de EquIA y vuelve a tocar Grabar.',
+          'service-not-allowed':'Este navegador no permite transcribir aquí (pasa en iPhone con la app instalada). Toca “Dictar con el teclado” y usa el micrófono de tu teclado.',
+          'audio-capture':'No se pudo usar el micrófono para transcribir; puede estar ocupado por la videollamada. Toca “Dictar con el teclado” o escribe los acuerdos.',
+          'network':'La transcripción perdió conexión. Lo transcrito quedó guardado; sigo intentando.',
+          'no-speech':'No se escuchó voz; sigo escuchando…',
+          'aborted':'La transcripción se interrumpió. Lo transcrito quedó guardado.'};
+        if(['not-allowed','service-not-allowed','audio-capture'].includes(ev.error)){
+          errorFatal=true;quieroGrabar=false;
+          clearInterval(timerGrabacion);
+          btnGrabar.textContent='Grabar y transcribir';
+          estado.classList.remove('grabando')}
+        estado.textContent=mensajes[ev.error]
+          ||('La transcripción se detuvo ('+ev.error+'). Lo transcrito quedó guardado.');
+        guardarBorrador()};
+      reconocimiento.onend=()=>{
+        grabando=false;
+        /* Conservar lo final y también lo parcial visible. */
+        const limpio=transcripcion.value.replace(/\[([^\]]*)\]\s*$/,'$1').trim();
+        if(limpio)transcripcion.value=limpio;
+        guardarBorrador();programarAutoguardado();
+        if(quieroGrabar&&!errorFatal&&!cerrada){
+          /* Safari/iPhone corta tras cada frase: reiniciar solo. */
+          baseTexto=transcripcion.value.trim()
+            ?transcripcion.value.trim()+'\n':'';
+          finalSesion='';
+          setTimeout(iniciarReconocimiento,esIOS?500:250);
+          return}
+        btnGrabar.textContent='Grabar y transcribir';
+        estado.classList.remove('grabando');
+        if(!errorFatal&&hayContenido())
+          estado.textContent='Transcripción detenida y autoguardada. Revisa el texto y los acuerdos.'};
+      reconocimiento.start();grabando=true;
       btnGrabar.textContent='Detener transcripción';
-      estado.textContent='Grabando y transcribiendo… Solo escucha el micrófono de este dispositivo.'}
-    catch{estado.textContent='No se pudo iniciar la transcripción en este navegador.'}});
+      estado.classList.add('grabando');
+      estado.textContent='Grabando y transcribiendo… Habla ahora. Solo escucha el micrófono de este dispositivo, no la voz de las demás en la llamada.'}
+    catch(err){
+      grabando=false;
+      if(quieroGrabar&&!cerrada){setTimeout(iniciarReconocimiento,800);return}
+      estado.textContent='No se pudo iniciar la transcripción en este navegador. Toca “Dictar con el teclado”.'}}
+  function detenerTranscripcion(guardarAlFinal){
+    quieroGrabar=false;errorFatal=false;
+    clearInterval(timerGrabacion);
+    try{reconocimiento?.stop()}catch{}
+    btnGrabar.textContent='Grabar y transcribir';
+    estado.classList.remove('grabando');
+    guardarBorrador();
+    if(guardarAlFinal&&hayContenido())guardarNube(true)}
+  const btnDictado=btn('Dictar con el teclado',()=>{
+    if(!consentimiento.checked){
+      estado.textContent='Primero confirma el consentimiento de todas las participantes.';
+      consentimiento.focus();return}
+    transcripcion.focus();
+    transcripcion.setSelectionRange(transcripcion.value.length,transcripcion.value.length);
+    estado.textContent=esIOS
+      ?'Toca el micrófono de tu teclado y dicta. Todo se autoguardará.'
+      :'Dicta con el micrófono de tu teclado o escribe aquí. Todo se autoguardará.'});
   const detectar=btn('Detectar acuerdos del texto',()=>{
     const frases=transcripcion.value.replace(/\[[^\]]*\]/g,'')
       .split(/(?<=[.!?])\s+|\n+/).map(f=>f.trim()).filter(Boolean);
@@ -2614,25 +2740,64 @@ function crearMinuta(e,opciones={}){
     for(const f of candidatas.slice(0,20))
       if(!acuerdos.some(a=>a.texto.toLowerCase()===f.toLowerCase()))
         acuerdos.push({texto:f.slice(0,300),responsable:'',fecha:''});
-    pintarAcuerdos();
+    pintarAcuerdos();programarAutoguardado();
     estado.textContent='Detecté '+candidatas.length+' posible(s) acuerdo(s). Revísalos y pon responsable y fecha.'});
-  const datos=()=>({transcripcion:transcripcion.value.trim().slice(0,50000),
-    acuerdos:sanearAcuerdos(acuerdos),proyecto_id:proyecto.value||null});
-  const guardar=btn('Guardar minuta',async()=>{
-    if(!sb||!sessionUser||!db.chatSala){estado.textContent='Entra a tu sala para guardar la minuta con tu equipo.';return}
-    const m=datos();
-    estado.textContent='Guardando minuta…';
-    const{data,error}=await sb.from('equia_minutas').upsert({
-      sala:db.chatSala,evento_id:e.id,proyecto_id:m.proyecto_id,
-      titulo:(e.titulo||'Reunión').slice(0,120),
-      transcripcion:m.transcripcion,acuerdos:m.acuerdos,
-      creado_por:sessionUser.id,autor:autorVisible().slice(0,120),
-      actualizada_por:sessionUser.id,actualizada_en:new Date().toISOString()},
-      {onConflict:'sala,evento_id'}).select(COLS_MINUTA).single();
-    if(!error&&data)aplicarMinutaRemota(data);
-    estado.textContent=error
-      ?'No se pudo guardar la minuta. Revisa tu conexión e inténtalo otra vez.'
-      :'Minuta guardada en Reuniones para tu equipo ✓'},'pri');
+
+  async function guardarNube(automatico){
+    if(guardando)return false;
+    if(!sb||!sessionUser||!db.chatSala){
+      if(!automatico)estado.textContent='Entra a tu sala para guardar la minuta con tu equipo. Tu borrador quedó en este teléfono.';
+      guardarBorrador();return false}
+    let m=datos();
+    if(!m.transcripcion&&!m.acuerdos.length){
+      if(!automatico)estado.textContent='Todavía no hay nada que guardar: transcribe, dicta o escribe la minuta.';
+      return false}
+    if(snapshot()===servidorSnapshot){
+      if(!automatico)estado.textContent='Minuta ya guardada en Reuniones para tu equipo ✓';
+      return true}
+    guardando=true;guardar.disabled=true;
+    if(!automatico)estado.textContent='Guardando minuta…';
+    try{
+      /* Si otra integrante guardó mientras tanto, unir sin borrar. */
+      const{data:actual}=await sb.from('equia_minutas')
+        .select(COLS_MINUTA).eq('sala',db.chatSala)
+        .eq('evento_id',e.id).maybeSingle();
+      if(actual&&actual.actualizada_en>servidorActualizadaEn
+        &&actual.transcripcion&&!m.transcripcion.includes(actual.transcripcion.trim())){
+        const extra=m.transcripcion&&!actual.transcripcion.includes(m.transcripcion)
+          ?m.transcripcion:'';
+        m={...m,transcripcion:(actual.transcripcion.trim()
+            +(extra?'\n'+extra:'')).slice(0,50000),
+          acuerdos:sanearAcuerdos([...sanearAcuerdos(actual.acuerdos),
+            ...m.acuerdos.filter(a=>!sanearAcuerdos(actual.acuerdos)
+              .some(x=>x.texto.toLowerCase()===a.texto.toLowerCase()))])};
+        transcripcion.value=m.transcripcion;acuerdos=m.acuerdos;pintarAcuerdos()}
+      const{data,error}=await sb.from('equia_minutas').upsert({
+        sala:db.chatSala,evento_id:e.id,proyecto_id:m.proyecto_id,
+        titulo:(e.titulo||'Reunión').slice(0,120),
+        transcripcion:m.transcripcion,acuerdos:m.acuerdos,
+        creado_por:actual?.creado_por||sessionUser.id,
+        autor:autorVisible().slice(0,120),
+        actualizada_por:sessionUser.id,actualizada_en:new Date().toISOString()},
+        {onConflict:'sala,evento_id'}).select(COLS_MINUTA).single();
+      if(error)throw error;
+      if(data){aplicarMinutaRemota(data);
+        servidorActualizadaEn=data.actualizada_en||new Date().toISOString();
+        servidorSnapshot=snapshot();
+        try{localStorage.removeItem(claveBorrador)}catch{}
+        estadoBorrador.textContent='Guardada con tu equipo · '
+          +horaCorta(servidorActualizadaEn)+'.'}
+      estado.textContent='Minuta guardada en Reuniones para tu equipo ✓';
+      return true}
+    catch(err){
+      console.warn('Minuta:',err?.message||err);
+      guardarBorrador();
+      estado.textContent='No se pudo subir la minuta ('+String(err?.message||'sin conexión').slice(0,120)
+        +'). Tu borrador quedó guardado en este teléfono; toca Guardar minuta para reintentar.';
+      if(!automatico)alert('No se pudo guardar la minuta con tu equipo. Tu borrador quedó en este teléfono y se recuperará al abrirla.');
+      return false}
+    finally{guardando=false;guardar.disabled=false}}
+  const guardar=btn('Guardar minuta',()=>guardarNube(false),'pri');
   const exportar=btn('Exportar minuta',()=>{
     const texto=textoMinuta(e,datos());
     const a=el('a',{href:URL.createObjectURL(new Blob([texto],{type:'text/plain;charset=utf-8'})),
@@ -2647,29 +2812,51 @@ function crearMinuta(e,opciones={}){
     catch{estado.textContent='No se pudo copiar. Usa Exportar minuta.'}});
   const elemento=el('section',{},
     el('h3',{textContent:'Minuta de la reunión'}),
-    el('p',{className:'mut',textContent:'Transcribe con consentimiento, deja los acuerdos con responsable y fecha, guárdala para tu equipo y expórtala. La transcripción gratis depende del navegador (Chrome/Edge sí; Safari/iPhone puede no) y solo escucha el micrófono de este dispositivo, no el audio remoto.'}),
+    el('p',{className:'mut',textContent:'Transcribe con consentimiento y se autoguardará sola en este teléfono y con tu equipo, aunque cuelgues o cierres. Solo escucha el micrófono de este dispositivo, no la voz remota de la llamada.'
+      +(esIOS?' En iPhone la transcripción puede cortarse o fallar durante la videollamada: si pasa, toca “Dictar con el teclado” y usa el micrófono de tu teclado.':'')}),
     el('label',{className:'check'},consentimiento,
       el('span',{},el('b',{textContent:'Todas aceptaron ser grabadas y transcritas'}),
         el('div',{className:'mut',textContent:'Sin consentimiento no se graba. Avisa al equipo antes de empezar.'}))),
-    el('div',{className:'acts'},btnGrabar,detectar),
+    el('div',{className:'acts'},btnGrabar,btnDictado,detectar),
+    estado,estadoBorrador,
     el('label',{},'Transcripción',transcripcion),
     el('label',{},'Proyecto vinculado (opcional)',proyecto),
     el('h3',{textContent:'Acuerdos'}),
     listaAcuerdos,
     el('div',{className:'acts'},
-      btn('+ Acuerdo',()=>{acuerdos.push({texto:'',responsable:'',fecha:''});pintarAcuerdos()})),
-    estado,
+      btn('+ Acuerdo',()=>{acuerdos.push({texto:'',responsable:'',fecha:''});
+        pintarAcuerdos();programarAutoguardado()})),
     el('div',{className:'acts'},guardar,exportar,copiar));
+  const alOcultar=()=>{guardarBorrador();
+    if(hayContenido()&&snapshot()!==servidorSnapshot)guardarNube(true)};
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden')alOcultar()});
+  window.addEventListener('pagehide',alOcultar);
+  function detenerYCerrar(){
+    if(cerrada)return;cerrada=true;
+    detenerTranscripcion(false);
+    clearTimeout(autoTimer);guardarBorrador();
+    if(hayContenido()&&snapshot()!==servidorSnapshot)guardarNube(true)}
   if(sb&&sessionUser&&db.chatSala&&e.id){
     sb.from('equia_minutas').select(COLS_MINUTA)
       .eq('sala',db.chatSala).eq('evento_id',e.id).maybeSingle()
-      .then(({data,error})=>{if(error||!data)return;
-        if(!transcripcion.value)transcripcion.value=data.transcripcion||'';
-        if(!acuerdos.length){acuerdos=sanearAcuerdos(data.acuerdos);pintarAcuerdos()}
-        if(data.proyecto_id)proyecto.value=String(data.proyecto_id);
-        estado.textContent='Minuta guardada cargada. Puedes editarla y volver a guardar.'})
-      .catch(()=>{})}
-  return{elemento,datos}}
+      .then(({data,error})=>{
+        if(error){estado.textContent='No se pudo cargar la minuta guardada ('+String(error.message||'error').slice(0,100)+'). Tu borrador de este teléfono sigue aquí.';return}
+        if(!data){if(hayContenido())programarAutoguardado();return}
+        servidorActualizadaEn=data.actualizada_en||'';
+        const borradorMasNuevo=borrador?.guardadoEn
+          &&borrador.guardadoEn>servidorActualizadaEn;
+        if(!borradorMasNuevo&&!hayContenido()){
+          transcripcion.value=data.transcripcion||'';
+          acuerdos=sanearAcuerdos(data.acuerdos);pintarAcuerdos();
+          if(data.proyecto_id)proyecto.value=String(data.proyecto_id);
+          servidorSnapshot=snapshot();
+          estado.textContent='Minuta guardada cargada. Puedes editarla; se autoguardará.'}
+        else if(hayContenido()){
+          estado.textContent='Recuperé tu borrador más reciente. Se autoguardará con tu equipo.';
+          programarAutoguardado()}})
+      .catch(err=>{estado.textContent='No se pudo cargar la minuta guardada. Tu borrador de este teléfono sigue aquí.'})}
+  return{elemento,datos,guardarAhora:()=>guardarNube(false),detenerYCerrar}}
 function abrirMinuta(e){
   if(!e||e.privado||e.ocupado){alert('La minuta se guarda en reuniones públicas de tu equipo.');return}
   const d=$('#dlg');if(d.open)d.close();d.classList.remove('videoDlg');
@@ -2677,7 +2864,7 @@ function abrirMinuta(e){
   d.replaceChildren(el('h3',{textContent:'Minuta · '+e.titulo}),
     el('p',{className:'mut',textContent:fechaTxt(e.fecha)+' · '+horarioEvento(e)}),
     minuta.elemento,
-    el('div',{className:'acts'},btn('Cerrar',()=>{d.close();render()})));
+    el('div',{className:'acts'},btn('Cerrar',()=>{minuta.detenerYCerrar();d.close();render()})));
   d.showModal()}
 
 
@@ -4385,7 +4572,7 @@ function abrirAsistente(){const p=asistentePanel;
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde veo mi agenda?'}),el('p',{textContent:'En Calendario: la agenda es pública para tu equipo y los eventos públicos los ven todas las integrantes de tu sala. Al crear o editar un evento con + Evento puedes marcarlo Privado: tú ves todo el detalle en tu calendario personal y tu equipo solo ve “Ocupado” con la fecha y la hora. Filtra por integrante para ver la agenda de cada quien o la de todas. También ves el mes completo, la agenda de cada día, próximas fechas, vencidas y tareas sin fecha.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde creo mis reuniones y minutas?'}),el('p',{textContent:'En el módulo Reuniones: toca + Nueva reunión, agenda fecha y hora e invita a tu equipo. Nace pública con videollamada dentro de EquIA, se agrega en automático a tu Calendario y ahí mismo ves próximas, pasadas, invitadas, clientes y la minuta. Si una reunión quedó privada, no tendrá videollamada ni enlace para clientes: en su tarjeta toca Convertir en reunión pública con videollamada.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo sincronizo EquIA con el calendario de mi teléfono?'}),el('p',{textContent:'En Calendario o Reuniones, en Calendario de mi teléfono, elige qué quieres ver y crea tu enlace privado de suscripción iCal. Toca Agregar en iPhone o Agregar en Google Calendar. EquIA actualiza el enlace al cambiar tus datos, pero Apple y Google deciden cada cuánto revisarlo: puede tardar horas en verse un cambio. Exportar .ics es solo una foto del momento. Guarda tu enlace como una contraseña y revócalo si se comparte por error.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Puedo hacer la videollamada dentro de EquIA?'}),el('p',{textContent:'Sí. En una reunión pública toca “Videollamada en EquIA”: se abre dentro de la app con tu cámara y micrófono, tu nombre y botón Colgar; tu equipo entra desde la misma reunión. Es sin costo y solo entra tu sala y las clientes que invites con enlace. Si una red cerrada no conecta, usa el enlace externo de Meet, Zoom o Teams de la reunión. En la misma pantalla llevas la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardar y exportar. La transcripción gratis depende del navegador (Chrome o Edge sí; Safari en iPhone puede no) y solo escucha el micrófono de ese dispositivo.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Puedo hacer la videollamada dentro de EquIA?'}),el('p',{textContent:'Sí. En una reunión pública toca “Videollamada en EquIA”: se abre dentro de la app con tu cámara y micrófono, tu nombre y botón Colgar; tu equipo entra desde la misma reunión. Es sin costo y solo entra tu sala y las clientes que invites con enlace. Si una red cerrada no conecta, usa el enlace externo de Meet, Zoom o Teams de la reunión. En la misma pantalla llevas la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardar y exportar. La minuta se autoguardará sola en tu teléfono y con tu equipo aunque cuelgues o cierres. La transcripción gratis depende del navegador (Chrome o Edge sí; en iPhone puede cortarse durante la videollamada y ahí dictas con el micrófono de tu teclado) y solo escucha el micrófono de ese dispositivo, no la voz remota.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Puedo invitar clientes a la videollamada?'}),el('p',{textContent:'Sí, sin cuenta. En la reunión pública con videollamada toca “Invitar clientes”, elige cuánto dura el enlace y cópialo o mándalo por WhatsApp. Tu clienta solo escribe su nombre y entra a esa videollamada: no ve tu equipo, tu chat, tus documentos ni tus datos. El enlace vence cuando elegiste y lo puedes revocar en la misma pantalla; al revocarlo ya no sirve para entrar otra vez.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo asigno una tarea?'}),el('p',{textContent:'Al crear o editar la tarea toca una o varias integrantes de tu equipo. Quienes entren a tu sala con tu código aparecen solas en Equipo con su nombre; si falta alguien sin cuenta, agrégala ahí mismo.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde quedan las tareas hechas?'}),el('p',{textContent:'Al marcar una tarea como Hecha se archiva: sale de la lista de tu tablero y queda en Tareas archivadas, abajo del tablero. Ahí tocas Ver archivadas y Restaurar para regresarla a la lista. Siguen contando para tu avance y tu productividad, y en tableros compartidos se refleja para todo tu equipo.'})),
