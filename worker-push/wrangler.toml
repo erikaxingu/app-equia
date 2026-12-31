@@ -3,24 +3,18 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# Cron cada minuto (UTC): revisa la cola de eventos de la sala
-# (chat, tableros/tareas, documentos, integrantes) y el resumen
-# de fechas de las 9:00 hora local de cada dispositivo.
 [triggers]
 crons = ["*/1 * * * *"]
 
 [vars]
 SUPABASE_URL = "https://zyqpdvktmkwxwnrlsdkz.supabase.co"
 APP_URL = "https://app-equia.pages.dev"
-# Clave PÚBLICA VAPID (la misma que va en index.html). No es secreta.
 VAPID_PUBLIC_KEY = "BKZu-lMQGKCm3sxNBJww9yyTKMPyNvOcb2iaF_0ZA4egOOlylZ0emevXa-4IybB1hOuFh50rE-mDjC7PfG7lH_s"
 VAPID_SUBJECT = "mailto:notificaciones@app-equia.pages.dev"
-
-# Secrets (wrangler secret put ...), NUNCA en este archivo:
-#   SUPABASE_SERVICE_KEY   service_role key de Supabase
-#   VAPID_PRIVATE_KEY      clave privada VAPID (base64url, vapid-keys.json)
 
 [observability]
 enabled = true
 
-
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
