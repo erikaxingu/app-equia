@@ -19,3 +19,8 @@ VAPID_SUBJECT = "mailto:notificaciones@app-equia.pages.dev"
 # Secrets (wrangler secret put ...), NUNCA en este archivo:
 #   SUPABASE_SERVICE_KEY   service_role key de Supabase
 #   VAPID_PRIVATE_KEY      clave privada VAPID (base64url, vapid-keys.json)
+
+[observability]
+enabled = true
+
+
