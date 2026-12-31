@@ -310,7 +310,7 @@ let proyectos=[],proyectosSala='',proyectosCargados=false,proyectosEstado='';
 let proyectoComentarios=[],proyectoComentariosSala='',proyectoComentariosCargados=false,proyectoComentariosEstado='',comentarioProyectoAbierto=null;
 let eventosEquipo=[],eventosSala='',eventosCargados=false,eventosEstado='';
 let minutasEquipo=[],minutasSala='',minutasCargadas=false,minutasEstado='';
-let calSync=null,calSyncSala='',calSyncCargada=false,calSyncEstado='',calSyncEnlace='';
+let calSync=null,calSyncSala='',calSyncCargada=false,calSyncEstado='',calSyncEnlace='',calSyncTimer=null,calSyncIntentos=0;
 let ventas=[],objetivosVentas=[],planTrabajo=[],ventasSala='',ventasCargadas=false,ventasEstado='',ventasMes='',ventasFiltroApp='Todas',ventasFiltroPersona='Todas';
 const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
 const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},notificaciones:{chat:true,equipo:true,documentos:true,fechas:true},notas:[],eventosPrivados:[],tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
@@ -3181,7 +3181,8 @@ async function cargarCalSync(sala){
   q=sala?q.eq('sala',sala):q.is('sala',null);
   const{data,error}=await q.maybeSingle();
   if(error)throw error;
-  calSync=data||null;calSyncSala=sala||'';calSyncCargada=true;calSyncEstado=''}
+  calSync=data||null;calSyncSala=sala||'';calSyncCargada=true;
+  if(calSync&&calSync.ultimo_acceso_en){calSyncEnlace='';calSyncEstado=''}}
 const escaparICS=v=>String(v||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n')
   .replace(/;/g,'\\;').replace(/,/g,'\\,');
 function doblarICS(linea){const enc=new TextEncoder();let salida='',actual='';
@@ -3252,6 +3253,10 @@ function tarjetaSincronizarCalendario(contexto){
         calSyncEstado='No se pudo revisar tu suscripción. Revisa tu conexión.';
         calSyncCargada=true;
         if(view==='calendario'||view==='reuniones')render()})}
+  if(sessionUser&&calSync&&!calSync.ultimo_acceso_en&&!calSyncTimer&&calSyncIntentos<30){
+    calSyncTimer=setTimeout(()=>{calSyncTimer=null;calSyncIntentos++;
+      cargarCalSync(sala).then(()=>{if(view==='calendario'||view==='reuniones')render()})
+        .catch(()=>{})},6000)}
   const base=calSync||{incluir_equipo:true,incluir_privados:true,
     incluir_tareas:true,incluir_tareas_equipo:true};
   const mk=(id,txt,valor)=>{const input=el('input',{type:'checkbox',id:contexto+'-'+id});
@@ -3312,7 +3317,7 @@ function tarjetaSincronizarCalendario(contexto){
         incluir_tareas:o.tareas,incluir_tareas_equipo:o.tareasEquipo,
         zona_horaria:tz}).select(COLS_CAL_SYNC).single();
       if(error)throw error;
-      calSync=data;calSyncSala=sala;calSyncCargada=true;
+      calSync=data;calSyncSala=sala;calSyncCargada=true;calSyncIntentos=0;
       calSyncEnlace=CAL_SYNC_BASE+token+'.ics';
       calSyncEstado='Listo ✓ Si no se abrió tu calendario, toca el botón otra vez y acepta.';
       const enlace=calSyncEnlace;
@@ -3343,7 +3348,7 @@ function tarjetaSincronizarCalendario(contexto){
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     aviso.textContent='Archivo .ics exportado. Es una foto de hoy: no se actualiza solo.'});
-  const yaAgregado=!!(calSync&&calSync.ultimo_acceso_en&&!calSyncEnlace);
+  const yaAgregado=!!(calSync&&calSync.ultimo_acceso_en);
   const botonGrande=calSyncEnlace
     ?el('a',{className:'btn pri btnGrandeCal',href:destinoCal(calSyncEnlace),
         ...(esIOS?{}:{target:'_blank',rel:'noopener'}),
@@ -3357,9 +3362,10 @@ function tarjetaSincronizarCalendario(contexto){
   return el('section',{className:'card syncCal',id:'sincronizarCalendario'},
     el('h3',{textContent:'Calendario de mi teléfono'}),
     el('p',{className:'mut',textContent:yaAgregado
-      ?'✓ Ya está en tu calendario. Se actualiza solo.'
+      ?'✓ Ya sincronizado con tu teléfono. Se actualiza solo.'
       :'Tus reuniones, eventos y tareas, en tu teléfono.'}),
-    botonGrande,
+    yaAgregado?el('p',{className:'mut',textContent:'Tu calendario lo revisó '
+      +fechaHoraTxt(calSync.ultimo_acceso_en)+'.'}):botonGrande,
     yaAgregado?null:el('p',{className:'mut',textContent:'Toca el botón y acepta. Ya queda sincronizado.'}),
     aviso,
     el('details',{},
@@ -4598,7 +4604,7 @@ function abrirAsistente(){const p=asistentePanel;
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde se guardan mis tableros?'}),el('p',{textContent:'Los personales, en tu cuenta en la nube; verás “Guardado en la nube ✓” arriba. Los compartidos y los proyectos se guardan para tu sala y todo tu equipo los edita en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde veo mi agenda?'}),el('p',{textContent:'En Calendario: la agenda es pública para tu equipo y los eventos públicos los ven todas las integrantes de tu sala. Al crear o editar un evento con + Evento puedes marcarlo Privado: tú ves todo el detalle en tu calendario personal y tu equipo solo ve “Ocupado” con la fecha y la hora. Filtra por integrante para ver la agenda de cada quien o la de todas. También ves el mes completo, la agenda de cada día, próximas fechas, vencidas y tareas sin fecha.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde creo mis reuniones y minutas?'}),el('p',{textContent:'En el módulo Reuniones: toca + Nueva reunión, agenda fecha y hora e invita a tu equipo. Nace pública con videollamada dentro de EquIA, se agrega en automático a tu Calendario y ahí mismo ves próximas, pasadas, invitadas, clientes y la minuta. Si una reunión quedó privada, no tendrá videollamada ni enlace para clientes: en su tarjeta toca Convertir en reunión pública con videollamada.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cómo sincronizo EquIA con el calendario de mi teléfono?'}),el('p',{textContent:'En Calendario o Reuniones, toca el botón grande Agregar al calendario y acepta. Ya queda sincronizado; Apple y Google pueden tardar horas en mostrar un cambio. En Opciones avanzadas eliges qué se sincroniza, exportas .ics o revocas el enlace.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo sincronizo EquIA con el calendario de mi teléfono?'}),el('p',{textContent:'En Calendario o Reuniones, toca el botón grande Agregar al calendario y acepta. Cuando tu teléfono lo agrega, la tarjeta dice Ya sincronizado y el botón desaparece; Apple y Google pueden tardar horas en mostrar un cambio. En Opciones avanzadas eliges qué se sincroniza, exportas .ics o revocas el enlace.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Puedo hacer la videollamada dentro de EquIA?'}),el('p',{textContent:'Sí. En una reunión pública toca “Videollamada en EquIA”: se abre dentro de la app con tu cámara y micrófono, tu nombre y botón Colgar; tu equipo entra desde la misma reunión. Es sin costo y solo entra tu sala y las clientes que invites con enlace. Si una red cerrada no conecta, usa el enlace externo de Meet, Zoom o Teams de la reunión. En la misma pantalla llevas la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardar y exportar. La minuta se autoguardará sola en tu teléfono y con tu equipo aunque cuelgues o cierres. La transcripción gratis depende del navegador (Chrome o Edge sí; en iPhone puede cortarse durante la videollamada y ahí dictas con el micrófono de tu teclado) y solo escucha el micrófono de ese dispositivo, no la voz remota.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Puedo invitar clientes a la videollamada?'}),el('p',{textContent:'Sí, sin cuenta. En la reunión pública con videollamada toca “Invitar clientes”, elige cuánto dura el enlace y cópialo o mándalo por WhatsApp. Tu clienta solo escribe su nombre y entra a esa videollamada: no ve tu equipo, tu chat, tus documentos ni tus datos. El enlace vence cuando elegiste y lo puedes revocar en la misma pantalla; al revocarlo ya no sirve para entrar otra vez.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo asigno una tarea?'}),el('p',{textContent:'Al crear o editar la tarea toca una o varias integrantes de tu equipo. Quienes entren a tu sala con tu código aparecen solas en Equipo con su nombre; si falta alguien sin cuenta, agrégala ahí mismo.'})),
