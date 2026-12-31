@@ -41,7 +41,6 @@ label{display:block;font-weight:700;margin:12px 0 4px}label input,label select{m
 .registroOpciones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .opcionRegistro{white-space:normal;text-align:left;align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:4px;padding:14px;border-radius:16px}
 .opcionRegistro[aria-pressed=true]{outline:3px solid var(--ac);background:var(--soft)}
-.periodoPlanes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .trialCard{border:2px solid var(--or)}@media(max-width:430px){.registroOpciones{grid-template-columns:1fr}}
 .feat .arte{height:120px;border-radius:14px;background:linear-gradient(140deg,var(--soft),var(--bg2));display:flex;align-items:center;justify-content:center;margin-bottom:12px}
 .feat .arte svg{width:76px;height:76px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -227,7 +226,7 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
   </div>
 
   <h2>Planes para tu equipo</h2>
-  <p class="mut">Precio por equipo, no por usuaria. Empieza con 7 días gratis, sin tarjeta. El plan anual cuesta 10 meses: 2 meses gratis.</p>
+  <p class="mut">Precio mensual por equipo, no por usuaria. Empieza con 7 días gratis, sin tarjeta.</p>
   <div id="planesLanding"></div>
   <h2>Esto trae EquIA</h2>
   <div class="grid" id="features"></div>
@@ -239,7 +238,7 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
   <div class="card" id="resenasLanding"><p class="mut">Cargando reseñas…</p></div>
 
   <h2>Preguntas frecuentes</h2>
-  <details class="card"><summary>¿Cuánto cuesta EquIA?</summary><p>Empiezas con 7 días gratis, sin tarjeta. Freelance cuesta $99 MXN al mes o $990 MXN al año para equipos de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes o $2,990 MXN al año para equipos de hasta 10 usuarias. El precio es por equipo, no por usuaria, y EquIA es libre de publicidad.</p></details>
+  <details class="card"><summary>¿Cuánto cuesta EquIA?</summary><p>Empiezas con 7 días gratis, sin tarjeta. Freelance cuesta $99 MXN al mes para equipos de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes para equipos de hasta 10 usuarias. El precio es mensual por equipo, no por usuaria, y EquIA es libre de publicidad.</p></details>
   <details class="card"><summary>¿Para quién es EquIA?</summary><p>Para mujeres que lideran proyectos y equipos y quieren ver de un vistazo qué falta, quién lo hace y para cuándo.</p></details>
   <details class="card"><summary>¿Mis tableros se guardan solos?</summary><p>Sí. Cada cambio se guarda en tu cuenta en la nube y verás el aviso “Guardado en la nube ✓”. También puedes descargar un respaldo en tu Perfil.</p></details>
   <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. La agenda es pública para tu equipo: los eventos públicos los ven todas las integrantes de tu sala en tiempo real. Al crear o editar un evento también puedes marcarlo como privado: tú ves todo el detalle y tu equipo solo ve “Ocupado” con la fecha y la hora, sin título, descripción ni lugar. Con el filtro por integrante puedes ver la agenda de cada quien o la de todas. En cada reunión pública puedes unirte a la videollamada dentro de EquIA con cámara y micrófono, sin salir de la app y sin costo, o pegar tu enlace de Google Meet, Zoom o Microsoft Teams como alternativa. También puedes invitar clientes con un enlace seguro, sin cuenta: solo entran a esa videollamada con su nombre, el enlace vence cuando tú elijas y lo puedes revocar; no ven tu equipo, tu chat, tus documentos ni tus datos. También puedes llevar la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardada para tu equipo y exportable. La minuta se autoguardará sola en tu teléfono y con tu equipo aunque cuelgues o cierres. La transcripción gratis depende del navegador (Chrome o Edge sí; en iPhone puede cortarse durante la videollamada y ahí dictas con el micrófono de tu teclado, marcas quién habla, grabas audio de respaldo o importas un audio). Cada participante puede transcribir su propio micrófono y compartir sus frases en vivo a la minuta del equipo. En el módulo Reuniones creas y agendas tus videoconferencias, ves las próximas y las pasadas, invitas clientes y ahí mismo quedan las minutas; cada reunión se agrega en automático a tu Calendario. También puedes sincronizar EquIA con el calendario de tu teléfono con una suscripción iCal segura para iPhone o Google Calendar, o exportar un archivo .ics. EquIA pide actualización cada 15 minutos, aunque Apple y Google deciden cuándo revisar. En Calendario ves el mes completo, la agenda de cada día, tus próximas fechas, las vencidas y las tareas sin fecha.</p></details>
@@ -259,7 +258,7 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
 
   <h2>Soporte</h2>
   <div class="card"><p>Estamos para ayudarte con tu cuenta, tus tableros o cualquier duda de EquIA.</p>
-  <div class="acts"><a class="btn pri" href="https://wa.me/529995379406?text=Hola%2C%20necesito%20ayuda%20con%20EquIA" target="_blank" rel="noopener">Soporte</a></div></div>
+  <div class="acts"><a class="btn pri" href="https://wa.me/529901038894?text=Hola%2C%20necesito%20ayuda%20con%20EquIA" target="_blank" rel="noopener">Soporte</a></div></div>
 
   <div class="card auth" id="authCard">
     <h3 id="authTitulo">Crear mi cuenta · 7 días gratis</h3>
@@ -306,7 +305,7 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=s=>document.querySelector(s);
-const SOPORTE='https://wa.me/529995379406?text=Hola%2C%20necesito%20ayuda%20con%20EquIA';
+const SOPORTE='https://wa.me/529901038894?text=Hola%2C%20necesito%20ayuda%20con%20EquIA';
 const SUPABASE_URL='https://zyqpdvktmkwxwnrlsdkz.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cXBkdmt0bWt3eHducmxzZGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjA0NjUsImV4cCI6MjExNDEzNjQ2NX0._-sVyBGjlvqU6nRmJ3WfM2HBz_nOYRuxMIZDTVCb2Ss';
 const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -337,13 +336,12 @@ let minutasEquipo=[],minutasSala='',minutasCargadas=false,minutasEstado='';
 let calSync=null,calSyncSala='',calSyncCargada=false,calSyncEstado='',calSyncEnlace='',calSyncTimer=null,calSyncIntentos=0;
 let ventas=[],objetivosVentas=[],planTrabajo=[],ventasSala='',ventasCargadas=false,ventasEstado='',ventasMes='',ventasFiltroApp='Todas',ventasFiltroPersona='Todas';
 let integraciones=[],integracionesSala='',integracionesEstado='',apiTokens=[],apiTokensEstado='';
-/* Planes EquIA: precio por equipo/sala, no por usuaria. Anual = 10 meses.
-   Links de Mercado Pago pendientes de crear: dejar '' hasta tenerlos. */
+/* Planes EquIA: precio mensual por equipo/sala, no por usuaria. */
 const PLANES_EQUIA={
- freelance:{nombre:'Freelance',limite:3,mensual:99,anual:990,linkMensual:'https://mpago.la/1UJt1qD',linkAnual:''},
- emprendedora:{nombre:'Emprendedora',limite:10,mensual:299,anual:2990,linkMensual:'',linkAnual:''}};
+ freelance:{nombre:'Freelance',limite:3,mensual:99,linkMensual:'https://mpago.la/1UJt1qD'},
+ emprendedora:{nombre:'Emprendedora',limite:10,mensual:299,linkMensual:'https://mpago.la/2nEfczP'}};
 const CORREOS_VITALICIOS=['erikaxingu@outlook.com','melissaruiz633@gmail.com'];
-let registroInicio='prueba',registroPlan='freelance',periodoPlanes='mensual';
+let registroInicio='prueba',registroPlan='freelance';
 let planEquia=null,planCargado=false,planEstado='';
 const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
 const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},notificaciones:{chat:true,equipo:true,documentos:true,fechas:true},notas:[],eventosPrivados:[],tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
@@ -456,7 +454,7 @@ $('#temaBtn').onclick=()=>{const d=$('#dlgTema');d.replaceChildren(el('h3',{text
 /* Legal */
 const LEGAL={
 privacidad:['Aviso de Privacidad',[
-['1. Responsable','AppIA es responsable del tratamiento de tus datos personales en EquIA. Para cualquier asunto de privacidad usa el botón de Soporte dentro de la app o en esta página.'],
+['1. Responsable','AppIA es responsable del tratamiento de tus datos personales en EquIA. Para cualquier asunto de privacidad escríbenos por WhatsApp de soporte al +52 990 103 8894 o usa el botón de Soporte dentro de la app o en esta página.'],
 ['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, tus notas personales y tus tableros personales (solo tú los ves; nunca se comparten con tu sala), tu nombre, tu correo, tu foto de perfil si decides subirla y los datos de perfil que decidas compartir (puesto, fecha de cumpleaños, hobbies, bebida y snacks favoritos, libro y película favoritos, mascotas y bio corta), visibles para las integrantes de tu sala, los mensajes que escribes en el chat de tu equipo y si fueron entregados o vistos por tu sala, los comentarios que escribes en las tareas y en los proyectos (en proyectos y tableros compartidos los ve tu sala; en tus tableros personales solo tú), los proyectos de tu equipo (nombre, descripción, estado, fechas y tableros vinculados), los eventos públicos de la agenda de tu equipo (título, descripción, fecha, hora, lugar, enlace de reunión de Meet, Zoom o Teams, invitadas de tu equipo y minuta con transcripción y acuerdos si los capturas, visibles para tu sala; el audio y video de la videollamada dentro de EquIA viajan directo entre dispositivos y no se graban en EquIA, salvo la transcripción que tú guardes con consentimiento; si invitas clientes con enlace, la invitada entra sin cuenta solo a esa videollamada con el nombre que escriba, el enlace vence en la fecha que elijas y puedes revocarlo, y no accede a tu equipo, tu chat, tus documentos ni tus datos), el reporte de ventas de tu equipo (ventas por app, plan, monto, fecha, quién la vendió, clienta y canal si los capturas, objetivos mensuales y acciones del plan de trabajo con responsables y fechas, visibles y editables para tu sala) y tus eventos privados (el detalle solo lo ves tú y se guarda en tu cuenta; con tu sala solo se comparte un bloque “Ocupado” con tu nombre, la fecha y la hora, sin título, descripción, lugar, enlace de reunión ni invitadas), los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo, las fechas en que marcas tus tareas como hechas y tu uso de la app (días activa, sesiones y minutos, visible para tu sala en tu calificación de productividad)); si una administradora conecta integraciones, los resúmenes de ventas, proyectos, reuniones, documentos o minutas que elija se enviarán al webhook de Slack, Zapier, Make o servicio que configure, y los tokens de API se guardan solo como huella cifrada; si activas la sincronización con el calendario de tu teléfono, un enlace privado de suscripción iCal (guardamos solo su huella cifrada, no el enlace) para mostrar en tu calendario los eventos, reuniones y tareas que elijas; quien tenga ese enlace podrá ver ese calendario hasta que lo revoques o regeneres; tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
 ['3. Para qué los usamos','Para crear y proteger tu cuenta, guardar y sincronizar tus tableros en la nube, mostrarte tu información en tus dispositivos, darte soporte, enviarte los avisos que actives en tu Perfil (chat, documentos, equipo y tareas), calcular la calificación de productividad tuya y de tu sala con tus tareas hechas en tiempo y forma y tu uso de la app, y mejorar EquIA. EquIA es libre de publicidad: no vendemos tus datos ni los usamos para anuncios. Tratamos tu correo y el plan contratado para activar tu acceso.'],
 ['4. Proveedores','Usamos proveedores de infraestructura y autenticación que tratan los datos solo para prestarnos el servicio, con medidas de seguridad razonables.'],
@@ -465,7 +463,7 @@ privacidad:['Aviso de Privacidad',[
 ['7. Cambios','Si este aviso cambia, lo publicaremos en esta misma página.']]],
 terminos:['Términos y Condiciones',[
 ['1. El servicio','EquIA es una aplicación de AppIA para organizar proyectos y equipos con tableros y tareas. Al crear tu cuenta aceptas estos términos y el Aviso de Privacidad.'],
-['2. Planes, prueba y pagos','EquIA ofrece 7 días de prueba gratuita para equipos nuevos. Freelance cuesta $99 MXN al mes o $990 MXN al año, para una sala de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes o $2,990 MXN al año, para una sala de hasta 10 usuarias. El precio es por equipo, no por usuaria. El pago se realiza mediante Mercado Pago con el correo de la cuenta que contrata; la activación se refleja en esa cuenta y en su sala. Si el plan vence, el acceso del equipo puede pausarse hasta renovar, sin borrar su información. EquIA no muestra publicidad.'],
+['2. Planes, prueba y pagos','EquIA ofrece 7 días de prueba gratuita para equipos nuevos. Freelance cuesta $99 MXN al mes, para una sala de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes, para una sala de hasta 10 usuarias. El precio es mensual por equipo, no por usuaria. El pago se realiza mediante Mercado Pago con el correo de la cuenta que contrata; la activación se refleja en esa cuenta y en su sala. Si el plan vence, el acceso del equipo puede pausarse hasta renovar, sin borrar su información. EquIA no muestra publicidad.'],
 ['3. Tu cuenta','Eres responsable de tu contraseña y de la actividad en tu cuenta. Avísanos a Soporte si detectas un acceso no autorizado.'],
 ['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu rol en la sala (administradora, editora o lectora) determina si puedes gestionar roles e integraciones, editar o solo ver. Tu nombre, tu correo, tu foto de perfil si la subes y los datos de perfil que compartas (puesto, fecha de cumpleaños, hobbies, favoritos, mascotas y bio corta), los mensajes del chat, los comentarios en proyectos y en tareas de tableros compartidos, los proyectos del equipo y las tareas de sus tableros vinculados, los eventos públicos de la agenda, el reporte de ventas con sus objetivos y el plan de trabajo, los tableros compartidos, los documentos del Drive y tu calificación de productividad (con tu uso de la app) los pueden ver las integrantes de tu sala, y los proyectos y los tableros compartidos también los pueden editar. Tus tableros personales y tus notas son privados y no se comparten, y de tus eventos privados tu sala solo ve un bloque “Ocupado” con tu nombre, la fecha y la hora, nunca el título, la descripción, el lugar, el enlace de reunión ni las invitadas: comparte el código de la sala solo con tu equipo; el enlace para clientes solo abre esa videollamada, vence y se puede revocar, y quien lo tenga puede entrar a esa reunión hasta que venza o lo revoques, así que compártelo solo con quien invitas, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo. Si creas tu enlace privado de suscripción iCal, guárdalo como una contraseña: quien lo tenga verá los eventos, reuniones y tareas que elegiste hasta que lo revoques o regeneres; Apple y Google deciden cada cuánto actualizan ese calendario, por lo que un cambio puede tardar horas en verse en tu teléfono.'],
 ['5. Uso correcto','No uses EquIA para actividades ilícitas, para dañar a terceros ni para intentar vulnerar la seguridad del servicio.'],
@@ -576,38 +574,34 @@ async function verificarPlanEquia(sala=db.chatSala||''){
 async function vincularPlanSala(sala){if(!sb||!sessionUser||esVitalicia())return;
   try{const{error}=await sb.rpc('equia_vincular_plan',{p_sala:sala});if(error)throw error}
   catch(e){console.warn('Vincular plan:',e?.message||e)}}
-function abrirPagoEquia(plan,periodo,msg){
-  const p=PLANES_EQUIA[plan],link=periodo==='anual'?p.linkAnual:p.linkMensual;
+function abrirPagoEquia(plan,msg){
+  const p=PLANES_EQUIA[plan],link=p.linkMensual;
   if(link){window.open(link,'_blank','noopener');return}
-  const texto='El enlace de pago de '+p.nombre+' '+(periodo==='anual'?'anual':'mensual')+' está en preparación. Escríbenos a Soporte y te lo compartimos.';
+  const texto='El enlace de pago mensual de '+p.nombre+' está en preparación. Escríbenos a Soporte y te lo compartimos.';
   if(msg)msg.textContent=texto;else alert(texto)}
-function tarjetaPlanEquia(clave,periodo,accion,seleccionado=false){
-  const p=PLANES_EQUIA[clave],precio=periodo==='anual'?p.anual:p.mensual;
+function tarjetaPlanEquia(clave,accion,seleccionado=false){
+  const p=PLANES_EQUIA[clave],precio=p.mensual;
   const card=el('button',{type:'button',className:'planCard'+(clave==='emprendedora'?' destacado':''),
-    'aria-pressed':String(!!seleccionado),'aria-label':'Plan '+p.nombre+' $'+precio+' MXN '+(periodo==='anual'?'al año':'al mes')},
+    'aria-pressed':String(!!seleccionado),'aria-label':'Plan '+p.nombre+' $'+precio+' MXN al mes'},
     el('span',{className:'planNombre',textContent:p.nombre}),
-    el('span',{className:'planPrecio'},'$'+precio.toLocaleString('es-MX')+' MXN ',el('small',{textContent:periodo==='anual'?'/ año':'/ mes'})),
+    el('span',{className:'planPrecio'},'$'+precio.toLocaleString('es-MX')+' MXN ',el('small',{textContent:'/ mes'})),
     el('span',{textContent:'Hasta '+p.limite+' usuarias · precio por equipo'}),
     el('ul',{},el('li',{textContent:'Proyectos, tableros, chat y Drive'}),
       el('li',{textContent:'Reuniones, videollamada y minutas'}),
       el('li',{textContent:'Calendario, ventas y reportes'}),
       el('li',{textContent:'Libre de publicidad'})),
-    ...(periodo==='anual'?[el('span',{textContent:'Pagas 10 meses · 2 meses gratis'})]:[]),
     el('span',{className:'toca',textContent:accion}));
-  card.onclick=()=>{registroPlan=clave;periodoPlanes=periodo;
-    if(sessionUser){const msg=document.querySelector('#planMsg');abrirPagoEquia(clave,periodo,msg)}
+  card.onclick=()=>{registroPlan=clave;
+    if(sessionUser){const msg=document.querySelector('#planMsg');abrirPagoEquia(clave,msg)}
     else{registroInicio='pagar';setAuthMode('registro');pintarOpcionesRegistro();
       $('#authCard').scrollIntoView({behavior:'smooth'});$('#authNombre').focus()}};
   return card}
 function bloquePlanesEquia(accion='Toca para elegir →'){
   const wrap=el('div',{});
   const pintar=()=>{wrap.replaceChildren(
-    el('div',{className:'periodoPlanes'},
-      ...[['mensual','Mensual'],['anual','Anual · 2 meses gratis']].map(([v,n])=>{
-        const b=btn(n,()=>{periodoPlanes=v;pintar()});b.setAttribute('aria-pressed',String(periodoPlanes===v));return b})),
     el('div',{className:'planesGrid'},
-      tarjetaPlanEquia('freelance',periodoPlanes,accion,registroPlan==='freelance'),
-      tarjetaPlanEquia('emprendedora',periodoPlanes,accion,registroPlan==='emprendedora')),
+      tarjetaPlanEquia('freelance',accion,registroPlan==='freelance'),
+      tarjetaPlanEquia('emprendedora',accion,registroPlan==='emprendedora')),
     el('p',{className:'mut',textContent:'Paga con el mismo correo de tu cuenta y tu equipo se activa solo. Solo si pagaste con otro correo, avísanos a Soporte.'}),
     el('p',{className:'msg',id:'planMsg',role:'status'}))};
   pintar();return wrap}
@@ -618,23 +612,20 @@ function pintarOpcionesRegistro(){const z=$('#registroOpciones');if(!z)return;
     'aria-pressed':String(registroInicio===valor)},el('b',{textContent:titulo}),el('span',{textContent:texto}));
     b.onclick=()=>{registroInicio=valor;pintarOpcionesRegistro()};return b};
   const planes=el('div',{className:'planesGrid'},
-    tarjetaPlanEquia('freelance',periodoPlanes,registroInicio==='prueba'?'Probar este plan':'Elegir este plan',registroPlan==='freelance'),
-    tarjetaPlanEquia('emprendedora',periodoPlanes,registroInicio==='prueba'?'Probar este plan':'Elegir este plan',registroPlan==='emprendedora'));
+    tarjetaPlanEquia('freelance',registroInicio==='prueba'?'Probar este plan':'Elegir este plan',registroPlan==='freelance'),
+    tarjetaPlanEquia('emprendedora',registroInicio==='prueba'?'Probar este plan':'Elegir este plan',registroPlan==='emprendedora'));
   // En registro la tarjeta solo selecciona; el pago se abre al crear la cuenta.
   [...planes.children].forEach((card,i)=>{card.onclick=()=>{registroPlan=i?'emprendedora':'freelance';pintarOpcionesRegistro()}});
   z.replaceChildren(el('p',{className:'mut',textContent:'Elige cómo empezar:'}),
     el('div',{className:'registroOpciones'},
       opcion('prueba','7 días gratis','Sin tarjeta. EquIA completa para tu equipo.'),
       opcion('pagar','Pagar ahora','Activa tu equipo desde el registro.')),
-    el('div',{className:'periodoPlanes'},
-      ...[['mensual','Mensual'],['anual','Anual · 2 meses gratis']].map(([v,n])=>{
-        const b=btn(n,()=>{periodoPlanes=v;pintarOpcionesRegistro()});b.setAttribute('aria-pressed',String(periodoPlanes===v));return b})),
     planes)}
 function bannerPlanEquia(){if(!planCargado||esVitalicia()||!planActivo()||!esPruebaEquia())return[];
   const d=diasPlan(),restan=d===null?null:Math.max(0,d+1);
   return[el('div',{className:'card trialCard',role:'status'},
     el('b',{textContent:'Prueba gratuita · te queda'+(restan===1?' 1 día':'n '+restan+' días')}),
-    el('p',{textContent:'Tu prueba termina el '+planEquia.vence_en+'. Elige Freelance $99 MXN/mes hasta 3 usuarias o Emprendedora $299 MXN/mes hasta 10. Anual: pagas 10 meses.'}),
+    el('p',{textContent:'Tu prueba termina el '+planEquia.vence_en+'. Elige Freelance $99 MXN/mes hasta 3 usuarias o Emprendedora $299 MXN/mes hasta 10.'}),
     bloquePlanesEquia('Toca para pagar →'))]}
 function tarjetaMiPlan(){const nombre=planEquia?.plan==='vitalicio'?'Acceso vitalicio':
     planEquia?.plan==='prueba'?'Prueba gratuita':
@@ -680,7 +671,7 @@ $('#authBtn').onclick=async()=>{const msg=$('#authMsg');if(!sb){msg.textContent=
       const nombre=$('#authNombre').value.trim();
       if(!nombre){msg.textContent='Escribe tu nombre.';return}
       if(!$('#authTerminos').checked){msg.textContent='Acepta los Términos y Condiciones y el Aviso de Privacidad para crear tu cuenta.';return}
-      const{data,error}=await sb.auth.signUp({email:correo,password:pass,options:{data:{nombre,inicio_equia:registroInicio,plan_equia:registroPlan,periodo_equia:periodoPlanes}}});try{localStorage.setItem('equia_registro_pendiente',JSON.stringify({inicio:registroInicio,plan:registroPlan,periodo:periodoPlanes}))}catch{}
+      const{data,error}=await sb.auth.signUp({email:correo,password:pass,options:{data:{nombre,inicio_equia:registroInicio,plan_equia:registroPlan}}});try{localStorage.setItem('equia_registro_pendiente',JSON.stringify({inicio:registroInicio,plan:registroPlan}))}catch{}
       if(error)throw error;
       if(data.session){msg.textContent='Cuenta creada. Bienvenida a EquIA.'}
       else msg.textContent='Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión.';
@@ -703,8 +694,8 @@ async function mostrarApp(user){sessionUser=user;$('#landing').hidden=true;$('#i
   await verificarPlanEquia(db.chatSala);
   try{const pend=JSON.parse(localStorage.getItem('equia_registro_pendiente')||'null');
     if(pend?.inicio==='pagar'&&!esVitalicia()&&planEquia?.plan==='prueba'){
-      registroPlan=pend.plan||registroPlan;periodoPlanes=pend.periodo||periodoPlanes;
-      setTimeout(()=>abrirPagoEquia(registroPlan,periodoPlanes),600)}
+      registroPlan=pend.plan||registroPlan;
+      setTimeout(()=>abrirPagoEquia(registroPlan),600)}
     localStorage.removeItem('equia_registro_pendiente')}catch{}
   if(!db.perfil.nombre){db.perfil.nombre=nombreDeMeta(user);if(db.perfil.nombre)save()}
   if(db.chatSala){conectarChat(db.chatSala);
@@ -1539,7 +1530,7 @@ const APPS_VENTA=[
 ['CumplIA',[['Fundadora mensual',29],['Mensualidad',49],['Anualidad de lanzamiento',299],['Anualidad',399]]],
 ['LiterIA',[['Fundadora mensual',39],['Mensualidad',69],['Anualidad',599]]],
 ['HuellIA',[['Mensualidad',119],['Anualidad',999]]],
-['EquIA',[['Freelance mensual',99],['Freelance anual',990],['Emprendedora mensual',299],['Emprendedora anual',2990]]],
+['EquIA',[['Freelance mensual',99],['Emprendedora mensual',299]]],
 ['Otra',[['Venta',0]]]];
 const ESTADOS_VENTA=['Pagada','Pendiente','Cancelada'];
 const ESTADOS_PLAN=['Por hacer','En proceso','Atorada','Hecha'];
@@ -5151,7 +5142,7 @@ function abrirAsistente(){const p=asistentePanel;
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo pongo mi foto y mi perfil?'}),el('p',{textContent:'En Perfil, en Mi foto, toca Subir mi foto y elige una imagen de tu teléfono: se ve junto a tu nombre en el chat y en Equipo. En Mis datos puedes poner tu puesto, fecha de cumpleaños, hobbies, bebida y snacks favoritos, libro y película favoritos, mascotas y una bio corta; se ven en Equipo y al tocar tu foto o tu nombre en el chat o en Equipo, solo para tu sala. Deja vacío lo que no quieras compartir.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo se calcula mi productividad?'}),el('p',{textContent:'De 0 a 100 con los últimos 30 días: 70 puntos por tareas hechas en tiempo y forma (hecha tarde vale la mitad), 15 por tu avance de tareas hechas y 15 por usar EquIA en la última semana. Es pública para todo tu equipo: ves la tuya y la de todas en Inicio, en Equipo y en el perfil de cada integrante.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Qué notas aparecen en Inicio?'}),el('p',{textContent:'Solo las de prioridad Alta: al crear o editar una nota elige Prioridad alta y aparecerá como post-it en tu Inicio. Las de prioridad Normal o Baja se quedan solo en el módulo Notas.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cuánto cuesta EquIA?'}),el('p',{textContent:'7 días gratis. Freelance $99 MXN al mes o $990 al año, hasta 3 usuarias. Emprendedora $299 MXN al mes o $2,990 al año, hasta 10 usuarias. Precio por equipo, no por usuaria. En Perfil → Mi plan tocas la tarjeta para pagar.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cuánto cuesta EquIA?'}),el('p',{textContent:'7 días gratis. Freelance $99 MXN al mes, hasta 3 usuarias. Emprendedora $299 MXN al mes, hasta 10 usuarias. Precio mensual por equipo, no por usuaria. En Perfil → Mi plan tocas la tarjeta para pagar.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Roles, integraciones y reportes?'}),el('p',{textContent:'En Equipo, una administradora asigna roles Administradora, Editora o Lectora y conecta Slack, Zapier, Make o webhook; también crea tokens API. En Ventas exportas reportes corporativos CSV, Excel, PDF o JSON y envías el resumen por Gmail.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'Si estás en el navegador, EquIA te muestra arriba el aviso para instalarla en tu inicio: en iPhone toca Compartir y Agregar a pantalla de inicio, y ábrela desde el icono nuevo. Ya instalada, en Perfil, en Notificaciones, toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA.'})),
