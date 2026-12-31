@@ -1,4 +1,4 @@
-// EquIA — Worker de notificaciones push (app cerrada).
+// EquIA — Worker de notificaciones push (app cerrada) y suscripción iCal segura.
 // Cron cada minuto: lee la cola equia_push_eventos de Supabase
 // (service_role), que los triggers llenan al llegar un mensaje de chat,
 // un cambio en tableros/tareas compartidas, un documento nuevo o una
@@ -298,6 +298,224 @@ async function procesar(env, ahora = new Date()) {
   return { eventos, fechas };
 }
 
+
+// ---------- suscripción iCal segura (calendario del teléfono) ----------
+// GET /calendario/<token>.ics: el token es aleatorio y en la base
+// solo vive su hash SHA-256. Se valida suscripción activa y que la
+// usuaria siga en la sala. Nunca se incluye video_sala ni enlaces de
+// invitadas: la videollamada se abre desde EquIA.
+const fechaValidaICS = (f) => typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f);
+const horaValidaICS = (h) => typeof h === 'string' && /^([01]\d|2[0-3]):[0-5]\d/.test(h)
+  ? h.slice(0, 5) : '';
+const escaparICS = (v) => String(v || '').replace(/\\/g, '\\\\')
+  .replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+function doblarICS(linea) {
+  const enc = new TextEncoder();
+  let salida = '', actual = '';
+  for (const ch of linea) {
+    if (enc.encode(actual + ch).length > 73) { salida += actual + '\r\n '; actual = ch; }
+    else actual += ch;
+  }
+  return salida + actual;
+}
+const selloUTCICS = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+function desplazamientoZona(fechaUTC, tz) {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  }).formatToParts(fechaUTC);
+  const v = {};
+  for (const p of partes) v[p.type] = Number(p.value);
+  return Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute, v.second)
+    - Math.floor(fechaUTC.getTime() / 1000) * 1000;
+}
+export function localAUTC(fecha, hora, tz) {
+  const [a, m, d] = fecha.split('-').map(Number);
+  const [hh, mm] = hora.split(':').map(Number);
+  const objetivo = Date.UTC(a, m - 1, d, hh, mm);
+  let utc = objetivo;
+  for (let i = 0; i < 3; i++) {
+    try { utc = objetivo - desplazamientoZona(new Date(utc), tz || 'America/Merida'); }
+    catch { utc = objetivo - desplazamientoZona(new Date(utc), 'America/Merida'); break; }
+  }
+  return new Date(utc);
+}
+const fechaICS = (f) => f.replaceAll('-', '');
+function diaSiguiente(fecha) {
+  const d = new Date(fecha + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+function enlaceExternoSeguro(v) {
+  try {
+    const u = new URL(String(v || '').trim());
+    if (u.protocol !== 'https:') return '';
+    const h = u.hostname.toLowerCase();
+    return (h === 'meet.google.com' || h === 'zoom.us' || h.endsWith('.zoom.us')
+      || h === 'teams.microsoft.com' || h.endsWith('.teams.microsoft.com')
+      || h === 'teams.live.com') ? u.href.slice(0, 500) : '';
+  } catch { return ''; }
+}
+function veventoICS({ uid, titulo, descripcion, lugar, fecha, horaInicio, horaFin,
+  url, alarma, tz, actualizada }) {
+  const lineas = ['BEGIN:VEVENT', `UID:${uid}@equia.appia`,
+    `DTSTAMP:${selloUTCICS(new Date())}`];
+  const mod = actualizada && !isNaN(Date.parse(actualizada))
+    ? new Date(actualizada) : null;
+  if (mod) lineas.push(`LAST-MODIFIED:${selloUTCICS(mod)}`,
+    `SEQUENCE:${Math.floor(mod.getTime() / 60000)}`);
+  if (horaInicio) {
+    lineas.push(`DTSTART:${selloUTCICS(localAUTC(fecha, horaInicio, tz))}`);
+    let finFecha = fecha, fin = horaFin;
+    if (!fin) {
+      const [h, m] = horaInicio.split(':').map(Number);
+      fin = `${String((h + 1) % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      if (h === 23) finFecha = diaSiguiente(fecha);
+    } else if (fin <= horaInicio) finFecha = diaSiguiente(fecha);
+    lineas.push(`DTEND:${selloUTCICS(localAUTC(finFecha, fin, tz))}`);
+  } else {
+    lineas.push(`DTSTART;VALUE=DATE:${fechaICS(fecha)}`,
+      `DTEND;VALUE=DATE:${fechaICS(diaSiguiente(fecha))}`);
+  }
+  lineas.push(`SUMMARY:${escaparICS(titulo)}`);
+  if (descripcion) lineas.push(`DESCRIPTION:${escaparICS(descripcion)}`);
+  if (lugar) lineas.push(`LOCATION:${escaparICS(lugar)}`);
+  if (url) lineas.push(`URL:${url}`);
+  if (alarma) lineas.push('BEGIN:VALARM', 'ACTION:DISPLAY',
+    `DESCRIPTION:${escaparICS(titulo)}`, `TRIGGER:${alarma}`, 'END:VALARM');
+  lineas.push('END:VEVENT');
+  return lineas;
+}
+export function generarICSCalendario({ suscripcion, eventos = [], respaldo = {},
+  tablerosCompartidos = [], nombreUsuaria = '', appUrl = 'https://app-equia.pages.dev' }) {
+  const tz = suscripcion.zona_horaria || 'America/Merida';
+  const items = [];
+  const desde = new Date(Date.now() - 366 * 864e5).toISOString().slice(0, 10);
+  const hasta = new Date(Date.now() + 731 * 864e5).toISOString().slice(0, 10);
+  const enRango = (f) => fechaValidaICS(f) && f >= desde && f <= hasta;
+  if (suscripcion.incluir_equipo) {
+    for (const e of eventos) {
+      if (!enRango(e.fecha)) continue;
+      const enlace = enlaceExternoSeguro(e.enlace_reunion);
+      const invitadas = Array.isArray(e.invitadas)
+        ? e.invitadas.map((i) => i?.nombre || i?.correo).filter(Boolean) : [];
+      items.push(veventoICS({
+        uid: `evento-${e.id}`,
+        titulo: `${e.es_reunion ? 'Reunión · ' : ''}${e.titulo || 'Evento'}`,
+        descripcion: [e.descripcion || '',
+          e.video_sala ? 'Videollamada dentro de EquIA: abre la app y entra desde Reuniones.' : '',
+          enlace ? `Reunión externa: ${enlace}` : '',
+          invitadas.length ? `Invitadas: ${invitadas.join(', ')}` : '',
+          'Creado desde EquIA'].filter(Boolean).join('\n'),
+        lugar: e.lugar || enlace, fecha: e.fecha,
+        horaInicio: horaValidaICS(e.hora_inicio), horaFin: horaValidaICS(e.hora_fin),
+        url: `${appUrl}/?vista=${e.es_reunion ? 'reuniones' : 'calendario'}`,
+        alarma: e.hora_inicio ? '-PT15M' : null, tz, actualizada: e.actualizada_en
+      }));
+    }
+  }
+  if (suscripcion.incluir_privados) {
+    for (const e of respaldo.eventosPrivados || []) {
+      if (!enRango(e.fecha)) continue;
+      const enlace = enlaceExternoSeguro(e.enlaceReunion);
+      items.push(veventoICS({
+        uid: `privado-${suscripcion.user_id}-${e.id}`,
+        titulo: e.titulo || 'Evento privado',
+        descripcion: [e.descripcion || '', enlace ? `Reunión externa: ${enlace}` : '',
+          'Evento privado de EquIA'].filter(Boolean).join('\n'),
+        lugar: e.lugar || enlace, fecha: e.fecha,
+        horaInicio: horaValidaICS(e.horaInicio), horaFin: horaValidaICS(e.horaFin),
+        url: `${appUrl}/?vista=calendario`,
+        alarma: e.horaInicio ? '-PT15M' : null, tz, actualizada: e.actualizada
+      }));
+    }
+  }
+  const estados = ['Por hacer', 'En proceso', 'Atorado', 'Hecho'];
+  const agregarTarea = (t, tablero, compartido) => {
+    if (!t || !enRango(t.f) || Number(t.e) >= 3 || t.archivada) return;
+    items.push(veventoICS({
+      uid: `tarea-${compartido ? 'equipo-' : ''}${tablero.id}-${t.id}`,
+      titulo: `Tarea · ${t.t || 'Tarea'}`,
+      descripcion: [`Tablero: ${tablero.nombre || ''}`,
+        t.r ? `Responsable: ${t.r}` : '',
+        `Estado: ${estados[Number(t.e)] || 'Por hacer'}`,
+        `Prioridad: ${t.p || 'Normal'}`, 'Creada desde EquIA']
+        .filter(Boolean).join('\n'),
+      fecha: t.f, url: `${appUrl}/?vista=tableros`, alarma: '-P1D', tz
+    }));
+  };
+  if (suscripcion.incluir_tareas) {
+    for (const b of respaldo.tableros || [])
+      for (const t of b.tareas || []) agregarTarea(t, b, false);
+  }
+  if (suscripcion.incluir_tareas_equipo) {
+    for (const b of tablerosCompartidos) {
+      for (const t of b.tareas || []) {
+        if (esParaElla(t.r, nombreUsuaria)) agregarTarea(t, b, true);
+      }
+    }
+  }
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AppIA//EquIA//ES',
+    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:EquIA',
+    `X-WR-TIMEZONE:${tz}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
+    'X-PUBLISHED-TTL:PT1H', ...items.flat(), 'END:VCALENDAR']
+    .map(doblarICS).join('\r\n') + '\r\n';
+}
+async function hashTokenCalendario(token) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+async function servirCalendarioICS(request, env, token) {
+  if (!/^[a-f0-9]{32,64}$/.test(token)) return new Response('No encontrado', { status: 404 });
+  const hash = await hashTokenCalendario(token);
+  const subs = await leer(env,
+    'equia_calendario_suscripciones?select=*&token_hash=eq.' + hash
+    + '&revocada_en=is.null&limit=1');
+  const suscripcion = subs[0];
+  if (!suscripcion) return new Response('No encontrado', { status: 404 });
+  let nombreUsuaria = '';
+  if (suscripcion.sala) {
+    const miembros = await leer(env,
+      'equia_chat_miembros?select=sala,user_id,nombre&sala=eq.'
+      + encodeURIComponent(suscripcion.sala)
+      + '&user_id=eq.' + encodeURIComponent(suscripcion.user_id) + '&limit=1');
+    if (!miembros.length) return new Response('No encontrado', { status: 404 });
+    nombreUsuaria = miembros[0].nombre || '';
+  }
+  const respaldos = await leer(env,
+    'equia_backups?select=payload&user_id=eq.'
+    + encodeURIComponent(suscripcion.user_id) + '&limit=1');
+  const respaldo = respaldos[0]?.payload || {};
+  if (!nombreUsuaria) nombreUsuaria = respaldo.perfil?.nombre || '';
+  const desde = new Date(Date.now() - 366 * 864e5).toISOString().slice(0, 10);
+  const hasta = new Date(Date.now() + 731 * 864e5).toISOString().slice(0, 10);
+  const eventos = suscripcion.incluir_equipo && suscripcion.sala
+    ? await leer(env, 'equia_eventos?select=id,titulo,descripcion,fecha,hora_inicio,hora_fin,lugar,enlace_reunion,video_sala,invitadas,es_reunion,actualizada_en&sala=eq.'
+      + encodeURIComponent(suscripcion.sala)
+      + `&fecha=gte.${desde}&fecha=lte.${hasta}&order=fecha.asc&limit=1000`)
+    : [];
+  const tablerosCompartidos = suscripcion.incluir_tareas_equipo && suscripcion.sala
+    ? await leer(env, 'equia_tableros_compartidos?select=id,nombre,tareas&sala=eq.'
+      + encodeURIComponent(suscripcion.sala) + '&limit=200')
+    : [];
+  const ics = generarICSCalendario({
+    suscripcion, eventos, respaldo, tablerosCompartidos, nombreUsuaria,
+    appUrl: env.APP_URL || 'https://app-equia.pages.dev'
+  });
+  await fetch(`${env.SUPABASE_URL}/rest/v1/equia_calendario_suscripciones?id=eq.${suscripcion.id}`, {
+    method: 'PATCH', headers: cabeceras(env),
+    body: JSON.stringify({ ultimo_acceso_en: new Date().toISOString() })
+  }).catch(() => {});
+  return new Response(request.method === 'HEAD' ? null : ics, {
+    headers: {
+      'Content-Type': 'text/calendar; charset=utf-8',
+      'Content-Disposition': 'inline; filename="equia-calendario.ics"',
+      'Cache-Control': 'private, max-age=300',
+      'X-Robots-Tag': 'noindex, nofollow'
+    }
+  });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(procesar(env).then(
@@ -308,6 +526,14 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/salud') {
       return Response.json({ ok: true, servicio: 'equia-push' });
+    }
+    const cal = url.pathname.match(/^\/calendario\/([a-f0-9]{32,64})\.ics$/);
+    if (cal && (request.method === 'GET' || request.method === 'HEAD')) {
+      try { return await servirCalendarioICS(request, env, cal[1]); }
+      catch (e) {
+        console.error('calendario equia error', String(e));
+        return new Response('No se pudo generar el calendario', { status: 503 });
+      }
     }
     return new Response('EquIA · notificaciones', { status: 404 });
   }
