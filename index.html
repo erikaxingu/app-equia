@@ -44,6 +44,13 @@ nav button .ico svg{width:27px;height:27px;fill:none;stroke:var(--ink);stroke-wi
 nav button .ico .bl{stroke:#F98093}nav button .ico .pi{stroke:#839958}
 nav button[aria-current=true]{background:linear-gradient(135deg,var(--ac2),var(--ac));border-color:var(--ac);color:var(--onac)}
 .sync{font-size:12.5px;color:var(--mut);text-align:right;min-height:18px;padding-top:8px}
+.avisoInstalar{position:relative;margin-top:16px;border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}
+.avisoInstalar h3{margin:0 44px 6px 0}
+.avisoInstalar p{margin:6px 0;color:var(--mut)}
+.avisoInstalar .avisoCerrar{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;padding:0;font-size:18px}
+.avisoPasos{margin:10px 0 4px;padding-left:24px;color:var(--ink)}
+.avisoPasos li{margin:6px 0}
+.avisoPasos b{color:var(--link)}
 .bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
 .kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(235px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px}
 .task select{width:auto;min-height:38px;padding:5px 9px;font-size:13px}
@@ -132,6 +139,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
 <div class="headBtns"><button type="button" id="temaBtn">Tema</button><button type="button" id="diaNocheBtn">Noche</button><button type="button" id="salirBtn" hidden>Cerrar sesión</button></div></header>
 
 <main>
+<div id="avisoInstalar" class="card avisoInstalar" hidden></div>
 <section id="landing">
   <div class="hero">
     <img class="heroLogo" src="logo-equia.png?v=1" alt="EquIA">
@@ -161,7 +169,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿Puedo compartir tableros con mi equipo?</summary><p>Sí. Con el mismo código de sala, los tableros compartidos se ven y se editan en tiempo real entre todas las integrantes. Tus tableros personales siguen siendo solo tuyos.</p></details>
   <details class="card"><summary>¿Puedo subir documentos para mi equipo?</summary><p>Sí. En Drive subes PDF, ZIP y otros documentos de hasta 25 MB por archivo. Solo las integrantes de tu sala pueden verlos y descargarlos.</p></details>
   <details class="card"><summary>¿Puedo poner mi foto y mi perfil?</summary><p>Sí. En tu Perfil tocas Subir mi foto y eliges una imagen de tu teléfono; tu foto se ve junto a tu nombre en el chat y en Equipo. Ahí mismo puedes poner tu puesto, tus hobbies, tu bebida, libro y película favoritos y una bio corta: se ven en Equipo y al tocar su foto o su nombre en el chat o en Equipo, solo para las integrantes de tu sala. Deja vacío lo que no quieras compartir y cámbialo cuando quieras.</p></details>
-  <details class="card"><summary>¿EquIA me avisa del chat y de mis tareas?</summary><p>Sí. En tu Perfil activas las notificaciones y eliges qué quieres recibir: mensajes del chat, documentos nuevos, cambios en tableros y tareas compartidas, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas.</p></details>
+  <details class="card"><summary>¿EquIA me avisa del chat y de mis tareas?</summary><p>Sí. Primero agrega EquIA a tu pantalla de inicio y ábrela desde ahí; en tu Perfil activas las notificaciones y eliges qué quieres recibir: mensajes del chat, documentos nuevos, cambios en tableros y tareas compartidas, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas. Si la abres en el navegador, EquIA te muestra el aviso con los pasos para instalarla.</p></details>
   <details class="card"><summary>¿Cómo pido ayuda?</summary><p>Con el botón de Soporte de esta página o desde tu Perfil dentro de la app.</p></details>
 
   <h2>Soporte</h2>
@@ -407,7 +415,7 @@ $('#authRecuperar').onclick=async()=>{const msg=$('#authMsg'),correo=$('#authCor
   msg.textContent=error?errTxt(error):'Te enviamos un correo para crear una contraseña nueva.'};
 $('#salirBtn').onclick=async()=>{await borrarPushDispositivo();if(sb)await sb.auth.signOut();sessionUser=null;mostrarLanding()};
 
-function mostrarLanding(){desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;chatLecturas={};chatLecturasSala='';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';$('#landing').hidden=false;$('#app').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
+function mostrarLanding(){pintarAvisoInstalar();desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;chatLecturas={};chatLecturasSala='';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';$('#landing').hidden=false;$('#app').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
 async function mostrarApp(user){sessionUser=user;$('#landing').hidden=true;$('#app').hidden=false;$('#salirBtn').hidden=false;$('#asistenteBtn').hidden=false;
   loadLocal(user.id);renderNav();render();
   await pullCloud();
@@ -418,7 +426,7 @@ async function mostrarApp(user){sessionUser=user;$('#landing').hidden=true;$('#a
     await cargarCompartidos(db.chatSala).catch(e=>console.warn('Tableros compartidos:',e?.message||e));
     await cargarDocumentos(db.chatSala).catch(e=>{console.warn('Drive:',e?.message||e);documentosEstado='No se pudieron cargar los documentos.'});
     await cargarMensajes(db.chatSala).catch(e=>console.warn('Chat:',e?.message||e))}
-  await cargarMiResena();render();revisarFechasNotificacion();sincronizarPush()}
+  await cargarMiResena();render();pintarAvisoInstalar();revisarFechasNotificacion();sincronizarPush()}
 if(sb){sb.auth.getSession().then(({data})=>{if(data.session)mostrarApp(data.session.user)});
   sb.auth.onAuthStateChange((ev,session)=>{if(session&&session.user.id!==sessionUser?.id)mostrarApp(session.user);
     if(ev==='SIGNED_OUT'){sessionUser=null;mostrarLanding()}})}
@@ -1369,6 +1377,113 @@ document.addEventListener('visibilitychange',()=>{
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{
   const v=e.data?.vista;
   if(sessionUser&&NAV.some(([x])=>x===v)){view=v;if(v==='chat')chatNoLeidos=0;render()}});
+
+/* Aviso en el navegador: instalar en inicio y activar notificaciones.
+   En iPhone el push solo existe con la app agregada a la pantalla de
+   inicio y abierta desde ahí; en Android/Chrome se usa el prompt nativo
+   de instalación cuando el navegador lo ofrece. */
+let promptInstalar=null,avisoInstalarMsg='';
+const esInstalada=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const yaInstaloAntes=()=>{try{return localStorage.getItem('equia_instalada')==='1'}catch{return false}};
+function marcarInstalada(){try{localStorage.setItem('equia_instalada','1')}catch{}}
+function pasosInstalar(){
+  const pasos=esIOS()
+    ?['Toca <b>Compartir</b> en Safari.','Elige <b>Agregar a pantalla de inicio</b>.','Abre EquIA desde el <b>icono nuevo</b> de tu inicio.','Entra a <b>Perfil</b> y toca <b>Activar notificaciones</b>.']
+    :['Toca el <b>menú</b> de tu navegador.','Elige <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.','Abre EquIA desde el <b>icono nuevo</b> de tu inicio.','Entra a <b>Perfil</b> y toca <b>Activar notificaciones</b>.'];
+  const ol=el('ol',{className:'avisoPasos'});
+  for(const paso of pasos){const li=el('li');li.innerHTML=paso;ol.append(li)}
+  return ol}
+async function activarNotificaciones(){
+  if(!notifCompatible())return{ok:false,texto:esIOS()
+    ?'En iPhone primero agrega EquIA a tu pantalla de inicio y ábrela desde ahí para activarlas.'
+    :'Este navegador no admite notificaciones.'};
+  if(Notification.permission==='denied')return{ok:false,
+    texto:'Están bloqueadas en este dispositivo. Actívalas en los ajustes de EquIA o de tu navegador y vuelve aquí.'};
+  try{
+    const r=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+    if(r!=='granted')return{ok:false,texto:'No se activaron. Puedes intentarlo otra vez cuando quieras.'};
+    const okPush=sessionUser?await sincronizarPush():false;
+    await mostrarNotificacion('Notificaciones activadas',
+      'EquIA te avisará del chat, documentos, tu equipo y tus tareas, aunque cierres la app.',
+      'equia-prueba','perfil');
+    revisarFechasNotificacion();
+    return{ok:true,texto:okPush
+      ?'Notificaciones activadas: te llegarán al teléfono aunque cierres EquIA.'
+      :'Permiso dado en este dispositivo. Entra a tu cuenta para registrar los avisos con la app cerrada.'};
+  }catch{return{ok:false,texto:'No se pudo pedir el permiso en este dispositivo.'}}}
+async function instalarDesdeAviso(){
+  if(!promptInstalar)return;
+  const prompt=promptInstalar;promptInstalar=null;
+  try{await prompt.prompt();const r=await prompt.userChoice;
+    if(r&&r.outcome==='accepted'){marcarInstalada();
+      avisoInstalarMsg='EquIA ya quedó en tu inicio. Ábrela desde ahí y activa las notificaciones en tu Perfil.'}
+    else avisoInstalarMsg='No se instaló. Puedes hacerlo con los pasos de aquí abajo cuando quieras.';
+  }catch{avisoInstalarMsg='No se pudo abrir la instalación. Hazlo con los pasos de aquí abajo.'}
+  pintarAvisoInstalar()}
+function pintarAvisoInstalar(){
+  const caja=$('#avisoInstalar');if(!caja)return;
+  const instalada=esInstalada(),compatible=notifCompatible(),
+    permiso=compatible?Notification.permission:'unsupported';
+  const necesitaInstalar=!instalada,necesitaActivar=permiso!=='granted';
+  let ocultoHasta=0;
+  try{ocultoHasta=+localStorage.getItem('equia_aviso_instalar_hasta')||0}catch{}
+  if((!necesitaInstalar&&!necesitaActivar)||Date.now()<ocultoHasta){
+    caja.hidden=true;caja.replaceChildren();return}
+  const antes=yaInstaloAntes();
+  const titulo=necesitaInstalar
+    ?(antes?'Abre EquIA desde tu pantalla de inicio':'Instala EquIA en tu inicio')
+    :'Activa tus notificaciones';
+  const texto=permiso==='denied'
+    ?'Las notificaciones están bloqueadas en este dispositivo. Actívalas en los ajustes de EquIA o de tu navegador y vuelve aquí.'
+    :necesitaInstalar&&antes
+      ?'Ya la tienes instalada: ábrela desde el icono de tu inicio, porque desde el navegador no llegan los avisos al teléfono. Ahí entra a Perfil y activa las notificaciones.'
+      :necesitaInstalar&&esIOS()
+        ?'Estás en el navegador. En iPhone las notificaciones solo llegan si EquIA está en tu pantalla de inicio y la abres desde ahí.'
+        :necesitaInstalar&&permiso==='granted'
+          ?'Tus notificaciones ya están activadas en este navegador. Instala EquIA en tu inicio para abrirla como app.'
+          :necesitaInstalar
+            ?'Agrega EquIA a tu pantalla de inicio para abrirla como app y recibir avisos del chat, documentos y tareas aunque la cierres.'
+            :'Ya estás en la app instalada. Falta dar permiso para avisarte del chat, documentos y tareas aunque cierres EquIA.';
+  const acciones=[];
+  if(necesitaInstalar&&promptInstalar)
+    acciones.push(btn('Instalar en inicio',instalarDesdeAviso,'pri'));
+  if(compatible&&permiso==='default'&&sessionUser)
+    acciones.push(btn('Activar notificaciones',async e=>{
+      e.currentTarget.disabled=true;
+      const r=await activarNotificaciones();avisoInstalarMsg=r.texto;
+      pintarAvisoInstalar();if(view==='perfil')render()},
+      promptInstalar||necesitaInstalar?'':'pri'));
+  if(compatible&&permiso==='default'&&!sessionUser)
+    acciones.push(btn('Crear mi cuenta',()=>{
+      document.getElementById('authCard')?.scrollIntoView({behavior:'smooth',block:'start'})}));
+  if(permiso==='granted'&&sessionUser)
+    acciones.push(btn('Probar notificación',async()=>{
+      await sincronizarPush();
+      const ok=await mostrarNotificacion('EquIA',
+        'Así se verán tus avisos del chat, documentos y tus tareas.','equia-prueba','perfil');
+      avisoInstalarMsg=ok?'Notificación de prueba enviada.':'No se pudo enviar la prueba en este dispositivo.';
+      pintarAvisoInstalar()}));
+  if(necesitaInstalar&&!antes)
+    acciones.push(btn('Ya la agregué a mi inicio',()=>{
+      marcarInstalada();avisoInstalarMsg='';pintarAvisoInstalar()}));
+  const cerrar=btn('✕',()=>{
+    try{localStorage.setItem('equia_aviso_instalar_hasta',String(Date.now()+3*86400000))}catch{}
+    caja.hidden=true},'avisoCerrar');
+  cerrar.setAttribute('aria-label','Ahora no');
+  caja.replaceChildren(cerrar,
+    el('h3',{textContent:titulo}),
+    el('p',{textContent:texto}),
+    ...(necesitaInstalar&&!antes&&!promptInstalar?[pasosInstalar()]:[]),
+    ...(acciones.length?[el('div',{className:'acts'},...acciones)]:[]),
+    ...(avisoInstalarMsg?[el('p',{className:'msg',textContent:avisoInstalarMsg})]:[]));
+  caja.hidden=false}
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();promptInstalar=e;pintarAvisoInstalar()});
+window.addEventListener('appinstalled',()=>{
+  promptInstalar=null;marcarInstalada();
+  avisoInstalarMsg='EquIA ya quedó en tu inicio. Ábrela desde ahí y activa las notificaciones en tu Perfil.';
+  pintarAvisoInstalar()});
 function tarjetaNotificaciones(){const c=el('div',{className:'card'});const msg=el('p',{className:'msg'});
   const pintar=()=>{const prefs=notifPrefs();
     const compatible=notifCompatible(),permiso=compatible?Notification.permission:'unsupported';
@@ -1383,18 +1498,19 @@ function tarjetaNotificaciones(){const c=el('div',{className:'card'});const msg=
       return el('label',{className:'check'},i,el('span',{textContent:txt}))};
     c.replaceChildren(el('h3',{textContent:'Notificaciones'}),
       el('p',{className:'mut',textContent:estado}),
+      ...(esInstalada()?[]:[el('p',{className:'mut',textContent:'Estás en el navegador: instala EquIA en tu pantalla de inicio y ábrela desde ahí para que los avisos lleguen a tu teléfono.'}),
+        ...(promptInstalar?[]:[pasosInstalar()])]),
       el('p',{className:'mut',textContent:'Te avisamos de todo: mensajes nuevos del chat, documentos nuevos, tableros y tareas compartidas de tu equipo, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas. Llegan a tu teléfono aunque cierres EquIA por completo. En iPhone necesitas tenerla agregada a tu pantalla de inicio y abrirla desde ahí para activarlas.'}),
       toggle('chat','Chat del equipo'),
       toggle('equipo','Tableros y tareas de mi equipo'),
       toggle('documentos','Documentos nuevos del Drive'),
       toggle('fechas','Fechas: vencidas, hoy, mañana y atoradas'),
       el('div',{className:'acts'},
+        ...(!esInstalada()&&promptInstalar?[btn('Instalar en inicio',async()=>{
+          await instalarDesdeAviso();pintar()},'pri')]:[]),
         ...(permiso==='default'?[btn('Activar notificaciones',async()=>{
-          try{const r=await Notification.requestPermission();
-            msg.textContent=r==='granted'?'Notificaciones activadas en este dispositivo.':'No se activaron. Puedes intentarlo otra vez cuando quieras.';
-            pintar();
-            if(r==='granted'){const okPush=await sincronizarPush();msg.textContent=okPush?'Notificaciones activadas: te llegarán al teléfono aunque cierres EquIA.':'Permiso dado, pero no se pudo registrar este dispositivo para avisos con la app cerrada.';await mostrarNotificacion('Notificaciones activadas','EquIA te avisará del chat, documentos, tu equipo y tus tareas, aunque cierres la app.','equia-prueba','perfil');revisarFechasNotificacion()}}
-          catch{msg.textContent='No se pudo pedir el permiso en este dispositivo.'}},'pri')]:[]),
+          const r=await activarNotificaciones();pintar();msg.textContent=r.texto;
+          pintarAvisoInstalar()},'pri')]:[]),
         ...(permiso==='granted'?[btn('Probar notificación',async()=>{
           await sincronizarPush();const ok=await mostrarNotificacion('EquIA','Así se verán tus avisos del chat, documentos y tus tareas.','equia-prueba','perfil');
           msg.textContent=ok?'Notificación de prueba enviada.':'No se pudo enviar la prueba en este dispositivo.'})]:[])),
@@ -1569,9 +1685,10 @@ function abrirAsistente(){const p=$('#asistentePanel');
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo sé si vieron mi mensaje?'}),el('p',{textContent:'En tus mensajes: una palomita es Enviado, dos palomitas es Entregado y dos palomitas verdes con Visto es que tu equipo ya lo leyó. Si son varias integrantes, te dice cuántas lo vieron. El botón Chat muestra un número con tus mensajes nuevos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo pongo mi foto y mi perfil?'}),el('p',{textContent:'En Perfil, en Mi foto, toca Subir mi foto y elige una imagen de tu teléfono: se ve junto a tu nombre en el chat y en Equipo. En Mis datos puedes poner tu puesto, hobbies, bebida, libro y película favoritos y una bio corta; se ven en Equipo y al tocar tu foto o tu nombre en el chat o en Equipo, solo para tu sala. Deja vacío lo que no quieras compartir.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'En Perfil, en Notificaciones: toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA. En iPhone, EquIA debe estar agregada a tu pantalla de inicio y abrirse desde ahí.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'Si estás en el navegador, EquIA te muestra arriba el aviso para instalarla en tu inicio: en iPhone toca Compartir y Agregar a pantalla de inicio, y ábrela desde el icono nuevo. Ya instalada, en Perfil, en Notificaciones, toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA.'})),
     el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'})));
   p.hidden=false;buscar.focus()}
 
+pintarAvisoInstalar();
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script></body></html>
