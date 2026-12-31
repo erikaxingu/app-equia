@@ -493,6 +493,7 @@ for(const[k,max]of[['remitente',100],['negocio',100],['firma',140]])db.tarjetas.
 for(const k of['logo','foto']){const v=db.tarjetas.config[k];db.tarjetas.config[k]=(typeof v==='string'&&v.startsWith('data:image/')&&v.length<700000)?v:''}
 db.tarjetas.contactos=(Array.isArray(db.tarjetas.contactos)?db.tarjetas.contactos:[]).filter(x=>x&&typeof x==='object'&&txtSeguro(x.nombre)).map(x=>({id:txtSeguro(x.id)||('ct'+Math.random().toString(36).slice(2,10)),nombre:txtSeguro(x.nombre).trim().slice(0,120),tipo:['equipo','clienta','otra'].includes(x.tipo)?x.tipo:'clienta',telefono:txtSeguro(x.telefono).replace(/[^+0-9]/g,'').slice(0,20),correo:txtSeguro(x.correo).trim().toLowerCase().slice(0,160),cumpleanos:fechaSegura(x.cumpleanos),aniversario:fechaSegura(x.aniversario),nota:txtSeguro(x.nota).trim().slice(0,240),foto:(typeof x.foto==='string'&&x.foto.startsWith('data:image/')&&x.foto.length<300000)?x.foto:'',origen:txtSeguro(x.origen).slice(0,40)})).slice(0,1000);
 db.tarjetas.campanas=(Array.isArray(db.tarjetas.campanas)?db.tarjetas.campanas:[]).filter(x=>x&&typeof x==='object').map(x=>({id:txtSeguro(x.id)||('cp'+Math.random().toString(36).slice(2,10)),diseno:txtSeguro(x.diseno).slice(0,60),categoria:txtSeguro(x.categoria).slice(0,60),titulo:txtSeguro(x.titulo).slice(0,180),mensaje:txtSeguro(x.mensaje).slice(0,1600),canal:['whatsapp','correo'].includes(x.canal)?x.canal:'whatsapp',programada:typeof x.programada==='string'?x.programada.slice(0,30):'',creada:typeof x.creada==='string'?x.creada:'',config:(x.config&&typeof x.config==='object')?{remitente:txtSeguro(x.config.remitente).slice(0,100),negocio:txtSeguro(x.config.negocio).slice(0,100),firma:txtSeguro(x.config.firma).slice(0,140),logo:(typeof x.config.logo==='string'&&x.config.logo.startsWith('data:image/')&&x.config.logo.length<700000)?x.config.logo:'',foto:(typeof x.config.foto==='string'&&x.config.foto.startsWith('data:image/')&&x.config.foto.length<700000)?x.config.foto:''}:{remitente:'',negocio:'',firma:'',logo:'',foto:''},destinatarias:(Array.isArray(x.destinatarias)?x.destinatarias:[]).filter(d=>d&&typeof d==='object'&&txtSeguro(d.nombre)).map(d=>({id:txtSeguro(d.id)||('dt'+Math.random().toString(36).slice(2,10)),contactoId:txtSeguro(d.contactoId).slice(0,80),nombre:txtSeguro(d.nombre).trim().slice(0,120),tipo:txtSeguro(d.tipo).slice(0,30),telefono:txtSeguro(d.telefono).replace(/[^+0-9]/g,'').slice(0,20),correo:txtSeguro(d.correo).trim().toLowerCase().slice(0,160),estado:['pendiente','abierta','enviada','omitida'].includes(d.estado)?d.estado:'pendiente',enviadaEn:typeof d.enviadaEn==='string'?d.enviadaEn:''})).slice(0,1000)})).slice(0,200);
+db.tarjetas.whatsappRegistros=(Array.isArray(db.tarjetas.whatsappRegistros)?db.tarjetas.whatsappRegistros:[]).filter(x=>x&&typeof x==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(x.fecha||'')&&txtSeguro(x.clave)).map(x=>({fecha:x.fecha,clave:txtSeguro(x.clave).slice(0,160)})).slice(-500);
 db.crm=(Array.isArray(db.crm)?db.crm:[]).filter(x=>x&&typeof x==='object'&&txtSeguro(x.nombre))
  .map(x=>({id:txtSeguro(x.id)||('cl'+Math.random().toString(36).slice(2,10)),
   nombre:txtSeguro(x.nombre).trim().slice(0,120),empresa:txtSeguro(x.empresa).trim().slice(0,120),
@@ -672,7 +673,7 @@ const FEATURES=[
 ['chat','Chat del equipo','Habla con tu equipo en tiempo real, con aviso de mensajes nuevos y palomitas de entregado y visto.'],
 ['documentos','Drive del equipo','Sube PDF, ZIP y documentos para que tu sala los descargue cuando los necesite.'],
 ['notas','Notas y recordatorios','Crea notas por prioridad: las de prioridad Alta aparecen en tu Inicio como post-it; las normales y bajas viven solo en Notas.'],
-['tarjetas','Tarjetas para tu equipo y clientas','Tarjetas prediseñadas de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo y San Valentín. Personalízalas con tu nombre, negocio, logo o foto; elige contactos, programa la fecha y envía por WhatsApp o correo en una cola uno por uno, con historial.'],
+['tarjetas','Tarjetas para tu equipo y clientas','Tarjetas prediseñadas de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo y San Valentín. Personalízalas con tu nombre, negocio, logo o foto; elige contactos, programa la fecha y envía por WhatsApp o correo en una cola uno por uno, con historial y límite de 35 mensajes de WhatsApp al día por usuaria para cuidar tu número.'],
 ['notificaciones','Notificaciones','Avisos del chat, documentos, tu equipo y tus tareas vencidas o para hoy.'],
 ['nube','Respaldo en la nube','Tus tableros se guardan en tu cuenta y te acompañan en tus dispositivos.']];
 const ORDEN_PRINCIPAL=['proyectos','tableros','ventas'];
@@ -713,7 +714,7 @@ privacidad:['Aviso de Privacidad',[
 ['7. Cambios','Si este aviso cambia, lo publicaremos en esta misma página.']]],
 terminos:['Términos y Condiciones',[
 ['1. El servicio','EquIA es una aplicación de AppIA para organizar proyectos y equipos con tableros y tareas. Al crear tu cuenta aceptas estos términos y el Aviso de Privacidad.'],
-['2. Planes, prueba y pagos','EquIA ofrece 7 días de prueba gratuita para equipos nuevos. Freelance cuesta $99 MXN al mes, para una sala de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes, para una sala de hasta 10 usuarias. El precio es mensual por equipo, no por usuaria. El pago se realiza mediante Mercado Pago con el correo de la cuenta que contrata; la activación se refleja en esa cuenta y en su sala. No hay anualidades ni cargos automáticos: cada mes decides si renuevas, y cancelar es simplemente no renovar; el plan sigue activo hasta su vencimiento. Si el plan vence, el acceso del equipo puede pausarse hasta renovar, sin borrar su información. Si necesitas factura, pídela a Soporte con tus datos fiscales. Para equipos de más de 10 usuarias, escríbenos a Soporte. EquIA no muestra publicidad. Las tarjetas y mensajes masivos se preparan en cola uno por uno para WhatsApp o correo; tú confirmas cada envío y eres responsable de tener permiso para contactar a cada persona.'],
+['2. Planes, prueba y pagos','EquIA ofrece 7 días de prueba gratuita para equipos nuevos. Freelance cuesta $99 MXN al mes, para una sala de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes, para una sala de hasta 10 usuarias. El precio es mensual por equipo, no por usuaria. El pago se realiza mediante Mercado Pago con el correo de la cuenta que contrata; la activación se refleja en esa cuenta y en su sala. No hay anualidades ni cargos automáticos: cada mes decides si renuevas, y cancelar es simplemente no renovar; el plan sigue activo hasta su vencimiento. Si el plan vence, el acceso del equipo puede pausarse hasta renovar, sin borrar su información. Si necesitas factura, pídela a Soporte con tus datos fiscales. Para equipos de más de 10 usuarias, escríbenos a Soporte. EquIA no muestra publicidad. Las tarjetas y mensajes masivos se preparan en cola uno por uno para WhatsApp o correo; tú confirmas cada envío, con límite de 35 mensajes de WhatsApp al día por usuaria, y eres responsable de tener permiso para contactar a cada persona.'],
 ['3. Tu cuenta','Eres responsable de tu contraseña y de la actividad en tu cuenta. Avísanos a Soporte si detectas un acceso no autorizado.'],
 ['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu rol en la sala (administradora, editora o lectora) determina si puedes gestionar roles e integraciones, editar o solo ver. Tu nombre, tu correo, tu foto de perfil si la subes y los datos de perfil que compartas (puesto, fecha de cumpleaños, hobbies, favoritos, mascotas y bio corta), los mensajes del chat, los comentarios en proyectos y en tareas de tableros compartidos, los proyectos del equipo y las tareas de sus tableros vinculados, los eventos públicos de la agenda, el reporte de ventas con sus objetivos y el plan de trabajo, los tableros compartidos, los documentos del Drive y tu calificación de productividad (con tu uso de la app) los pueden ver las integrantes de tu sala, y los proyectos y los tableros compartidos también los pueden editar. Tus tableros personales y tus notas son privados y no se comparten, y de tus eventos privados tu sala solo ve un bloque “Ocupado” con tu nombre, la fecha y la hora, nunca el título, la descripción, el lugar, el enlace de reunión ni las invitadas: comparte el código de la sala solo con tu equipo; el enlace para clientes solo abre esa videollamada, vence y se puede revocar, y quien lo tenga puede entrar a esa reunión hasta que venza o lo revoques, así que compártelo solo con quien invitas, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo. Si creas tu enlace privado de suscripción iCal, guárdalo como una contraseña: quien lo tenga verá los eventos, reuniones y tareas que elegiste hasta que lo revoques o regeneres; Apple y Google deciden cada cuánto actualizan ese calendario, por lo que un cambio puede tardar horas en verse en tu teléfono.'],
 ['5. Uso correcto','No uses EquIA para actividades ilícitas, para dañar a terceros ni para intentar vulnerar la seguridad del servicio.'],
@@ -1521,6 +1522,24 @@ const disenoTarjeta=id=>DISENOS_TARJETA.find(d=>d.id===id)||DISENOS_TARJETA[0];
 const configTarjetas=()=>{ensure();return db.tarjetas.config};
 const contactosTarjetas=()=>{ensure();return db.tarjetas.contactos};
 const campanasTarjetas=()=>{ensure();return db.tarjetas.campanas};
+const LIMITE_WHATSAPP_DIA=35;
+const claveWhatsappTarjeta=(cp,dest)=>cp.id+':'+dest.id;
+function whatsappHoyTarjetas(){ensure();const hoy=hoyISO(),claves=new Set();
+ for(const r of db.tarjetas.whatsappRegistros||[])if(r.fecha===hoy)claves.add(r.clave);
+ for(const cp of db.tarjetas.campanas||[])if(cp.canal==='whatsapp')
+  for(const d of cp.destinatarias||[])
+   if(d.estado==='enviada'&&d.enviadaEn&&new Date(d.enviadaEn).toLocaleDateString('sv')===hoy)
+    claves.add(claveWhatsappTarjeta(cp,d));
+ return{hoy,claves,usados:claves.size,quedan:Math.max(0,LIMITE_WHATSAPP_DIA-claves.size)}}
+function registrarWhatsappTarjeta(cp,dest){const e=whatsappHoyTarjetas(),clave=claveWhatsappTarjeta(cp,dest);
+ if(e.claves.has(clave))return true;
+ if(e.usados>=LIMITE_WHATSAPP_DIA)return false;
+ db.tarjetas.whatsappRegistros=[...(db.tarjetas.whatsappRegistros||[]).filter(r=>r.fecha>=e.hoy),
+  {fecha:e.hoy,clave}].slice(-500);return true}
+const avisoLimiteWhatsapp=()=>'Ya llegaste a tus 35 mensajes de WhatsApp de hoy. La cola queda en pausa y sigue mañana; no se pierde ningún pendiente.';
+function marcarEnviadaTarjeta(cp,dest){if(cp.canal==='whatsapp'&&!registrarWhatsappTarjeta(cp,dest)){
+  alert(avisoLimiteWhatsapp());render();return}
+ dest.estado='enviada';dest.enviadaEn=new Date().toISOString();save();render()}
 const primerNombre=n=>String(n||'').trim().split(/\s+/)[0]||'';
 function textoTarjeta(plantilla,contacto,config){const cfg=config||configTarjetas();
  return String(plantilla||'').replaceAll('{nombre}',primerNombre(contacto?.nombre)||'hermosa')
@@ -1722,6 +1741,8 @@ function crearCampanaTarjetas(programada){
  if(!validas.length){alert(tarjetasCanal==='whatsapp'
   ?'Ningún contacto elegido tiene WhatsApp válido. Edita sus datos o elige correo.'
   :'Ningún contacto elegido tiene correo válido. Edita sus datos o elige WhatsApp.');return}
+ if(tarjetasCanal==='whatsapp'){const quedan=whatsappHoyTarjetas().quedan;
+  if(validas.length>quedan&&!confirm('Hoy te quedan '+quedan+' de tus 35 mensajes de WhatsApp. Puedes mandar '+quedan+' y el resto de la cola queda en pausa hasta mañana. ¿Crear la cola igual?'))return}
  if(faltantes&&!confirm(faltantes+' contacto(s) no tienen '+(tarjetasCanal==='whatsapp'?'WhatsApp':'correo')+' válido y quedarán fuera. ¿Crear el envío con '+validas.length+'?'))return;
  const cfg={...configTarjetas()};
  if(!cfg.remitente)cfg.remitente=db.perfil.nombre||'';
@@ -1737,6 +1758,7 @@ function abrirEnvioTarjeta(cp,dest){
  if(cp.canal==='whatsapp'){
   const tel=telefonoTarjeta(dest.telefono);
   if(tel.length<10){alert('Este contacto no tiene WhatsApp válido.');return}
+  if(!registrarWhatsappTarjeta(cp,dest)){alert(avisoLimiteWhatsapp());render();return}
   url='https://wa.me/'+tel+'?text='+encodeURIComponent(texto);
  }else{
   if(!correoValidoTarjeta(dest.correo)){alert('Este contacto no tiene correo válido.');return}
@@ -1788,6 +1810,7 @@ function vistaTarjetas(c){
  const proximas=fechasProximasTarjetas();
  const nodos=[
   el('h2',{textContent:'Tarjetas'}),
+  (()=>{const w=whatsappHoyTarjetas();return el('p',{className:'mut',textContent:'WhatsApp hoy: '+w.usados+' de 35 mensajes · te quedan '+w.quedan+'. Al llegar a 35, la cola se pausa hasta mañana para cuidar tu número.'})})(),
   el('p',{className:'mut',textContent:'Tarjetas prediseñadas para tu equipo y tus clientas. Personaliza, elige contactos, programa la fecha y envía por WhatsApp o correo en una cola uno por uno. EquIA prepara cada mensaje con su nombre; tú confirmas cada envío.'}),
   el('div',{className:'kpis'},
    el('div',{className:'card kpiVentas'},el('b',{textContent:DISENOS_TARJETA.length}),el('span',{textContent:'Diseños'})),
@@ -1868,6 +1891,9 @@ function vistaTarjetas(c){
  if(campana){
   const r=resumenCampanaTarjetas(campana),lista=campanaListaTarjetas(campana);
   const siguiente=campana.destinatarias.find(x=>x.estado==='pendiente'||x.estado==='abierta');
+  const waHoy=whatsappHoyTarjetas();
+  const waPausada=campana.canal==='whatsapp'&&siguiente&&waHoy.quedan===0&&
+   !waHoy.claves.has(claveWhatsappTarjeta(campana,siguiente));
   const barra=el('i');barra.style.width=r.pc+'%';
   nodos.push(el('div',{className:'card colaTarjeta',id:'colaTarjetas'},
    el('h3',{textContent:'Cola de envío · '+CATEGORIAS_TARJETA[campana.categoria]}),
@@ -1875,13 +1901,15 @@ function vistaTarjetas(c){
     r.enviadas+' enviadas · '+r.pendientes+' pendientes · '+r.omitidas+' omitidas de '+r.total+
     (campana.programada?' · Programada para '+new Date(campana.programada).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')}),
    el('div',{className:'progresoTarjetas'},barra),
+   campana.canal==='whatsapp'?el('p',{className:'mut',textContent:'WhatsApp hoy: '+waHoy.usados+' de 35 · quedan '+waHoy.quedan+'.'}):null,
+   waPausada?el('p',{textContent:'Pausa hasta mañana: ya mandaste tus 35 mensajes de WhatsApp de hoy. Esta cola sigue mañana, sin perder pendientes.'}):null,
    !lista?el('p',{textContent:'Todavía no llega su fecha. Puedes esperar o empezar ahora.'}):null,
    siguiente?el('div',{},
      el('h4',{textContent:'Siguiente: '+siguiente.nombre}),
      vistaPreviaTarjeta(campana.diseno,siguiente,campana.titulo,campana.mensaje,campana.config,true),
      el('div',{className:'acts'},
-      btn(campana.canal==='whatsapp'?'Abrir WhatsApp de '+primerNombre(siguiente.nombre):'Abrir correo de '+primerNombre(siguiente.nombre),
-       ()=>abrirEnvioTarjeta(campana,siguiente),'pri'),
+      (()=>{const b=btn(campana.canal==='whatsapp'?(waPausada?'Pausado hasta mañana':'Abrir WhatsApp de '+primerNombre(siguiente.nombre)):'Abrir correo de '+primerNombre(siguiente.nombre),
+       ()=>abrirEnvioTarjeta(campana,siguiente),'pri');if(waPausada)b.disabled=true;return b})(),
       campana.canal==='correo'?btn('Abrir con mi correo',()=>{
         const url='mailto:'+encodeURIComponent(siguiente.correo)+'?subject='+
          encodeURIComponent(textoTarjeta(campana.titulo,siguiente,campana.config))+
@@ -1889,7 +1917,7 @@ function vistaTarjetas(c){
         location.href=url;if(siguiente.estado==='pendiente')siguiente.estado='abierta';save();render()}):null,
       btn('Compartir imagen',()=>compartirTarjeta(campana,siguiente)),
       btn('Descargar imagen',()=>descargarTarjeta(campana,siguiente)),
-      btn('Ya la envié',()=>{siguiente.estado='enviada';siguiente.enviadaEn=new Date().toISOString();save();render()},'pri'),
+      btn('Ya la envié',()=>marcarEnviadaTarjeta(campana,siguiente),'pri'),
       btn('Omitir',()=>{siguiente.estado='omitida';save();render()})),
      el('p',{className:'mut',textContent:campana.canal==='whatsapp'
        ?'WhatsApp se abre con el mensaje personalizado listo para enviar. Si quieres mandar también la imagen, toca Compartir imagen y elige WhatsApp.'
@@ -1899,7 +1927,7 @@ function vistaTarjetas(c){
     ...campana.destinatarias.map(dest=>el('div',{className:'row'},
       el('span',{textContent:dest.nombre+' · '+(dest.estado==='enviada'?'Enviada':dest.estado==='omitida'?'Omitida':dest.estado==='abierta'?'Abierta, falta confirmar':'Pendiente')}),
       dest.estado!=='enviada'?btn('Enviar a ella',()=>abrirEnvioTarjeta(campana,dest)):null,
-      dest.estado!=='enviada'?btn('Marcar enviada',()=>{dest.estado='enviada';dest.enviadaEn=new Date().toISOString();save();render()}):null)))));
+      dest.estado!=='enviada'?btn('Marcar enviada',()=>marcarEnviadaTarjeta(campana,dest)):null)))));
  }
  nodos.push(el('h3',{textContent:'Historial de envíos'}),
   campanasTarjetas().length?el('div',{},...campanasTarjetas().map(cp=>{
@@ -6248,7 +6276,7 @@ function abrirAsistente(){const p=asistentePanel;
     el('details',{className:'card'},el('summary',{textContent:'¿Qué notas aparecen en Inicio?'}),el('p',{textContent:'Solo las de prioridad Alta: al crear o editar una nota elige Prioridad alta y aparecerá como post-it en tu Inicio. Las de prioridad Normal o Baja se quedan solo en el módulo Notas.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cuánto cuesta EquIA?'}),el('p',{textContent:'7 días gratis. Freelance $99 MXN al mes, hasta 3 usuarias. Emprendedora $299 MXN al mes, hasta 10 usuarias. Precio mensual por equipo, no por usuaria. En Perfil → Mi plan tocas la tarjeta para pagar.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Roles, integraciones y reportes?'}),el('p',{textContent:'En Equipo, una administradora asigna roles Administradora, Editora o Lectora y conecta Slack, Zapier, Make o webhook; también crea tokens API. En Ventas exportas reportes corporativos CSV, Excel, PDF o JSON y envías el resumen por Gmail.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cómo mando tarjetas masivas?'}),el('p',{textContent:'En Tarjetas elige diseño de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo o San Valentín; personaliza nombre, negocio, logo o foto; importa tu equipo o clientas de Ventas; elige WhatsApp o correo y crea la cola. EquIA abre cada mensaje personalizado uno por uno y tú confirmas el envío. Puedes programar la fecha y revisar el historial.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo mando tarjetas masivas?'}),el('p',{textContent:'En Tarjetas elige diseño de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo o San Valentín; personaliza nombre, negocio, logo o foto; importa tu equipo o clientas de Ventas; elige WhatsApp o correo y crea la cola. EquIA abre cada mensaje personalizado uno por uno y tú confirmas el envío, con límite de 35 mensajes de WhatsApp al día por usuaria; al llegar, la cola se pausa hasta mañana. Puedes programar la fecha y revisar el historial.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'Si estás en el navegador, EquIA te muestra arriba el aviso para instalarla en tu inicio: en iPhone toca Compartir y Agregar a pantalla de inicio, y ábrela desde el icono nuevo. Ya instalada, en Perfil, en Notificaciones, toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA.'})),
     el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'}),
