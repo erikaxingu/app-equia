@@ -286,6 +286,14 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
 .colaTarjeta{border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}
 .progresoTarjetas{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.progresoTarjetas i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac))}
 .etiquetaFecha{display:inline-block;border-radius:999px;padding:2px 10px;background:var(--soft);border:1px solid var(--softline);color:var(--softink);font-size:12px;font-weight:800}
+.mencion{background:var(--ac2,#f3d9e2);border-radius:6px;padding:0 4px;font-weight:800}
+.subtareas{margin:8px 0;display:grid;gap:4px}.subtareas label{display:flex;gap:8px;align-items:center;font-weight:600}
+.gantt{overflow-x:auto}.ganttFila{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:10px;align-items:center;margin:8px 0;min-width:520px}
+.ganttPista{position:relative;height:22px;background:var(--line);border-radius:99px;opacity:.95}
+.ganttBarra{position:absolute;top:3px;height:16px;border-radius:99px;background:linear-gradient(90deg,var(--ac2),var(--ac))}
+.embudo{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.resultadoGlobal{display:block;width:100%;text-align:left;margin:6px 0}
+.histItem{border-left:4px solid var(--ac);padding:6px 10px;margin:8px 0}
 </style></head><body>
 <!-- AppIA: felicitación de festividad (día antes y día) -->
 <style>
@@ -354,17 +362,22 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
   <h2>Planes para tu equipo</h2>
   <p class="mut">Precio mensual por equipo, no por usuaria. Empieza con 7 días gratis, sin tarjeta.</p>
   <div id="planesLanding"></div>
-  <h2>Esto trae EquIA</h2>
+  <h2>Lo principal de EquIA</h2><p class="mut">Proyectos, tableros con tareas y ventas: eso es lo que tu equipo usa todos los días. Abajo puedes ver todo lo demás que trae.</p>
   <div class="grid" id="features"></div>
 
   <h2>Tu información es tuya</h2>
-  <div class="card"><p>No nos quedamos con tu información. Tus tableros se guardan en tu cuenta, puedes descargar tu respaldo cuando quieras y pedir la eliminación de tu cuenta a Soporte.</p></div>
+  <div class="card"><p>No vendemos ni compartimos tu información. Tu información se guarda en la nube en tu cuenta (y en tu sala, solo para tu equipo) para que la veas en tus dispositivos; puedes descargar tu respaldo cuando quieras y pedir la eliminación de tu cuenta a Soporte.</p></div>
 
   <h2>Reseñas</h2>
   <div class="card" id="resenasLanding"><p class="mut">Cargando reseñas…</p></div>
 
   <h2>Preguntas frecuentes</h2>
   <details class="card"><summary>¿Cuánto cuesta EquIA?</summary><p>Empiezas con 7 días gratis, sin tarjeta. Freelance cuesta $99 MXN al mes para equipos de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes para equipos de hasta 10 usuarias. El precio es mensual por equipo, no por usuaria, y EquIA es libre de publicidad.</p></details>
+  <details class="card"><summary>¿Qué pasa cuando terminan mis 7 días gratis?</summary><p>Tu equipo decide si sigue: eliges Freelance ($99 MXN al mes, hasta 3 usuarias) o Emprendedora ($299 MXN al mes, hasta 10 usuarias) y pagas con Mercado Pago. No se te cobra nada en automático y no pedimos tarjeta para la prueba. Si no pagas, el acceso del equipo se pausa hasta que renueves; tu información no se borra.</p></details>
+  <details class="card"><summary>¿Cómo pago y cómo cancelo?</summary><p>El pago es mensual por equipo, no por usuaria, con Mercado Pago desde Perfil, en Mi plan, tocando la tarjeta de tu plan. Usa el mismo correo de tu cuenta EquIA para que se active sola. No hay anualidades ni cargos automáticos: cada mes decides si renuevas. Cancelar es simplemente no renovar; tu plan sigue activo hasta su fecha de vencimiento y después el acceso se pausa sin borrar tu información. Si pagaste por error, escríbenos a Soporte.</p></details>
+  <details class="card"><summary>¿Me dan factura?</summary><p>Sí. Después de pagar, escríbenos a Soporte con tu RFC, razón social, código postal, uso de CFDI y el correo donde quieres recibirla, y te emitimos tu factura.</p></details>
+  <details class="card"><summary>¿Hay plan anual o para más de 10 usuarias?</summary><p>No hay plan anual: EquIA es mensual, sin anualidades, para que pagues solo los meses que la uses. Emprendedora cubre equipos de hasta 10 usuarias; si tu equipo es más grande, escríbenos a Soporte y armamos una sala a tu medida.</p></details>
+  <details class="card"><summary>¿Venden o comparten mi información?</summary><p>No. No vendemos ni compartimos tu información. Se guarda en la nube en tu cuenta, y lo de tu sala solo lo ve tu equipo. Puedes descargar tu respaldo cuando quieras y pedir la eliminación de tu cuenta a Soporte.</p></details>
   <details class="card"><summary>¿Para quién es EquIA?</summary><p>Para mujeres que lideran proyectos y equipos y quieren ver de un vistazo qué falta, quién lo hace y para cuándo.</p></details>
   <details class="card"><summary>¿Mis tableros se guardan solos?</summary><p>Sí. Cada cambio se guarda en tu cuenta en la nube y verás el aviso “Guardado en la nube ✓”. También puedes descargar un respaldo en tu Perfil.</p></details>
   <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. La agenda es pública para tu equipo: los eventos públicos los ven todas las integrantes de tu sala en tiempo real. Al crear o editar un evento también puedes marcarlo como privado: tú ves todo el detalle y tu equipo solo ve “Ocupado” con la fecha y la hora, sin título, descripción ni lugar. Con el filtro por integrante puedes ver la agenda de cada quien o la de todas. En cada reunión pública puedes unirte a la videollamada dentro de EquIA con cámara y micrófono, sin salir de la app y sin costo, o pegar tu enlace de Google Meet, Zoom o Microsoft Teams como alternativa. También puedes invitar clientes con un enlace seguro, sin cuenta: solo entran a esa videollamada con su nombre, el enlace vence cuando tú elijas y lo puedes revocar; no ven tu equipo, tu chat, tus documentos ni tus datos. También puedes llevar la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardada para tu equipo y exportable. La minuta se autoguardará sola en tu teléfono y con tu equipo aunque cuelgues o cierres. La transcripción gratis depende del navegador (Chrome o Edge sí; en iPhone puede cortarse durante la videollamada y ahí dictas con el micrófono de tu teclado, marcas quién habla, grabas audio de respaldo o importas un audio). Cada participante puede transcribir su propio micrófono y compartir sus frases en vivo a la minuta del equipo. En el módulo Reuniones creas y agendas tus videoconferencias, ves las próximas y las pasadas, invitas clientes y ahí mismo quedan las minutas; cada reunión se agrega en automático a tu Calendario. También puedes sincronizar EquIA con el calendario de tu teléfono con una suscripción iCal segura para iPhone o Google Calendar, o exportar un archivo .ics. EquIA pide actualización cada 15 minutos, aunque Apple y Google deciden cuándo revisar. En Calendario ves el mes completo, la agenda de cada día, tus próximas fechas, las vencidas y las tareas sin fecha.</p></details>
@@ -442,7 +455,7 @@ const vistaParam=new URLSearchParams(location.search).get('vista');
    no viaje en registros del servidor. Solo da acceso a una reunión. */
 const tokenInvitada=(()=>{try{const t=new URLSearchParams(location.hash.slice(1)).get('reunion')||'';
   return /^[a-f0-9]{32,64}$/.test(t)?t:''}catch{return''}})();
-let sessionUser=null,authMode='registro',view=['inicio','proyectos','ventas','tableros','calendario','reuniones','notas','tarjetas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
+let sessionUser=null,authMode='registro',view=['inicio','buscar','proyectos','ventas','crm','tableros','calendario','reuniones','notas','tarjetas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
 let chatLecturas={},chatLecturasSala='';
 let equipoAviso='';
@@ -480,6 +493,26 @@ for(const[k,max]of[['remitente',100],['negocio',100],['firma',140]])db.tarjetas.
 for(const k of['logo','foto']){const v=db.tarjetas.config[k];db.tarjetas.config[k]=(typeof v==='string'&&v.startsWith('data:image/')&&v.length<700000)?v:''}
 db.tarjetas.contactos=(Array.isArray(db.tarjetas.contactos)?db.tarjetas.contactos:[]).filter(x=>x&&typeof x==='object'&&txtSeguro(x.nombre)).map(x=>({id:txtSeguro(x.id)||('ct'+Math.random().toString(36).slice(2,10)),nombre:txtSeguro(x.nombre).trim().slice(0,120),tipo:['equipo','clienta','otra'].includes(x.tipo)?x.tipo:'clienta',telefono:txtSeguro(x.telefono).replace(/[^+0-9]/g,'').slice(0,20),correo:txtSeguro(x.correo).trim().toLowerCase().slice(0,160),cumpleanos:fechaSegura(x.cumpleanos),aniversario:fechaSegura(x.aniversario),nota:txtSeguro(x.nota).trim().slice(0,240),foto:(typeof x.foto==='string'&&x.foto.startsWith('data:image/')&&x.foto.length<300000)?x.foto:'',origen:txtSeguro(x.origen).slice(0,40)})).slice(0,1000);
 db.tarjetas.campanas=(Array.isArray(db.tarjetas.campanas)?db.tarjetas.campanas:[]).filter(x=>x&&typeof x==='object').map(x=>({id:txtSeguro(x.id)||('cp'+Math.random().toString(36).slice(2,10)),diseno:txtSeguro(x.diseno).slice(0,60),categoria:txtSeguro(x.categoria).slice(0,60),titulo:txtSeguro(x.titulo).slice(0,180),mensaje:txtSeguro(x.mensaje).slice(0,1600),canal:['whatsapp','correo'].includes(x.canal)?x.canal:'whatsapp',programada:typeof x.programada==='string'?x.programada.slice(0,30):'',creada:typeof x.creada==='string'?x.creada:'',config:(x.config&&typeof x.config==='object')?{remitente:txtSeguro(x.config.remitente).slice(0,100),negocio:txtSeguro(x.config.negocio).slice(0,100),firma:txtSeguro(x.config.firma).slice(0,140),logo:(typeof x.config.logo==='string'&&x.config.logo.startsWith('data:image/')&&x.config.logo.length<700000)?x.config.logo:'',foto:(typeof x.config.foto==='string'&&x.config.foto.startsWith('data:image/')&&x.config.foto.length<700000)?x.config.foto:''}:{remitente:'',negocio:'',firma:'',logo:'',foto:''},destinatarias:(Array.isArray(x.destinatarias)?x.destinatarias:[]).filter(d=>d&&typeof d==='object'&&txtSeguro(d.nombre)).map(d=>({id:txtSeguro(d.id)||('dt'+Math.random().toString(36).slice(2,10)),contactoId:txtSeguro(d.contactoId).slice(0,80),nombre:txtSeguro(d.nombre).trim().slice(0,120),tipo:txtSeguro(d.tipo).slice(0,30),telefono:txtSeguro(d.telefono).replace(/[^+0-9]/g,'').slice(0,20),correo:txtSeguro(d.correo).trim().toLowerCase().slice(0,160),estado:['pendiente','abierta','enviada','omitida'].includes(d.estado)?d.estado:'pendiente',enviadaEn:typeof d.enviadaEn==='string'?d.enviadaEn:''})).slice(0,1000)})).slice(0,200);
+db.crm=(Array.isArray(db.crm)?db.crm:[]).filter(x=>x&&typeof x==='object'&&txtSeguro(x.nombre))
+ .map(x=>({id:txtSeguro(x.id)||('cl'+Math.random().toString(36).slice(2,10)),
+  nombre:txtSeguro(x.nombre).trim().slice(0,120),empresa:txtSeguro(x.empresa).trim().slice(0,120),
+  correo:txtSeguro(x.correo).trim().toLowerCase().slice(0,160),
+  telefono:txtSeguro(x.telefono).replace(/[^+0-9]/g,'').slice(0,20),
+  etapa:['Nueva','Contactada','Cotizada','Negociación','Ganada','Perdida'].includes(x.etapa)?x.etapa:'Nueva',
+  valor:Math.max(0,Number(x.valor)||0),responsable:txtSeguro(x.responsable).trim().slice(0,120),
+  seguimiento:fechaSegura(x.seguimiento),nota:txtSeguro(x.nota).trim().slice(0,600),
+  historial:(Array.isArray(x.historial)?x.historial:[]).filter(h=>h&&txtSeguro(h.texto))
+   .map(h=>({fecha:typeof h.fecha==='string'?h.fecha:'',texto:txtSeguro(h.texto).trim().slice(0,600),
+     autor:txtSeguro(h.autor).trim().slice(0,120)})).slice(0,200)})).slice(0,2000);
+db.historial=(Array.isArray(db.historial)?db.historial:[]).filter(h=>h&&txtSeguro(h.texto))
+ .map(h=>({fecha:typeof h.fecha==='string'?h.fecha:'',texto:txtSeguro(h.texto).trim().slice(0,300),
+   autor:txtSeguro(h.autor).trim().slice(0,120)})).slice(0,300);
+db.plantillas=(Array.isArray(db.plantillas)?db.plantillas:[]).filter(x=>x&&txtSeguro(x.nombre))
+ .map(x=>({id:txtSeguro(x.id)||('pl'+Math.random().toString(36).slice(2,10)),
+  nombre:txtSeguro(x.nombre).trim().slice(0,120),
+  tareas:(Array.isArray(x.tareas)?x.tareas:[]).filter(t=>t&&txtSeguro(t.t))
+   .map(t=>({t:txtSeguro(t.t).trim().slice(0,160),p:PR.includes(t.p)?t.p:'Normal',
+     dias:Math.max(0,Math.min(365,Number(t.dias)||0))})).slice(0,100)})).slice(0,50);
 if(typeof db.chatSala!=='string')db.chatSala='';if(!db.notificaciones||typeof db.notificaciones!=='object')db.notificaciones={chat:true,equipo:true,documentos:true,fechas:true};for(const k of['chat','equipo','documentos','fechas'])if(typeof db.notificaciones[k]!=='boolean')db.notificaciones[k]=true;if(!['personal','compartido'].includes(db.modoTablero))db.modoTablero='personal';if(typeof db.actCompartido!=='string')db.actCompartido='';if(!db.tableros.some(b=>b.id===db.act))db.act=db.tableros[0].id}
 const todosTableros=()=>[...db.tableros,...compartidos];
 const board=()=>db.modoTablero==='compartido'?(compartidos.find(b=>b.id===db.actCompartido)||db.tableros.find(b=>b.id===db.act)||db.tableros[0]):(db.tableros.find(b=>b.id===db.act)||db.tableros[0]);
@@ -526,7 +559,14 @@ const sanearInvitadas=v=>{if(!Array.isArray(v))return[];
     mapa.set(user_id||correo||nombre.toLowerCase(),
       {user_id,nombre,correo:correo.includes('@')?correo:''})}
   return[...mapa.values()].slice(0,50)};
-function sanearTarea(t){if(!t||typeof t!=='object')return null;t.id=txtSeguro(t.id)||('t'+Math.random().toString(36).slice(2,10));t.t=txtSeguro(t.t,'Tarea sin nombre');t.r=txtSeguro(t.r);t.f=fechaSegura(t.f);t.p=PR.includes(t.p)?t.p:'Normal';t.e=[0,1,2,3].includes(+t.e)?+t.e:0;if(t.e===3&&t.archivada===true){t.archivada=true;if(fechaSegura(t.archivadaEn))t.archivadaEn=fechaSegura(t.archivadaEn);else delete t.archivadaEn}else{delete t.archivada;delete t.archivadaEn}if(fechaSegura(t.hechaEn))t.hechaEn=fechaSegura(t.hechaEn);else delete t.hechaEn;if(fechaSegura(t.creada))t.creada=fechaSegura(t.creada);else delete t.creada;return t}
+function sanearTarea(t){if(!t||typeof t!=='object')return null;t.id=txtSeguro(t.id)||('t'+Math.random().toString(36).slice(2,10));t.t=txtSeguro(t.t,'Tarea sin nombre');t.r=txtSeguro(t.r);t.f=fechaSegura(t.f);t.p=PR.includes(t.p)?t.p:'Normal';t.e=[0,1,2,3].includes(+t.e)?+t.e:0;if(t.e===3&&t.archivada===true){t.archivada=true;if(fechaSegura(t.archivadaEn))t.archivadaEn=fechaSegura(t.archivadaEn);else delete t.archivadaEn}else{delete t.archivada;delete t.archivadaEn}if(fechaSegura(t.hechaEn))t.hechaEn=fechaSegura(t.hechaEn);else delete t.hechaEn;if(fechaSegura(t.creada))t.creada=fechaSegura(t.creada);else delete t.creada;
+t.inicio=fechaSegura(t.inicio);if(!t.inicio)delete t.inicio;
+t.recurrencia=['diaria','semanal','quincenal','mensual'].includes(t.recurrencia)?t.recurrencia:'';
+if(!t.recurrencia)delete t.recurrencia;
+t.dependeDe=txtSeguro(t.dependeDe).slice(0,80);if(!t.dependeDe||t.dependeDe===t.id)delete t.dependeDe;
+t.subtareas=(Array.isArray(t.subtareas)?t.subtareas:[]).filter(x=>x&&txtSeguro(x.t))
+  .map(x=>({t:txtSeguro(x.t).trim().slice(0,160),hecha:x.hecha===true})).slice(0,50);
+if(!t.subtareas.length)delete t.subtareas;return t}
 function el(t,p={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(p)){if(v===null||v===undefined||v===false)continue;if(n.includes('-'))e.setAttribute(n,v);else e[n]=v}e.append(...k.filter(x=>x!==null&&x!==undefined&&x!==false));return e}
 const nombreDeMeta=u=>String(u?.user_metadata?.nombre||u?.user_metadata?.name||u?.user_metadata?.full_name||'').trim().replace(/\s+/g,' ');
 const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
@@ -550,6 +590,8 @@ ventas:'<svg viewBox="0 0 64 64"><path d="M10 54h44"/><path d="M14 44l10-12 8 7 
 reuniones:'<svg viewBox="0 0 64 64"><rect x="8" y="18" width="34" height="28" rx="7"/><path d="M42 28l14-8v24l-14-8" class="bl"/><circle cx="25" cy="32" r="6" class="pi"/></svg>',
 notas:'<svg viewBox="0 0 64 64"><path d="M14 8h36v30L36 52H14z" class="pif"/><path d="M50 38H36v14"/><path d="M22 22h20M22 31h14" class="bl"/></svg>',
 tarjetas:'<svg viewBox="0 0 64 64"><rect x="10" y="14" width="38" height="42" rx="6"/><path d="M18 24h22M18 33h16" class="pi"/><path d="M42 45c7-6 12-3 12 2 0 6-7 9-12 13-5-4-12-7-12-13 0-5 5-8 12-2z" class="bl"/></svg>',
+buscar:'<svg viewBox="0 0 64 64"><circle cx="27" cy="27" r="16"/><path d="M39 39l14 14" class="pi"/><path d="M20 27h14M27 20v14" class="bl"/></svg>',
+crm:'<svg viewBox="0 0 64 64"><circle cx="24" cy="20" r="8"/><path d="M8 52c2-9 8-14 16-14s14 5 16 14"/><path d="M44 18c6-4 12 0 12 6 0 6-6 9-12 14-6-5-12-8-12-14 0-6 6-10 12-6z" class="bl"/></svg>',
 notificaciones:'<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4c8 2 12 8 12 18l3 12H13l3-12c0-10 4-16 12-18a4 4 0 0 1 4-4z"/><path d="M26 50a6 6 0 0 0 12 0" class="bl"/></svg>'};
 
 /* Capturas de la app real en la landing: mini pantallas fieles a cada
@@ -633,10 +675,15 @@ const FEATURES=[
 ['tarjetas','Tarjetas para tu equipo y clientas','Tarjetas prediseñadas de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo y San Valentín. Personalízalas con tu nombre, negocio, logo o foto; elige contactos, programa la fecha y envía por WhatsApp o correo en una cola uno por uno, con historial.'],
 ['notificaciones','Notificaciones','Avisos del chat, documentos, tu equipo y tus tareas vencidas o para hoy.'],
 ['nube','Respaldo en la nube','Tus tableros se guardan en tu cuenta y te acompañan en tus dispositivos.']];
-$('#features').replaceChildren(...FEATURES.map(([i,t,d])=>{
-  const captura=el('div',{className:'captura','aria-hidden':'true'});captura.innerHTML=CAPTURAS[i]||CAPTURAS.proyectos;
-  return el('div',{className:'card feat'},captura,el('h3',{textContent:t}),el('p',{textContent:d}));
-}));
+const ORDEN_PRINCIPAL=['proyectos','tableros','ventas'];
+const tarjetaFeature=([i,t,d])=>{const captura=el('div',{className:'captura','aria-hidden':'true'});
+  captura.innerHTML=CAPTURAS[i]||CAPTURAS.proyectos;
+  return el('div',{className:'card feat'},captura,el('h3',{textContent:t}),el('p',{textContent:d}))};
+const principales=ORDEN_PRINCIPAL.map(k=>FEATURES.find(f=>f[0]===k)).filter(Boolean);
+const restoFeatures=FEATURES.filter(f=>!ORDEN_PRINCIPAL.includes(f[0]));
+const verTodoFeatures=el('details',{className:'card'},el('summary',{textContent:'Ver todo lo demás que trae EquIA ('+restoFeatures.length+' módulos más)'}),
+  el('div',{className:'grid'},...restoFeatures.map(tarjetaFeature)));
+$('#features').replaceChildren(...principales.map(tarjetaFeature),verTodoFeatures);
 
 /* Tema */
 function aplicarTema(t){if(!['pistacho','loto','bosque'].includes(t))t='pistacho';
@@ -666,7 +713,7 @@ privacidad:['Aviso de Privacidad',[
 ['7. Cambios','Si este aviso cambia, lo publicaremos en esta misma página.']]],
 terminos:['Términos y Condiciones',[
 ['1. El servicio','EquIA es una aplicación de AppIA para organizar proyectos y equipos con tableros y tareas. Al crear tu cuenta aceptas estos términos y el Aviso de Privacidad.'],
-['2. Planes, prueba y pagos','EquIA ofrece 7 días de prueba gratuita para equipos nuevos. Freelance cuesta $99 MXN al mes, para una sala de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes, para una sala de hasta 10 usuarias. El precio es mensual por equipo, no por usuaria. El pago se realiza mediante Mercado Pago con el correo de la cuenta que contrata; la activación se refleja en esa cuenta y en su sala. Si el plan vence, el acceso del equipo puede pausarse hasta renovar, sin borrar su información. EquIA no muestra publicidad. Las tarjetas y mensajes masivos se preparan en cola uno por uno para WhatsApp o correo; tú confirmas cada envío y eres responsable de tener permiso para contactar a cada persona.'],
+['2. Planes, prueba y pagos','EquIA ofrece 7 días de prueba gratuita para equipos nuevos. Freelance cuesta $99 MXN al mes, para una sala de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes, para una sala de hasta 10 usuarias. El precio es mensual por equipo, no por usuaria. El pago se realiza mediante Mercado Pago con el correo de la cuenta que contrata; la activación se refleja en esa cuenta y en su sala. No hay anualidades ni cargos automáticos: cada mes decides si renuevas, y cancelar es simplemente no renovar; el plan sigue activo hasta su vencimiento. Si el plan vence, el acceso del equipo puede pausarse hasta renovar, sin borrar su información. Si necesitas factura, pídela a Soporte con tus datos fiscales. Para equipos de más de 10 usuarias, escríbenos a Soporte. EquIA no muestra publicidad. Las tarjetas y mensajes masivos se preparan en cola uno por uno para WhatsApp o correo; tú confirmas cada envío y eres responsable de tener permiso para contactar a cada persona.'],
 ['3. Tu cuenta','Eres responsable de tu contraseña y de la actividad en tu cuenta. Avísanos a Soporte si detectas un acceso no autorizado.'],
 ['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu rol en la sala (administradora, editora o lectora) determina si puedes gestionar roles e integraciones, editar o solo ver. Tu nombre, tu correo, tu foto de perfil si la subes y los datos de perfil que compartas (puesto, fecha de cumpleaños, hobbies, favoritos, mascotas y bio corta), los mensajes del chat, los comentarios en proyectos y en tareas de tableros compartidos, los proyectos del equipo y las tareas de sus tableros vinculados, los eventos públicos de la agenda, el reporte de ventas con sus objetivos y el plan de trabajo, los tableros compartidos, los documentos del Drive y tu calificación de productividad (con tu uso de la app) los pueden ver las integrantes de tu sala, y los proyectos y los tableros compartidos también los pueden editar. Tus tableros personales y tus notas son privados y no se comparten, y de tus eventos privados tu sala solo ve un bloque “Ocupado” con tu nombre, la fecha y la hora, nunca el título, la descripción, el lugar, el enlace de reunión ni las invitadas: comparte el código de la sala solo con tu equipo; el enlace para clientes solo abre esa videollamada, vence y se puede revocar, y quien lo tenga puede entrar a esa reunión hasta que venza o lo revoques, así que compártelo solo con quien invitas, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo. Si creas tu enlace privado de suscripción iCal, guárdalo como una contraseña: quien lo tenga verá los eventos, reuniones y tareas que elegiste hasta que lo revoques o regeneres; Apple y Google deciden cada cuánto actualizan ese calendario, por lo que un cambio puede tardar horas en verse en tu teléfono.'],
 ['5. Uso correcto','No uses EquIA para actividades ilícitas, para dañar a terceros ni para intentar vulnerar la seguridad del servicio.'],
@@ -891,7 +938,8 @@ $('#authRecuperar').onclick=async()=>{const msg=$('#authMsg'),correo=$('#authCor
 $('#salirBtn').onclick=async()=>{await borrarPushDispositivo();if(sb)await sb.auth.signOut();sessionUser=null;mostrarLanding()};
 
 function mostrarLanding(){pintarAvisoInstalar();desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;chatLecturas={};chatLecturasSala='';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';usoSala={};usoSalaCodigo='';usoCargadoEn=0;usoSesionRegistrada=false;comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';comentarioAbierto=null;proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';minutasEquipo=[];minutasSala='';minutasCargadas=false;minutasEstado='';calSync=null;calSyncSala='';calSyncCargada=false;calSyncEstado='';calSyncEnlace='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';integraciones=[];integracionesSala='';apiTokens=[];clearInterval(usoTimer);usoTimer=null;$('#landing').hidden=false;$('#app').hidden=true;$('#invitada').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
-async function mostrarApp(user){sessionUser=user;$('#landing').hidden=true;$('#invitada').hidden=true;$('#app').hidden=false;$('#salirBtn').hidden=false;$('#asistenteBtn').hidden=false;
+let dosFAPasada=false;
+async function mostrarApp(user){if(!dosFAPasada){dosFAPasada=true;if(!(await revisar2FAAlEntrar())){dosFAPasada=false;return}}sessionUser=user;$('#landing').hidden=true;$('#invitada').hidden=true;$('#app').hidden=false;$('#salirBtn').hidden=false;$('#asistenteBtn').hidden=false;
   loadLocal(user.id);renderNav();render();
   await pullCloud();
   await verificarPlanEquia(db.chatSala);
@@ -1020,16 +1068,29 @@ function editarTarea(t,destino,fechaPreset){const x=t||{t:'',r:'',f:fechaPreset|
     chips,
     el('span',{className:'agregarResp'},nueva,btn('+ Agregar',agregarNueva)));
   const f=el('input',{type:'date',value:x.f}),p=sel(PR.map(a=>[a,a]),x.p),e=sel(E.map((a,i)=>[i,a]),x.e);
-  ask(t?'Editar tarea':'Nueva tarea',[['Tarea',n],['Responsables',responsables],['Fecha límite',f],['Prioridad',p],['Estado',e]],()=>{
+  const inicio=el('input',{type:'date',value:x.inicio||''});
+  const recurrencia=sel([['','No se repite'],['diaria','Cada día'],['semanal','Cada semana'],['quincenal','Cada 15 días'],['mensual','Cada mes']],x.recurrencia||'');
+  const otras=(dueno?.tareas||[]).filter(a=>!t||a.id!==t.id);
+  const depende=sel([['','Sin dependencia'],...otras.map(a=>[a.id,a.t])],x.dependeDe||'');
+  const subtareas=el('textarea',{rows:4,placeholder:'Una subtarea por línea',
+    value:(x.subtareas||[]).map(st=>(st.hecha?'[x] ':'')+st.t).join('\n')});
+  ask(t?'Editar tarea':'Nueva tarea',[['Tarea',n],['Responsables',responsables],['Fecha de inicio',inicio],['Fecha límite',f],['Prioridad',p],['Estado',e],['Subtareas (una por línea; [x] = hecha)',subtareas],['Se repite',recurrencia],['Depende de (debe terminarse antes)',depende]],()=>{
     if(nueva.value.trim())agregarNueva();
     const elegidas=[...seleccionadas.values()];
-    const v={t:n.value.trim(),r:textoResponsables(elegidas),f:f.value,p:p.value,e:+e.value};
+    const v={t:n.value.trim(),r:textoResponsables(elegidas),f:f.value,p:p.value,e:+e.value,
+      inicio:inicio.value||undefined,recurrencia:recurrencia.value||undefined,
+      dependeDe:depende.value||undefined,
+      subtareas:subtareas.value.split('\n').map(l=>l.trim()).filter(Boolean)
+        .map(l=>({t:l.replace(/^\[x\]\s*/i,''),hecha:/^\[x\]/i.test(l)}))};
+    if(!v.subtareas.length)delete v.subtareas;
     for(const nombre of elegidas)if(!db.equipo.some(n=>claveNombre(n)===claveNombre(nombre)))db.equipo.push(nombre);
     const antes=t?t.e:null,estabaArchivada=!!t?.archivada;
     if(t)Object.assign(t,v);else dueno.tareas.push({id:nuevoId(),creada:hoy(),...(v.e===3?{hechaEn:hoy(),archivada:true,archivadaEn:hoy()}:{}),...v});
     if(t){if(v.e===3&&antes!==3){t.hechaEn=hoy();t.archivada=true;t.archivadaEn=hoy()}
       else if(v.e===3&&estabaArchivada)t.archivada=true;
       if(v.e!==3){delete t.hechaEn;delete t.archivada;delete t.archivadaEn}}
+    registrarHistorial((t?'Tarea editada: ':'Tarea creada: ')+v.t);
+    if(v.e===3&&antes!==3)crearSiguienteRecurrente(dueno,t||dueno.tareas[dueno.tareas.length-1]);
     marcarCompartido(dueno)})}
 function nombreTablero(b,compartidoNuevo){const n=el('input',{value:b?b.nombre:'',required:true,placeholder:'Nombre del tablero'});
   ask(b?'Renombrar tablero':(compartidoNuevo?'Nuevo tablero compartido':'Nuevo tablero'),[['Nombre',n]],()=>{
@@ -1048,7 +1109,7 @@ function filaComentario(b,t,c,repintar){const mia=sessionUser&&(!c.user_id||c.us
   const foto=mia?miFoto():fotoValida(miembro?.foto);
   const cuerpo=el('div',{className:'comentarioCuerpo'},
     miembro?tocablePerfil(miembro,el('b',{textContent:nombre})):el('b',{textContent:nombre}),
-    el('p',{textContent:c.texto}),
+    el('p',{},textoConMenciones(c.texto)),
     c.creada_en?el('small',{textContent:horaMsg(c.creada_en)}):null);
   if(mia)cuerpo.append(btn('Borrar',async()=>{
     if(!confirm('¿Borrar este comentario?'))return;
@@ -1148,11 +1209,16 @@ async function cargarComentarios(sala){if(!sb||!sessionUser||!sala)return;
   comentariosSala=data||[];comentariosSalaCodigo=sala;comentariosCargados=true;comentariosEstado=''}
 function tarjeta(t,conTablero){const e=sel(E.map((a,i)=>[i,a]),t.e);e.className='e'+t.e;e.setAttribute('aria-label','Estado');
   const real=()=>{for(const b of todosTableros()){const x=b.tareas.find(a=>a.id===t.id);if(x)return[b,x]}return[null,null]};
-  e.onchange=()=>{const[b,x]=real();if(x){const antes=x.e;x.e=+e.value;if(x.e===3&&antes!==3){x.hechaEn=hoy();x.archivada=true;x.archivadaEn=hoy()}if(x.e!==3){delete x.hechaEn;delete x.archivada;delete x.archivadaEn}marcarCompartido(b)}save();render()};
+  e.onchange=()=>{const[b,x]=real();if(x){const antes=x.e;x.e=+e.value;
+    if(x.e===3&&antes!==3){x.hechaEn=hoy();x.archivada=true;x.archivadaEn=hoy();
+      registrarHistorial('Tarea hecha: '+x.t);crearSiguienteRecurrente(b,x)}
+    if(x.e!==3){delete x.hechaEn;delete x.archivada;delete x.archivadaEn}marcarCompartido(b)}save();render()};
   const meta=[conTablero&&t.tablero,conTablero&&t.compartido&&'Compartido',t.r,t.f&&fechaTxt(t.f)].filter(Boolean).join(' · ');
   return el('div',{className:'card task'},el('b',{textContent:t.t}),el('span',{className:'tag pill'+t.p,textContent:'Prioridad '+t.p.toLowerCase()}),
     t.archivada?el('span',{className:'tag pillNormal',textContent:'Archivada'+(t.archivadaEn?' el '+fechaTxt(t.archivadaEn):'')}):null,
     meta?el('div',{},el('small',{textContent:meta+(t.f&&t.f<hoy()&&t.e<3?' · Vencida':'')+(t.e===3&&t.hechaEn?' · Hecha el '+fechaTxt(t.hechaEn)+(t.f?(t.hechaEn<=t.f?' en tiempo':' tarde'):''):'' )})):null,
+    bloqueDependenciaRecurrencia(t),
+    bloqueSubtareas(t,real),
     el('div',{className:'row'},e,btn('Editar',()=>{const[,x]=real();if(x)editarTarea(x)}),
     (()=>{const[b,x]=real();const n=b&&x?comentariosDe(b,x).length:0;
       const bc=btn('Comentarios'+(n?' ('+n+')':''),()=>{const[bb,xx]=real();if(bb&&xx)abrirComentarios(bb,xx)});
@@ -1288,7 +1354,7 @@ function tarjetaProductividad(nombre,uid,enModal){const p=calcularProductividad(
       ' minutos en EquIA esta semana. Hecha tarde vale la mitad.'}))}
 
 /* Vistas */
-const NAV=[['inicio','Inicio'],['proyectos','Proyectos'],['ventas','Ventas'],['tableros','Tableros'],['calendario','Calendario'],['reuniones','Reuniones'],['notas','Notas'],['tarjetas','Tarjetas'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
+const NAV=[['inicio','Inicio'],['buscar','Buscar'],['proyectos','Proyectos'],['ventas','Ventas'],['crm','Clientas'],['tableros','Tableros'],['calendario','Calendario'],['reuniones','Reuniones'],['notas','Notas'],['tarjetas','Tarjetas'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
 function renderNav(){$('#nav').replaceChildren(...NAV.map(([v,n])=>{
   const b=btn('',()=>{view=v;render()});const i=el('span',{className:'ico'});i.innerHTML=ico[v==='calendario'?'fechas':v];
   b.append(i,el('span',{textContent:n}));
@@ -1302,6 +1368,8 @@ function render(){renderNav();const c=$('#vista');
   if(sessionUser&&planCargado&&!planActivo()&&view!=='perfil')return vistaPlanVencido(c);
   document.body.classList.toggle('soloLectura',!!db.chatSala&&miRol()==='lectora');
   if(view==='inicio'){vistaInicio(c);bannerPlanEquia().reverse().forEach(n=>c.prepend(n));return}
+  if(view==='buscar')return vistaBuscar(c);
+  if(view==='crm')return vistaCRM(c);
   if(view==='proyectos')return vistaProyectos(c);
   if(view==='ventas')return vistaVentas(c);
   if(view==='tableros')return vistaTableros(c);
@@ -2973,9 +3041,13 @@ function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compart
     const a=btn(x.nombre+(x.compartido?' · Compartido':''),()=>{seleccionarTablero(x);save();render()});a.setAttribute('aria-pressed',x===b);
     if(x===b)a.className='pri';return a}),btn('+ Tablero',()=>nombreTablero()),
     btn('+ Tablero compartido',()=>{if(!db.chatSala){alert('Primero entra a tu sala con el código de tu equipo.');return}nombreTablero(null,true)}));
-  const vistas=el('div',{className:'row'},btn('+ Tarea',()=>editarTarea(),'pri'));
+  const vistas=el('div',{className:'row'},btn('+ Tarea',()=>editarTarea(),'pri'),
+    btn(vistaTablero==='gantt'?'Ver lista':'Cronograma',()=>{vistaTablero=vistaTablero==='gantt'?'lista':'gantt';render()}),
+    btn('Plantillas',()=>abrirPlantillas(b)),
+    btn('Importar CSV / Excel',()=>importarCSVTareas(b)));
   const barra=el('i');barra.style.width=pc+'%';
-  const cuerpo=el('div',{},...(enLista.length?enLista.map(t=>tarjeta(t)):[el('div',{className:'card mut',textContent:b.tareas.length?'Sin tareas en la lista. Las hechas están abajo, en Tareas archivadas.':'Agrega tu primera tarea con “+ Tarea”.'})]));
+  const cuerpo=vistaTablero==='gantt'?cronogramaGantt(b)
+    :el('div',{},...(enLista.length?enLista.map(t=>tarjeta(t)):[el('div',{className:'card mut',textContent:b.tareas.length?'Sin tareas en la lista. Las hechas están abajo, en Tareas archivadas.':'Agrega tu primera tarea con “+ Tarea”.'})]));
   const seccionArchivadas=el('div',{id:'archivadas'},
     el('h3',{textContent:'Tareas archivadas ('+archivadas.length+')'}),
     el('p',{className:'mut',textContent:'Salen de la lista para que no estorben, pero siguen contando para tu avance y tu productividad. Restaura la que necesites ver otra vez en el tablero.'+(b.compartido?' En este tablero compartido, archivar y restaurar se refleja para todo tu equipo.':'')}),
@@ -4792,7 +4864,7 @@ function burbuja(m){const mia=sessionUser&&m.user_id===sessionUser.id;
         title:e.texto,'aria-label':e.texto}),
       el('span',{className:'estadoMsg',textContent:e.texto}))}
   b.append(tocablePerfil(miembro||{user_id:m.user_id,nombre:nombreAutor,foto:fotoAutor},el('b',{textContent:nombreAutor})),
-    el('span',{textContent:m.texto}),meta);
+    textoConMenciones(m.texto),meta);
   if(mia)b.append(btn('Borrar',async()=>{
     if(!confirm('¿Borrar este mensaje para todo el equipo?'))return;
     const{error}=await sb.from('equia_mensajes').delete().eq('id',m.id);
@@ -5020,6 +5092,12 @@ function vistaChat(c){const sala=db.chatSala;
       el('p',{className:'mut',textContent:'Comparte este código con tu equipo para que entren a la misma sala. Con este mismo código comparten también los tableros compartidos y el Drive de documentos.'}),
       lista,
       el('div',{className:'chatForm'},texto,btn('Enviar',enviar,'pri')),
+      el('div',{className:'row'},btn('@ Mencionar',()=>{const nombres=nombresEquipo();
+        if(!nombres.length){msg.textContent='Todavía no hay integrantes para mencionar.';return}
+        const selM=sel(nombres.map(n=>[n,n]),nombres[0]);
+        ask('Mencionar a una integrante',[['Integrante',selM]],()=>{
+          texto.value=(texto.value?texto.value.replace(/\s+$/,'')+' ':'')+'@'+selM.value+' ';
+          chatBorrador=texto.value;setTimeout(()=>texto.focus(),50)})})),
       msg,
       el('div',{className:'row'},
         btn('Copiar código',async()=>{try{await navigator.clipboard.writeText(sala);msg.textContent='Código copiado.'}
@@ -5667,6 +5745,8 @@ function vistaPerfil(c){const nombre=el('input',{value:db.perfil.nombre||'',plac
       el('label',{},'Bio corta',bio),
       el('div',{className:'acts'},btn('Guardar',guardarPerfil,'pri')),msg),
     tarjetaMiPlan(),
+    tarjetaSeguridad2FA(),
+    tarjetaHistorial(),
     tarjetaNotificaciones(),
     tarjetaResena(),
     el('div',{className:'card'},el('h3',{textContent:'Tu información es tuya'}),
@@ -5678,6 +5758,387 @@ function vistaPerfil(c){const nombre=el('input',{value:db.perfil.nombre||'',plac
         btn('Aviso de Privacidad',()=>abrirLegal('privacidad')),
         btn('Términos y Condiciones',()=>abrirLegal('terminos')))),
     el('div',{className:'row'},btn('Cerrar sesión',()=>$('#salirBtn').click())))}
+
+/* ===== Claude 31 dic: CRM, buscador global, historial, subtareas,
+   recurrencia, dependencias, Gantt, plantillas, CSV, @menciones, 2FA.
+   CRM/historial/plantillas viven en el respaldo de la cuenta (nube),
+   sin SQL nuevo, igual que Tarjetas y Notas. ===== */
+let vistaTablero='lista',crmBusqueda='',crmEtapa='Todas',buscarGlobalQ='',buscarCargadaSala='';
+const ETAPAS_CRM=['Nueva','Contactada','Cotizada','Negociación','Ganada','Perdida'];
+function registrarHistorial(texto){ensure();db.historial.unshift({fecha:new Date().toISOString(),
+  texto:String(texto||'').slice(0,300),autor:(db.perfil?.nombre||sessionUser?.email||'').slice(0,120)});
+  db.historial=db.historial.slice(0,300)}
+function textoConMenciones(texto){const nombres=nombresEquipo().sort((a,b)=>b.length-a.length);
+  const span=el('span',{});let resto=String(texto||'');
+  while(resto){let mejor=null;
+    for(const n of nombres){const i=resto.toLowerCase().indexOf(('@'+n).toLowerCase());
+      if(i>=0&&(!mejor||i<mejor.i))mejor={i,n}}
+    if(!mejor){span.append(document.createTextNode(resto));break}
+    if(mejor.i)span.append(document.createTextNode(resto.slice(0,mejor.i)));
+    span.append(el('span',{className:'mencion',textContent:'@'+mejor.n}));
+    resto=resto.slice(mejor.i+mejor.n.length+1)}
+  return span}
+function sumarRecurrencia(fecha,rec){const d=new Date((fecha||hoy())+'T12:00:00');
+  if(rec==='diaria')d.setDate(d.getDate()+1);
+  else if(rec==='semanal')d.setDate(d.getDate()+7);
+  else if(rec==='quincenal')d.setDate(d.getDate()+15);
+  else if(rec==='mensual')d.setMonth(d.getMonth()+1);else return '';
+  return isoDia(d)}
+function crearSiguienteRecurrente(b,t){if(!b||!t||!t.recurrencia)return;
+  const nf=sumarRecurrencia(t.f||hoy(),t.recurrencia);if(!nf)return;
+  b.tareas.push({id:nuevoId(),creada:hoy(),t:t.t,r:t.r,p:t.p,e:0,f:nf,
+    inicio:t.inicio?sumarRecurrencia(t.inicio,t.recurrencia):undefined,
+    recurrencia:t.recurrencia,dependeDe:t.dependeDe,
+    subtareas:(t.subtareas||[]).map(x=>({t:x.t,hecha:false}))});
+  registrarHistorial('Tarea recurrente creada para el '+fechaTxt(nf)+': '+t.t)}
+function bloqueDependenciaRecurrencia(t){const partes=[];
+  if(t.recurrencia)partes.push('Se repite: '+{diaria:'cada día',semanal:'cada semana',quincenal:'cada 15 días',mensual:'cada mes'}[t.recurrencia]);
+  if(t.inicio)partes.push('Inicia '+fechaTxt(t.inicio));
+  if(t.dependeDe){const dep=todas().find(x=>x.id===t.dependeDe);
+    if(dep)partes.push(dep.e===3?'Dependencia lista: '+dep.t:'Esperando a: '+dep.t)}
+  return partes.length?el('div',{},el('small',{textContent:partes.join(' · ')})):null}
+function bloqueSubtareas(t,real){const subs=t.subtareas||[];if(!subs.length)return null;
+  const hechas=subs.filter(x=>x.hecha).length;
+  return el('div',{className:'subtareas'},
+    el('small',{textContent:'Subtareas: '+hechas+' de '+subs.length+' hechas'}),
+    ...subs.map((st,i)=>{const chk=el('input',{type:'checkbox',checked:st.hecha});
+      chk.onchange=()=>{const[b,x]=real();if(x&&x.subtareas?.[i]){x.subtareas[i].hecha=chk.checked;
+        registrarHistorial('Subtarea '+(chk.checked?'hecha':'reabierta')+': '+st.t+' ('+x.t+')');
+        marcarCompartido(b)}save();render()};
+      const lab=el('label',{},chk,el('span',{textContent:st.t}));
+      if(st.hecha)lab.style.textDecoration='line-through';return lab}))}
+function cronogramaGantt(b){const ts=b.tareas.filter(t=>!t.archivada&&(t.inicio||t.f||t.creada));
+  if(!ts.length)return el('div',{className:'card mut',textContent:'Pon fecha de inicio o fecha límite a tus tareas y aquí verás su cronograma.'});
+  const ini=t=>t.inicio||t.creada||t.f,fin=t=>t.f||t.inicio||t.creada;
+  const min=ts.map(ini).sort()[0],max=ts.map(fin).sort().slice(-1)[0];
+  const dias=(a,c)=>Math.max(0,Math.round((new Date(c+'T12:00:00')-new Date(a+'T12:00:00'))/864e5));
+  const total=Math.max(1,dias(min,max)+1);
+  return el('div',{className:'card gantt'},el('h3',{textContent:'Cronograma'}),
+    el('p',{className:'mut',textContent:'Del '+fechaTxt(min)+' al '+fechaTxt(max)+'. Toca una tarea para editarla.'}),
+    ...ts.sort((a,c)=>ini(a).localeCompare(ini(c))).map(t=>{
+      const barra=el('div',{className:'ganttBarra'});
+      barra.style.left=(dias(min,ini(t))/total*100)+'%';
+      barra.style.width=Math.max(3,(dias(ini(t),fin(t))+1)/total*100)+'%';
+      if(t.e===3)barra.style.opacity='.45';
+      const fila=btn('',()=>editarTarea(t),'ganttFila');
+      fila.append(el('span',{textContent:t.t+' · '+E[t.e]}),
+        el('span',{className:'ganttPista'},barra));return fila}))}
+/* Plantillas de tableros */
+const PLANTILLAS_BASE=[
+ {nombre:'Lanzamiento',tareas:[['Definir oferta y precio','Alta',0],['Preparar página y mensajes','Alta',3],['Avisar a la lista de clientas','Normal',7],['Publicar y dar seguimiento','Alta',10],['Revisar resultados','Normal',17]]},
+ {nombre:'Semana de ventas',tareas:[['Poner objetivo de la semana','Alta',0],['Contactar clientas nuevas','Alta',1],['Dar seguimiento a cotizadas','Alta',3],['Cerrar ventas pendientes','Normal',5],['Registrar ventas y reporte','Normal',6]]},
+ {nombre:'Contenido del mes',tareas:[['Elegir temas del mes','Normal',0],['Grabar o diseñar piezas','Alta',5],['Programar publicaciones','Normal',10],['Responder comentarios y mensajes','Normal',15],['Medir qué funcionó','Baja',28]]},
+ {nombre:'Evento o reunión grande',tareas:[['Definir fecha y lugar','Alta',0],['Invitar y confirmar asistencia','Alta',3],['Preparar material y minuta','Normal',7],['Realizar el evento','Alta',14],['Enviar acuerdos y gracias','Normal',15]]}];
+function crearDesdePlantilla(pl){const base=new Date(hoy()+'T12:00:00');
+  const nuevo={id:nuevoId(),nombre:pl.nombre,tareas:pl.tareas.map(([t,p,dias])=>{
+    const f=new Date(base);f.setDate(f.getDate()+(dias||0));
+    return{id:nuevoId(),creada:hoy(),t,p:p||'Normal',r:'',e:0,f:isoDia(f)}})};
+  db.tableros.push(nuevo);seleccionarTablero(nuevo);
+  registrarHistorial('Tablero creado desde plantilla: '+pl.nombre);save();render()}
+function abrirPlantillas(b){ensure();const d=$('#dlg');
+  const lista=el('div',{});
+  const pintar=()=>lista.replaceChildren(
+    el('h3',{textContent:'Plantillas de tableros'}),
+    el('p',{className:'mut',textContent:'Crea un tablero personal ya con tareas y fechas relativas a hoy.'}),
+    ...[...PLANTILLAS_BASE.map(pl=>({nombre:pl.nombre,tareas:pl.tareas.map(([t,p,dias])=>({t,p,dias}))})),
+      ...db.plantillas].map(pl=>el('div',{className:'card'},
+        el('b',{textContent:pl.nombre}),
+        el('div',{},el('small',{textContent:pl.tareas.length+' tareas: '+pl.tareas.slice(0,3).map(t=>t.t).join(' · ')+(pl.tareas.length>3?'…':'')})),
+        el('div',{className:'row'},btn('Crear tablero',()=>{d.close();crearDesdePlantilla(pl)},'pri')))),
+    el('div',{className:'row'},
+      btn('Guardar este tablero como plantilla',()=>{if(!b)return;
+        db.plantillas.unshift({id:nuevoId(),nombre:b.nombre+' (plantilla)',
+          tareas:b.tareas.filter(t=>!t.archivada).map(t=>({t:t.t,p:t.p,
+            dias:t.f?Math.max(0,Math.round((new Date(t.f+'T12:00:00')-new Date(hoy()+'T12:00:00'))/864e5)):0}))});
+        registrarHistorial('Plantilla guardada: '+b.nombre);save();pintar()}),
+      btn('Cerrar',()=>d.close())));
+  pintar();d.replaceChildren(lista);d.showModal()}
+/* Importar CSV (Excel: Guardar como CSV) */
+function parseCSV(texto){const filas=[];let fila=[],campo='',comillas=false;
+  const t=String(texto||'').replace(/^\ufeff/,'');
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(comillas){if(ch==='"'){if(t[i+1]==='"'){campo+='"';i++}else comillas=false}else campo+=ch}
+    else if(ch==='"')comillas=true;
+    else if(ch===','||ch===';'||ch==='\t'){fila.push(campo);campo=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;fila.push(campo);campo='';
+      if(fila.some(c=>c.trim()))filas.push(fila);fila=[]}
+    else campo+=ch}
+  fila.push(campo);if(fila.some(c=>c.trim()))filas.push(fila);return filas}
+const normCol=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function fechaImportada(v){const t=String(v||'').trim();if(!t)return'';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t))return t;
+  const m=t.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return''}
+function importarArchivoCSV(alRecibir){const inp=el('input',{type:'file',accept:'.csv,.tsv,.txt,text/csv'});
+  inp.onchange=async()=>{const f=inp.files?.[0];if(!f)return;
+    try{alRecibir(parseCSV(await f.text()),f.name)}
+    catch{alert('No se pudo leer ese archivo. En Excel usa Guardar como, CSV UTF-8.')}};
+  inp.click()}
+function importarCSVTareas(b){importarArchivoCSV((filas,nombre)=>{
+  if(filas.length<2)return alert('El archivo no trae filas. Primera fila: tarea,responsable,fecha,prioridad,estado');
+  const cab=filas[0].map(normCol);
+  const col=(...nombres)=>cab.findIndex(c=>nombres.includes(c));
+  const iT=col('tarea','titulo','nombre','task'),iR=col('responsable','asignada','asignado'),
+    iF=col('fecha','fecha limite','vencimiento','due'),iP=col('prioridad'),
+    iE=col('estado','status');
+  if(iT<0)return alert('Falta la columna tarea. Columnas: tarea,responsable,fecha,prioridad,estado');
+  const nuevas=filas.slice(1).filter(r=>String(r[iT]||'').trim()).map(r=>{
+    const pr=String(r[iP]||'').trim(),es=String(r[iE]||'').trim().toLowerCase();
+    return{id:nuevoId(),creada:hoy(),t:String(r[iT]).trim().slice(0,160),
+      r:iR>=0?String(r[iR]||'').trim():'',f:iF>=0?fechaImportada(r[iF]):'',
+      p:PR.find(x=>x.toLowerCase()===pr.toLowerCase())||'Normal',
+      e:es.startsWith('hech')||es==='done'?3:es.startsWith('en proceso')?1:es.startsWith('ator')?2:0}});
+  if(!nuevas.length)return alert('No encontré tareas en ese archivo.');
+  if(!confirm('Importar '+nuevas.length+' tareas de '+nombre+' al tablero '+b.nombre+'?'))return;
+  b.tareas.push(...nuevas);registrarHistorial('Importadas '+nuevas.length+' tareas desde CSV a '+b.nombre);
+  marcarCompartido(b);save();render()})}
+/* CRM de clientas */
+function ventasDeClienta(nombre){const k=claveNombre(nombre);
+  return ventas.filter(v=>claveNombre(v.cliente)===k&&k)}
+function editarClienta(cl){ensure();const x=cl||{nombre:'',empresa:'',correo:'',telefono:'',
+    etapa:'Nueva',valor:0,responsable:'',seguimiento:'',nota:''};
+  const nombre=el('input',{value:x.nombre,required:true,placeholder:'Nombre de la clienta'});
+  const empresa=el('input',{value:x.empresa||'',placeholder:'Empresa o negocio (opcional)'});
+  const correo=el('input',{type:'email',value:x.correo||'',placeholder:'correo@ejemplo.com'});
+  const telefono=el('input',{value:x.telefono||'',placeholder:'WhatsApp, 10 dígitos',inputmode:'tel'});
+  const etapa=sel(ETAPAS_CRM.map(e=>[e,e]),x.etapa);
+  const valor=el('input',{type:'number',min:'0',step:'any',inputmode:'decimal',value:x.valor||'',placeholder:'Valor estimado en pesos'});
+  const responsable=el('input',{value:x.responsable||'',placeholder:'Quién le da seguimiento'});
+  const seguimiento=el('input',{type:'date',value:x.seguimiento||''});
+  const nota=el('textarea',{rows:3,value:x.nota||'',placeholder:'Nota breve'});
+  ask(cl?'Editar clienta':'Nueva clienta',
+    [['Nombre',nombre],['Empresa',empresa],['Correo',correo],['WhatsApp',telefono],
+     ['Etapa del embudo',etapa],['Valor estimado (pesos)',valor],['Responsable',responsable],
+     ['Próximo seguimiento',seguimiento],['Nota',nota]],()=>{
+    const v={nombre:nombre.value.trim(),empresa:empresa.value.trim(),
+      correo:correo.value.trim().toLowerCase(),telefono:telefono.value.replace(/[^+0-9]/g,''),
+      etapa:etapa.value,valor:Math.max(0,Number(valor.value)||0),
+      responsable:responsable.value.trim(),seguimiento:seguimiento.value,nota:nota.value.trim()};
+    if(cl){const antes=cl.etapa;Object.assign(cl,v);
+      cl.historial.unshift({fecha:new Date().toISOString(),
+        texto:antes!==v.etapa?'Etapa: '+antes+' → '+v.etapa:'Ficha actualizada',
+        autor:db.perfil?.nombre||''});
+      registrarHistorial('Clienta editada: '+v.nombre+' ('+v.etapa+')')}
+    else{db.crm.unshift({id:nuevoId(),...v,historial:[{fecha:new Date().toISOString(),
+      texto:'Clienta creada en etapa '+v.etapa,autor:db.perfil?.nombre||''}]});
+      registrarHistorial('Clienta nueva: '+v.nombre)}})}
+function importarClientasVentas(){ensure();let agregadas=0;
+  const nombres=new Map();
+  for(const v of ventas)if(v.cliente?.trim())nombres.set(claveNombre(v.cliente),v.cliente.trim());
+  for(const ct of db.tarjetas?.contactos||[])if(ct.tipo==='clienta')
+    nombres.set(claveNombre(ct.nombre),ct.nombre);
+  for(const[nombre]of[...nombres].map(([k,n])=>[n,k])){
+    if(db.crm.some(c=>claveNombre(c.nombre)===claveNombre(nombre)))continue;
+    const contacto=(db.tarjetas?.contactos||[]).find(c=>claveNombre(c.nombre)===claveNombre(nombre));
+    const vs=ventasDeClienta(nombre);
+    db.crm.unshift({id:nuevoId(),nombre,empresa:'',correo:contacto?.correo||'',
+      telefono:contacto?.telefono||'',etapa:vs.some(v=>v.estado==='Pagada')?'Ganada':'Nueva',
+      valor:vs.reduce((s,v)=>s+v.monto*v.cantidad,0),responsable:'',seguimiento:'',nota:'',
+      historial:[{fecha:new Date().toISOString(),texto:'Importada desde Ventas/Tarjetas',autor:''}]});
+    agregadas++}
+  registrarHistorial('Clientas importadas al CRM: '+agregadas);save();render();
+  alert(agregadas?agregadas+' clientas importadas.':'No había clientas nuevas para importar.')}
+function importarCSVClientas(){importarArchivoCSV((filas,nombreArchivo)=>{
+  if(filas.length<2)return alert('Primera fila: nombre,empresa,correo,telefono,etapa,valor,seguimiento');
+  const cab=filas[0].map(normCol),col=(...n)=>cab.findIndex(c=>n.includes(c));
+  const iN=col('nombre','clienta','cliente'),iEm=col('empresa','negocio'),
+    iC=col('correo','email'),iT=col('telefono','whatsapp','celular'),
+    iEt=col('etapa'),iV=col('valor','monto'),iS=col('seguimiento','proximo seguimiento');
+  if(iN<0)return alert('Falta la columna nombre.');
+  let n=0;for(const r of filas.slice(1)){const nombre=String(r[iN]||'').trim();if(!nombre)continue;
+    if(db.crm.some(c=>claveNombre(c.nombre)===claveNombre(nombre)))continue;
+    const et=String(r[iEt]||'').trim();
+    db.crm.unshift({id:nuevoId(),nombre,empresa:iEm>=0?String(r[iEm]||'').trim():'',
+      correo:iC>=0?String(r[iC]||'').trim().toLowerCase():'',
+      telefono:iT>=0?String(r[iT]||'').replace(/[^+0-9]/g,''):'',
+      etapa:ETAPAS_CRM.find(e=>e.toLowerCase()===et.toLowerCase())||'Nueva',
+      valor:iV>=0?Math.max(0,Number(String(r[iV]).replace(/[^0-9.]/g,''))||0):0,
+      responsable:'',seguimiento:iS>=0?fechaImportada(r[iS]):'',nota:'',
+      historial:[{fecha:new Date().toISOString(),texto:'Importada desde CSV',autor:''}]});n++}
+  registrarHistorial('Clientas importadas desde CSV: '+n);save();render();
+  alert(n?n+' clientas importadas de '+nombreArchivo+'.':'No había clientas nuevas.')})}
+function tarjetaClienta(cl){const vs=ventasDeClienta(cl.nombre);
+  const pagadas=vs.filter(v=>v.estado==='Pagada');
+  const total=pagadas.reduce((s,v)=>s+v.monto*v.cantidad,0);
+  const vencido=cl.seguimiento&&cl.seguimiento<hoy()&&!['Ganada','Perdida'].includes(cl.etapa);
+  const notaSeg=el('input',{placeholder:'Anotar seguimiento…'});
+  return el('div',{className:'card'},
+    el('div',{className:'row'},el('b',{textContent:cl.nombre}),
+      el('span',{className:'tag '+(cl.etapa==='Ganada'?'pillBaja':cl.etapa==='Perdida'?'pillAlta':'pillNormal'),textContent:cl.etapa}),
+      cl.valor?el('span',{textContent:dinero(cl.valor)}):null),
+    el('div',{},el('small',{textContent:[cl.empresa,cl.correo,cl.telefono,
+      cl.responsable&&'Seguimiento: '+cl.responsable,
+      cl.seguimiento&&'Próximo: '+fechaTxt(cl.seguimiento)+(vencido?' · VENCIDO':''),
+      vs.length?vs.length+' ventas registradas · '+dinero(total)+' pagado':'Sin ventas registradas']
+      .filter(Boolean).join(' · ')})),
+    cl.nota?el('p',{textContent:cl.nota}):null,
+    el('details',{},el('summary',{textContent:'Historial ('+cl.historial.length+')'}),
+      ...(cl.historial.length?cl.historial.map(h=>el('div',{className:'histItem'},
+        el('small',{textContent:(h.fecha?new Date(h.fecha).toLocaleString('es-MX'):'')+(h.autor?' · '+h.autor:'')}),
+        el('div',{textContent:h.texto})))
+        :[el('p',{className:'mut',textContent:'Sin movimientos todavía.'})]),
+      ...(vs.length?[el('h4',{textContent:'Ventas'}),...vs.slice(0,10).map(v=>
+        el('div',{},el('small',{textContent:fechaTxt(v.fecha)+' · '+v.app+(v.plan?' '+v.plan:'')+
+          ' · '+dinero(v.monto*v.cantidad)+' · '+v.estado})))] :[])),
+    el('div',{className:'row'},notaSeg,btn('Anotar',()=>{const t=notaSeg.value.trim();if(!t)return;
+      cl.historial.unshift({fecha:new Date().toISOString(),texto:t,autor:db.perfil?.nombre||''});
+      registrarHistorial('Seguimiento a '+cl.nombre+': '+t.slice(0,80));save();render()})),
+    el('div',{className:'row'},
+      btn('Editar',()=>editarClienta(cl)),
+      ...(cl.telefono?[el('a',{className:'btn',target:'_blank',rel:'noopener',
+        href:'https://wa.me/'+(cl.telefono.replace(/\D/g,'').length===10?'52':'')+cl.telefono.replace(/\D/g,''),
+        textContent:'WhatsApp'})]:[]),
+      ...(cl.correo?[el('a',{className:'btn',href:'mailto:'+cl.correo,textContent:'Correo'})]:[]),
+      btn('Borrar',()=>{if(confirm('¿Borrar la ficha de '+cl.nombre+'? Sus ventas no se borran.')){
+        db.crm=db.crm.filter(x=>x.id!==cl.id);
+        registrarHistorial('Clienta borrada del CRM: '+cl.nombre);save();render()}})))}
+function vistaCRM(c){ensure();
+  if(db.chatSala&&ventasSala!==db.chatSala)cargarVentas(db.chatSala)
+    .then(()=>{if(view==='crm')render()}).catch(()=>{});
+  const q=normCol(crmBusqueda);
+  const visibles=db.crm.filter(cl=>(crmEtapa==='Todas'||cl.etapa===crmEtapa)&&
+    (!q||normCol(cl.nombre+' '+cl.empresa+' '+cl.correo+' '+cl.telefono+' '+cl.responsable).includes(q)));
+  const buscar=el('input',{type:'search',placeholder:'Buscar clienta, empresa, correo…',value:crmBusqueda});
+  buscar.oninput=()=>{crmBusqueda=buscar.value;const pos=buscar.selectionStart;render();
+    const n=document.getElementById('crmBuscar');if(n){n.focus();n.setSelectionRange(pos,pos)}};
+  buscar.id='crmBuscar';
+  const selEtapa=sel([['Todas','Todas las etapas'],...ETAPAS_CRM.map(e=>[e,e])],crmEtapa);
+  selEtapa.onchange=()=>{crmEtapa=selEtapa.value;render()};
+  const seguimientos=db.crm.filter(cl=>cl.seguimiento&&cl.seguimiento<=hoy()&&
+    !['Ganada','Perdida'].includes(cl.etapa));
+  c.replaceChildren(el('h2',{textContent:'Clientas (CRM)'}),
+    el('p',{className:'mut',textContent:'Ficha de cada clienta con su historial, su etapa en el embudo, sus ventas y su próximo seguimiento. Se guarda en tu cuenta en la nube.'}),
+    el('div',{className:'embudo'},...ETAPAS_CRM.map(et=>{
+      const lista=db.crm.filter(cl=>cl.etapa===et);
+      const b=btn('',()=>{crmEtapa=crmEtapa===et?'Todas':et;render()},'card kpiVentas');
+      b.append(el('b',{textContent:lista.length}),el('span',{textContent:et}),
+        el('small',{textContent:dinero(lista.reduce((s,x)=>s+x.valor,0))}));return b})),
+    ...(seguimientos.length?[el('div',{className:'card'},
+      el('h3',{textContent:'Seguimientos para hoy o vencidos ('+seguimientos.length+')'}),
+      ...seguimientos.map(cl=>el('div',{},el('b',{textContent:cl.nombre}),
+        el('small',{textContent:' · '+fechaTxt(cl.seguimiento)+' · '+cl.etapa}))))]:[]),
+    el('div',{className:'row'},btn('+ Clienta',()=>editarClienta(),'pri'),
+      btn('Importar de Ventas y Tarjetas',importarClientasVentas),
+      btn('Importar CSV / Excel',importarCSVClientas)),
+    el('div',{className:'row'},buscar,selEtapa),
+    ...(visibles.length?visibles.map(tarjetaClienta)
+      :[el('div',{className:'card mut',textContent:db.crm.length?
+        'Ninguna clienta coincide con tu búsqueda.':
+        'Todavía no tienes clientas aquí. Toca + Clienta o impórtalas de Ventas.'})]))}
+/* Buscador global + historial de cambios */
+function vistaBuscar(c){ensure();
+  if(db.chatSala&&buscarCargadaSala!==db.chatSala){const sala=db.chatSala;buscarCargadaSala=sala;
+    Promise.allSettled([cargarCompartidos(sala),cargarProyectos(sala),cargarEventos(sala),
+      cargarVentas(sala),cargarDocumentos(sala),cargarMiembros(sala)])
+      .then(()=>{if(view==='buscar'&&buscarGlobalQ)render()})}
+  const inp=el('input',{type:'search',id:'buscarGlobal',value:buscarGlobalQ,
+    placeholder:'Busca tareas, clientas, proyectos, ventas, notas, documentos, equipo…'});
+  inp.oninput=()=>{buscarGlobalQ=inp.value;const pos=inp.selectionStart;render();
+    const n=document.getElementById('buscarGlobal');if(n){n.focus();n.setSelectionRange(pos,pos)}};
+  const q=normCol(buscarGlobalQ.trim());const resultados=[];
+  const ir=(titulo,detalle,accion)=>{const b=btn('',accion,'resultadoGlobal card');
+    b.append(el('b',{textContent:titulo}),el('div',{},el('small',{textContent:detalle})));
+    resultados.push(b)};
+  if(q){
+    for(const t of todas().filter(t=>normCol(t.t+' '+t.r+' '+t.tablero+' '+(t.subtareas||[]).map(x=>x.t).join(' ')).includes(q)).slice(0,10))
+      ir(t.t,'Tarea · '+t.tablero+' · '+E[t.e],()=>{const d=todosTableros().find(x=>x.id===t.tableroId);
+        if(d)seleccionarTablero(d);view='tableros';save();render()});
+    for(const cl of db.crm.filter(cl=>normCol(cl.nombre+' '+cl.empresa+' '+cl.correo+' '+cl.etapa).includes(q)).slice(0,10))
+      ir(cl.nombre,'Clienta · '+cl.etapa+(cl.seguimiento?' · seguimiento '+fechaTxt(cl.seguimiento):''),
+        ()=>{crmBusqueda=cl.nombre;view='crm';render()});
+    for(const pr of proyectos.filter(pr=>normCol(pr.nombre+' '+pr.descripcion).includes(q)).slice(0,6))
+      ir(pr.nombre,'Proyecto · '+pr.estado,()=>{view='proyectos';render()});
+    for(const v of ventas.filter(v=>normCol(v.app+' '+v.cliente+' '+v.persona+' '+v.estado).includes(q)).slice(0,6))
+      ir(v.app+(v.cliente?' · '+v.cliente:''),'Venta · '+dinero(v.monto*v.cantidad)+' · '+v.estado,
+        ()=>{ventasMes=v.fecha.slice(0,7);view='ventas';render()});
+    for(const n of (db.notas||[]).filter(n=>normCol(n.titulo+' '+n.texto).includes(q)).slice(0,6))
+      ir(n.titulo||'Nota','Nota · prioridad '+(n.prioridad||'Normal'),()=>{view='notas';render()});
+    for(const d of documentos.filter(d=>normCol(d.nombre).includes(q)).slice(0,6))
+      ir(d.nombre,'Drive del equipo',()=>{documentosBusqueda=d.nombre;view='documentos';render()});
+    for(const m of miembrosSala.filter(m=>normCol((m.nombre||'')+' '+(m.correo||'')).includes(q)).slice(0,6))
+      ir(m.nombre||m.correo,'Integrante del equipo',()=>{view='equipo';render()});
+    for(const e of eventosTodos().filter(e=>normCol(e.titulo+' '+(e.descripcion||'')).includes(q)).slice(0,6))
+      ir(e.titulo,'Evento · '+fechaTxt(e.fecha),()=>{view=e.esReunion?'reuniones':'calendario';render()});
+  }
+  c.replaceChildren(el('h2',{textContent:'Buscar en EquIA'}),inp,
+    q?(resultados.length?el('div',{},...resultados)
+      :el('div',{className:'card mut',textContent:'No encontré eso. Prueba con otra palabra.'}))
+      :el('p',{className:'mut',textContent:'Escribe para buscar en todo: tareas, clientas, proyectos, ventas, notas, Drive, agenda y equipo.'}),
+    tarjetaHistorial())}
+function tarjetaHistorial(){ensure();
+  return el('div',{className:'card'},el('h3',{textContent:'Historial de cambios'}),
+    el('p',{className:'mut',textContent:'Últimos cambios registrados en tu cuenta: tareas, clientas, importaciones y plantillas.'}),
+    ...(db.historial.length?db.historial.slice(0,50).map(h=>el('div',{className:'histItem'},
+      el('small',{textContent:(h.fecha?new Date(h.fecha).toLocaleString('es-MX'):'')+(h.autor?' · '+h.autor:'')}),
+      el('div',{textContent:h.texto})))
+      :[el('p',{className:'mut',textContent:'Todavía no hay cambios registrados.'})]))}
+/* Verificación en dos pasos (Supabase Auth MFA, TOTP) */
+function tarjetaSeguridad2FA(){const caja=el('div',{className:'card'},
+    el('h3',{textContent:'Verificación en dos pasos'}),
+    el('p',{className:'mut',textContent:'Un código de tu app de autenticación (Google Authenticator, Authy, 1Password) además de tu contraseña, al iniciar sesión.'}));
+  const zona=el('div',{},el('p',{className:'mut',textContent:'Revisando…'}));caja.append(zona);
+  (async()=>{if(!sb?.auth?.mfa){zona.replaceChildren(el('p',{className:'mut',
+      textContent:'No disponible en esta conexión.'}));return}
+    try{const{data,error}=await sb.auth.mfa.listFactors();if(error)throw error;
+      const totp=(data?.totp||[]).filter(f=>f.status==='verified');
+      if(totp.length){zona.replaceChildren(
+        el('p',{textContent:'Activada ✓ Al iniciar sesión te pediremos el código de 6 dígitos.'}),
+        el('div',{className:'row'},btn('Desactivar',async()=>{
+          if(!confirm('¿Desactivar la verificación en dos pasos?'))return;
+          for(const f of totp)await sb.auth.mfa.unenroll({factorId:f.id});
+          registrarHistorial('Verificación en dos pasos desactivada');save();render()})))}
+      else zona.replaceChildren(el('div',{className:'row'},
+        btn('Activar con app de autenticación',()=>activar2FA(zona),'pri')))}
+    catch(e){console.warn('2FA:',e?.message||e);
+      zona.replaceChildren(el('p',{className:'mut',
+        textContent:'No se pudo revisar. Revisa tu conexión y vuelve a Perfil.'}))}})();
+  return caja}
+async function activar2FA(zona){try{
+    const{data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'EquIA'});
+    if(error)throw error;
+    const codigo=el('input',{inputmode:'numeric',autocomplete:'one-time-code',
+      placeholder:'Código de 6 dígitos',maxLength:6});
+    const qr=el('div',{});qr.innerHTML=data.totp.qr_code||'';
+    const svg=qr.querySelector('svg');if(svg){svg.style.width='180px';svg.style.height='180px'}
+    const msg=el('p',{className:'msg'});
+    zona.replaceChildren(
+      el('p',{textContent:'Escanea este código con tu app de autenticación y escribe el código de 6 dígitos que te dé:'}),
+      qr,el('p',{},el('small',{textContent:'Si no puedes escanear, captura esta clave: '+data.totp.secret})),
+      el('label',{},'Código',codigo),
+      el('div',{className:'row'},btn('Confirmar y activar',async()=>{
+        try{const ch=await sb.auth.mfa.challenge({factorId:data.id});
+          if(ch.error)throw ch.error;
+          const v=await sb.auth.mfa.verify({factorId:data.id,challengeId:ch.data.id,
+            code:codigo.value.trim()});
+          if(v.error)throw v.error;
+          registrarHistorial('Verificación en dos pasos activada');save();render()}
+        catch(e){msg.textContent='Código incorrecto o vencido. Inténtalo otra vez.'}},'pri')),msg)}
+  catch(e){console.warn('2FA:',e?.message||e);
+    zona.replaceChildren(el('p',{className:'mut',
+      textContent:'No se pudo activar. Cierra sesión, vuelve a entrar y prueba otra vez.'}))}}
+async function revisar2FAAlEntrar(){if(!sb?.auth?.mfa)return true;
+  try{const{data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(error||!data||data.nextLevel!=='aal2'||data.currentLevel==='aal2')return true;
+    const factores=await sb.auth.mfa.listFactors();
+    const factor=(factores.data?.totp||[]).find(f=>f.status==='verified');
+    if(!factor)return true;
+    return await new Promise(resolver=>{const d=$('#dlg');
+      const codigo=el('input',{inputmode:'numeric',autocomplete:'one-time-code',
+        placeholder:'Código de 6 dígitos',maxLength:6});
+      const msg=el('p',{className:'msg'});
+      d.replaceChildren(el('h3',{textContent:'Verificación en dos pasos'}),
+        el('p',{textContent:'Escribe el código de tu app de autenticación para entrar.'}),
+        el('label',{},'Código',codigo),msg,
+        el('div',{className:'acts'},
+          btn('Entrar',async()=>{try{const ch=await sb.auth.mfa.challenge({factorId:factor.id});
+              if(ch.error)throw ch.error;
+              const v=await sb.auth.mfa.verify({factorId:factor.id,
+                challengeId:ch.data.id,code:codigo.value.trim()});
+              if(v.error)throw v.error;d.close();resolver(true)}
+            catch{msg.textContent='Código incorrecto o vencido.'}},'pri'),
+          btn('Cancelar',async()=>{d.close();await sb.auth.signOut();resolver(false)})));
+      d.showModal();codigo.focus()})}
+  catch{return true}}
 
 /* Asistente: mujer ejecutiva trabajando, arrastrable, busca y deriva a Soporte */
 const asistenteSVG='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#f4e4c8"/><path d="M13 64c1-15 7-25 19-25s18 10 19 25z" fill="#0a3323"/><path d="M17 27c0-13 6-21 15-21s15 8 15 21c0 10-2 18-6 24H23c-4-6-6-14-6-24z" fill="#3b2430"/><path d="M28 34h8v8c0 3-8 3-8 0z" fill="#e9a37e"/><ellipse cx="32" cy="24" rx="10.5" ry="12" fill="#f2b58f"/><path d="M21.5 24c.5-10 4.5-15.5 10.5-15.5S42 14 42.5 24c-3-6.5-6.5-9-10.5-9s-7.5 2.5-10.5 9z" fill="#3b2430"/><path d="M21 22c-1 9 0 17 3 24l4-2c-2.5-7-3.5-14-3-22zM43 22c1 9 0 17-3 24l-4-2c2.5-7 3.5-14 3-22z" fill="#3b2430"/><path d="M25 23.5c1.2-.8 2.8-.8 4 0M35 23.5c1.2-.8 2.8-.8 4 0" fill="none" stroke="#5b3542" stroke-width="1.4" stroke-linecap="round"/><circle cx="27" cy="26" r="1.35" fill="#2b1b22"/><circle cx="37" cy="26" r="1.35" fill="#2b1b22"/><path d="M32 27v3.2c-.8.5-.4 1.4.7 1.4" fill="none" stroke="#c97d5d" stroke-width="1.2" stroke-linecap="round"/><path d="M28.5 33c2.2 1.7 4.8 1.7 7 0" fill="none" stroke="#b94f67" stroke-width="1.8" stroke-linecap="round"/><circle cx="23.8" cy="30.5" r="2" fill="#f49aaa" opacity=".55"/><circle cx="40.2" cy="30.5" r="2" fill="#f49aaa" opacity=".55"/><circle cx="21.3" cy="31" r="1.5" fill="#d4af37"/><circle cx="42.7" cy="31" r="1.5" fill="#d4af37"/><path d="M24.5 40h15L32 53z" fill="#fff5e6"/><path d="M24.5 40L32 53l-5.5 11h-8c.8-10 2.8-18 6-24zM39.5 40L32 53l5.5 11h8c-.8-10-2.8-18-6-24z" fill="#14532d"/><path d="M27 41.5c3 2.5 7 2.5 10 0" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-linecap="round"/><circle cx="32" cy="44" r="1.7" fill="#f98093"/><path d="M18 45c-4 5-3.5 10 1.5 13M46 45c4 5 3.5 10-1.5 13" fill="none" stroke="#0a3323" stroke-width="7" stroke-linecap="round"/><rect x="18.5" y="43" width="27" height="17" rx="3" fill="#839958" stroke="#0a3323" stroke-width="1.8"/><rect x="21.5" y="46" width="21" height="11" rx="1.5" fill="#fff8e8"/><path d="M24 54l4-4 3.5 2.5L36 48l4 3" fill="none" stroke="#e65f7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 61h33l-3 3h-27z" fill="#0a3323"/><circle cx="19" cy="58" r="3.2" fill="#f2b58f"/><circle cx="45" cy="58" r="3.2" fill="#f2b58f"/><path d="M16.8 57.2l3.5 1M47.2 57.2l-3.5 1" stroke="#d98d68" stroke-width="1.1" stroke-linecap="round"/></svg>';
@@ -5768,7 +6229,7 @@ function abrirAsistente(){const p=asistentePanel;
       btn('+ Tablero',()=>{cerrarAsistente();view='tableros';render();nombreTablero()}),
       btn('Inicio',irA('inicio')),btn('Proyectos',irA('proyectos')),btn('+ Proyecto',()=>{cerrarAsistente();view='proyectos';render();editarProyecto()}),btn('Ventas',irA('ventas')),btn('+ Venta',()=>{cerrarAsistente();view='ventas';render();editarVenta()}),btn('+ Objetivo',()=>{cerrarAsistente();view='ventas';render();editarObjetivo()}),btn('+ Acción del plan',()=>{cerrarAsistente();view='ventas';render();editarAccion()}),btn('Tableros',irA('tableros')),
       btn('Chat del equipo',irA('chat')),btn('Calendario',irA('calendario')),btn('Reuniones',irA('reuniones')),btn('+ Evento',()=>{cerrarAsistente();view='calendario';render();editarEvento(null,calDia||hoy())}),btn('+ Reunión',()=>{cerrarAsistente();view='reuniones';render();editarEvento(null,calDia||hoy(),{reunion:true,volver:'reuniones'})}),btn('Calendario de mi teléfono',()=>{cerrarAsistente();view='calendario';render();requestAnimationFrame(()=>document.getElementById('sincronizarCalendario')?.scrollIntoView({behavior:'smooth',block:'start'}))}),btn('Notas',irA('notas')),btn('+ Nota',()=>{cerrarAsistente();view='notas';render();editarNota()}),
-      btn('Drive',irA('documentos')),btn('Tarjetas',irA('tarjetas')),btn('+ Contacto tarjeta',()=>{cerrarAsistente();view='tarjetas';render();editarContactoTarjeta()}),btn('Mi equipo',irA('equipo')),btn('Mi perfil',irA('perfil'))),
+      btn('Buscar',irA('buscar')),btn('Clientas (CRM)',irA('crm')),btn('Drive',irA('documentos')),btn('Tarjetas',irA('tarjetas')),btn('+ Contacto tarjeta',()=>{cerrarAsistente();view='tarjetas';render();editarContactoTarjeta()}),btn('Mi equipo',irA('equipo')),btn('Mi perfil',irA('perfil'))),
     el('details',{className:'card'},el('summary',{textContent:'¿Qué ve mi equipo de mis proyectos y tareas?'}),el('p',{textContent:'Los proyectos son del equipo: todo tu equipo de la sala ve cada proyecto, su avance y las tareas de sus tableros vinculados, en tiempo real. Tu espacio personal sigue privado: tus tableros personales y tus notas solo los ves tú.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo llevo mis ventas y objetivos?'}),el('p',{textContent:'En Ventas toca + Venta para registrar app, plan, monto en pesos, fecha, quién la vendió y clienta. Con + Objetivo pones la meta mensual por app, por persona o de todo el equipo, y el avance se calcula solo con tus ventas Pagadas. Ahí mismo ves gráficas por día, por app y por persona, y tu plan de trabajo con acciones, responsables, fechas y avance. Todo tu equipo de la sala lo ve en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde se guardan mis tableros?'}),el('p',{textContent:'Los personales, en tu cuenta en la nube; verás “Guardado en la nube ✓” arriba. Los compartidos y los proyectos se guardan para tu sala y todo tu equipo los edita en tiempo real.'})),
