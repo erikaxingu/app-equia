@@ -295,7 +295,8 @@ async function procesarFechas(env, ahora) {
 async function procesar(env, ahora = new Date()) {
   const eventos = await procesarEventos(env);
   const fechas = await procesarFechas(env, ahora);
-  return { eventos, fechas };
+  const integraciones = await procesarIntegraciones(env).catch(() => ({ eventos: 0, enviados: 0, errores: 1 }));
+  return { eventos, fechas, integraciones };
 }
 
 
@@ -457,8 +458,8 @@ export function generarICSCalendario({ suscripcion, eventos = [], respaldo = {},
   }
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AppIA//EquIA//ES',
     'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:EquIA',
-    `X-WR-TIMEZONE:${tz}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
-    'X-PUBLISHED-TTL:PT1H', ...items.flat(), 'END:VCALENDAR']
+    `X-WR-TIMEZONE:${tz}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT15M',
+    'X-PUBLISHED-TTL:PT15M', ...items.flat(), 'END:VCALENDAR']
     .map(doblarICS).join('\r\n') + '\r\n';
 }
 async function hashTokenCalendario(token) {
@@ -510,10 +511,216 @@ async function servirCalendarioICS(request, env, token) {
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': 'inline; filename="equia-calendario.ics"',
-      'Cache-Control': 'private, max-age=300',
+      'Cache-Control': 'private, no-cache, max-age=0, must-revalidate',
+      'ETag': '"' + await hashTokenCalendario(ics) + '"',
       'X-Robots-Tag': 'noindex, nofollow'
     }
   });
+}
+
+
+// ---------- integraciones salientes + API entrante + TURN ----------
+const jsonRespuesta = (datos, status = 200) => new Response(JSON.stringify(datos), {
+  status, headers: { 'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }
+});
+function urlWebhookSegura(valor, tipo) {
+  try {
+    const u = new URL(String(valor || ''));
+    if (u.protocol !== 'https:') return false;
+    const h = u.hostname.toLowerCase();
+    if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return false;
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) {
+      const [a, b] = h.split('.').map(Number);
+      if (a === 10 || a === 127 || a === 0 || (a === 169 && b === 254)
+        || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return false;
+    }
+    if (tipo === 'slack') return h === 'hooks.slack.com';
+    if (tipo === 'zapier') return h === 'hooks.zapier.com' || h.endsWith('.make.com');
+    return true;
+  } catch { return false; }
+}
+async function firmaWebhook(secreto, cuerpo) {
+  if (!secreto) return '';
+  const clave = await crypto.subtle.importKey('raw',
+    new TextEncoder().encode(secreto), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const firma = await crypto.subtle.sign('HMAC', clave, new TextEncoder().encode(cuerpo));
+  return 'sha256=' + [...new Uint8Array(firma)]
+    .map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+export async function procesarIntegraciones(env) {
+  let eventos;
+  try {
+    eventos = await leer(env,
+      'equia_integracion_eventos?select=*&procesado_en=is.null&intentos=lt.5&order=creada_en.asc&limit=50');
+  } catch { return { eventos: 0, enviados: 0, errores: 0 }; }
+  const resumen = { eventos: eventos.length, enviados: 0, errores: 0 };
+  if (!eventos.length) return resumen;
+  const ids = [...new Set(eventos.map((e) => e.integracion_id))];
+  const integraciones = await leer(env,
+    'equia_integraciones?select=*&id=in.(' + ids.join(',') + ')');
+  const porId = new Map(integraciones.map((i) => [i.id, i]));
+  for (const ev of eventos) {
+    const integracion = porId.get(ev.integracion_id);
+    let ok = false, errorTxt = '';
+    if (!integracion || !integracion.activa) {
+      ok = true; errorTxt = 'Integración pausada o borrada';
+    } else if (!urlWebhookSegura(integracion.url, integracion.tipo)) {
+      errorTxt = 'URL no permitida';
+    } else {
+      const payload = { fuente: 'EquIA', sala: ev.sala, tipo: ev.tipo,
+        fecha: ev.creada_en, datos: ev.payload || {},
+        texto: ev.payload?.texto || `EquIA · ${ev.tipo}` };
+      const cuerpo = integracion.tipo === 'slack'
+        ? JSON.stringify({ text: payload.texto })
+        : JSON.stringify(payload);
+      try {
+        const headers = { 'Content-Type': 'application/json',
+          'User-Agent': 'EquIA-Integraciones/1.0', 'X-Equia-Evento': ev.tipo };
+        const firma = await firmaWebhook(integracion.secreto, cuerpo);
+        if (firma) headers['X-Equia-Signature'] = firma;
+        const r = await fetch(integracion.url, { method: 'POST', headers, body: cuerpo });
+        ok = r.status >= 200 && r.status < 300;
+        if (!ok) errorTxt = `HTTP ${r.status}`;
+      } catch (e) { errorTxt = String(e?.message || e).slice(0, 200); }
+    }
+    const intentos = Number(ev.intentos || 0) + 1;
+    await fetch(`${env.SUPABASE_URL}/rest/v1/equia_integracion_eventos?id=eq.${ev.id}`, {
+      method: 'PATCH', headers: cabeceras(env),
+      body: JSON.stringify(ok || intentos >= 5
+        ? { intentos, procesado_en: new Date().toISOString(), ultimo_error: errorTxt }
+        : { intentos, ultimo_error: errorTxt })
+    }).catch(() => {});
+    if (integracion) {
+      await fetch(`${env.SUPABASE_URL}/rest/v1/equia_integraciones?id=eq.${integracion.id}`, {
+        method: 'PATCH', headers: cabeceras(env),
+        body: JSON.stringify(ok
+          ? { ultima_entrega_en: new Date().toISOString(), ultimo_estado: 'Entregado ✓' }
+          : { ultimo_estado: 'Error: ' + errorTxt })
+      }).catch(() => {});
+    }
+    if (ok) resumen.enviados++; else resumen.errores++;
+  }
+  return resumen;
+}
+async function hashTokenApi(token) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+const textoApi = (v, max) => String(v || '').trim().slice(0, max);
+const fechaApi = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
+const horaApi = (v) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || '')) ? String(v) : null;
+async function apiEntrante(request, env, recurso) {
+  const auth = request.headers.get('Authorization') || '';
+  const token = auth.replace(/^Bearer\s+/i, '').trim();
+  if (!token.startsWith('equia_') || token.length < 30) {
+    return jsonRespuesta({ error: 'Token API requerido' }, 401);
+  }
+  const hash = await hashTokenApi(token);
+  const tokens = await leer(env,
+    'equia_api_tokens?select=*&token_hash=eq.' + hash + '&revocado_en=is.null&limit=1');
+  const registro = tokens[0];
+  if (!registro || (registro.expira_en && new Date(registro.expira_en) <= new Date())) {
+    return jsonRespuesta({ error: 'Token API inválido o vencido' }, 401);
+  }
+  if (!(registro.alcances || []).includes(recurso)) {
+    return jsonRespuesta({ error: 'El token no tiene alcance para ' + recurso }, 403);
+  }
+  let datos;
+  try { datos = await request.json(); } catch {
+    return jsonRespuesta({ error: 'JSON inválido' }, 400);
+  }
+  const ahora = new Date().toISOString();
+  let tabla, fila;
+  if (recurso === 'acciones') {
+    if (!textoApi(datos.titulo, 160)) return jsonRespuesta({ error: 'Falta titulo' }, 400);
+    tabla = 'equia_plan_trabajo';
+    fila = { sala: registro.sala, titulo: textoApi(datos.titulo, 160),
+      descripcion: textoApi(datos.descripcion, 600), app: textoApi(datos.app, 60),
+      responsables: textoApi(datos.responsables, 300),
+      fecha_inicio: fechaApi(datos.fecha_inicio) || null,
+      fecha_limite: fechaApi(datos.fecha_limite) || null,
+      estado: ['Por hacer', 'En proceso', 'Atorada', 'Hecha'].includes(datos.estado) ? datos.estado : 'Por hacer',
+      prioridad: ['Alta', 'Normal', 'Baja'].includes(datos.prioridad) ? datos.prioridad : 'Normal',
+      avance: Math.max(0, Math.min(100, Number(datos.avance) || 0)),
+      creado_por: registro.creado_por, autor: 'API · ' + (registro.nombre || 'EquIA'),
+      actualizada_por: registro.creado_por, actualizada_en: ahora };
+  } else if (recurso === 'eventos') {
+    if (!textoApi(datos.titulo, 120) || !fechaApi(datos.fecha)) {
+      return jsonRespuesta({ error: 'Faltan titulo o fecha YYYY-MM-DD' }, 400);
+    }
+    tabla = 'equia_eventos';
+    fila = { sala: registro.sala, titulo: textoApi(datos.titulo, 120),
+      descripcion: textoApi(datos.descripcion, 600), fecha: fechaApi(datos.fecha),
+      hora_inicio: horaApi(datos.hora_inicio), hora_fin: horaApi(datos.hora_fin),
+      lugar: textoApi(datos.lugar, 160), enlace_reunion: enlaceExternoSeguro(datos.enlace_reunion),
+      invitadas: [], es_reunion: datos.es_reunion === true, video_sala: '',
+      creado_por: registro.creado_por, autor: 'API · ' + (registro.nombre || 'EquIA'),
+      actualizada_por: registro.creado_por, actualizada_en: ahora };
+  } else if (recurso === 'ventas') {
+    const monto = Number(datos.monto), cantidad = Math.round(Number(datos.cantidad) || 1);
+    if (!textoApi(datos.app, 60) || !fechaApi(datos.fecha)
+      || !Number.isFinite(monto) || monto < 0 || cantidad < 1 || cantidad > 999) {
+      return jsonRespuesta({ error: 'Faltan app, fecha o monto válido' }, 400);
+    }
+    tabla = 'equia_ventas';
+    fila = { sala: registro.sala, app: textoApi(datos.app, 60),
+      plan: textoApi(datos.plan, 80), cliente: textoApi(datos.cliente, 160),
+      monto, cantidad, fecha: fechaApi(datos.fecha),
+      persona: textoApi(datos.persona, 120), canal: textoApi(datos.canal, 80),
+      estado: ['Pagada', 'Pendiente', 'Cancelada'].includes(datos.estado) ? datos.estado : 'Pagada',
+      nota: textoApi(datos.nota, 600), creado_por: registro.creado_por,
+      autor: 'API · ' + (registro.nombre || 'EquIA'),
+      actualizada_por: registro.creado_por, actualizada_en: ahora };
+  } else return jsonRespuesta({ error: 'Recurso no encontrado' }, 404);
+  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/${tabla}`, {
+    method: 'POST', headers: cabeceras(env, { Prefer: 'return=representation' }),
+    body: JSON.stringify(fila)
+  });
+  if (!r.ok) return jsonRespuesta({ error: 'No se pudo crear el registro' }, 502);
+  const creado = (await r.json())[0] || {};
+  await fetch(`${env.SUPABASE_URL}/rest/v1/equia_api_tokens?id=eq.${registro.id}`, {
+    method: 'PATCH', headers: cabeceras(env),
+    body: JSON.stringify({ ultimo_uso_en: ahora })
+  }).catch(() => {});
+  return jsonRespuesta({ ok: true, recurso, id: creado.id || null }, 201);
+}
+async function credencialesTurn(request, env) {
+  // TURN gratis opcional: credenciales de una cuenta gratuita
+  // (Metered/Open Relay u otro coturn) guardadas como secrets/vars
+  // del Worker. Nunca se incrustan credenciales públicas vencidas.
+  const urls = String(env.TURN_URLS || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (!urls.length || !env.TURN_USERNAME || !env.TURN_CREDENTIAL) {
+    return jsonRespuesta({ iceServers: [], turn: false });
+  }
+  let autorizado = false;
+  const auth = request.headers.get('Authorization') || '';
+  if (auth.startsWith('Bearer ')) {
+    try {
+      const r = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+        headers: { apikey: env.SUPABASE_SERVICE_KEY, Authorization: auth }
+      });
+      autorizado = r.ok;
+    } catch { autorizado = false; }
+  }
+  if (!autorizado) {
+    try {
+      const datos = await request.clone().json();
+      const token = String(datos.invitada || '');
+      if (/^[a-f0-9]{32,64}$/.test(token)) {
+        const hash = await hashTokenApi(token);
+        const invitadas = await leer(env,
+          'equia_invitados_video?select=id,expira_en,revocada_en&token_hash=eq.'
+          + hash + '&revocada_en=is.null&limit=1');
+        autorizado = !!invitadas[0]
+          && new Date(invitadas[0].expira_en) > new Date();
+      }
+    } catch { autorizado = false; }
+  }
+  if (!autorizado) return jsonRespuesta({ error: 'No autorizado' }, 401);
+  return jsonRespuesta({ turn: true, iceServers: [{
+    urls, username: env.TURN_USERNAME, credential: env.TURN_CREDENTIAL
+  }] });
 }
 
 export default {
@@ -526,6 +733,18 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/salud') {
       return Response.json({ ok: true, servicio: 'equia-push' });
+    }
+    if (url.pathname === '/turn-credenciales' && request.method === 'POST') {
+      try { return await credencialesTurn(request, env); }
+      catch { return jsonRespuesta({ iceServers: [], turn: false }); }
+    }
+    const api = url.pathname.match(/^\/api\/v1\/(acciones|eventos|ventas)$/);
+    if (api && request.method === 'POST') {
+      try { return await apiEntrante(request, env, api[1]); }
+      catch (e) {
+        console.error('api equia error', String(e));
+        return jsonRespuesta({ error: 'No se pudo procesar la API' }, 503);
+      }
     }
     const cal = url.pathname.match(/^\/calendario\/([a-f0-9]{32,64})\.ics$/);
     if (cal && (request.method === 'GET' || request.method === 'HEAD')) {
