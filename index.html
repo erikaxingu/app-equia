@@ -139,9 +139,9 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
 .tema-op .muestras{display:flex;gap:5px;margin-left:auto}.tema-op .muestras i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.4)}
 .stars{display:flex;gap:4px}.stars button{font-size:26px;min-height:48px;padding:4px 10px;color:var(--mut)}.stars button.on{color:#e0a800;border-color:#e0a800}
 .resena{border-top:1px solid var(--line);padding:10px 0}.resena:first-of-type{border-top:0}
-#asistenteBtn{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:18px;width:64px;height:64px;border-radius:50%;padding:8px;background:var(--card);border:2px solid var(--softline);box-shadow:0 10px 26px var(--shadow);z-index:60;touch-action:none}
+#asistenteBtn{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:18px;width:64px;height:64px;border-radius:50%;padding:8px;background:var(--card);border:2px solid var(--softline);box-shadow:0 10px 26px var(--shadow);z-index:80;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #asistenteBtn svg{width:100%;height:100%}
-#asistentePanel{position:fixed;bottom:calc(94px + env(safe-area-inset-bottom,0px));left:14px;width:min(380px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.4);padding:18px;z-index:61}
+#asistentePanel{position:fixed;bottom:calc(94px + env(safe-area-inset-bottom,0px));left:14px;width:min(380px,calc(100vw - 28px));max-height:min(72dvh,640px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.4);padding:18px;z-index:81}
 #asistentePanel .cerrar{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;font-size:20px;padding:0}
 .resultado{display:block;width:100%;text-align:left;white-space:normal;margin-top:8px}
 @media(max-width:430px){header{font-size:22px;padding-left:14px;padding-right:14px}.headBtns button{padding:6px 10px}}
@@ -1903,38 +1903,76 @@ function vistaPerfil(c){const nombre=el('input',{value:db.perfil.nombre||'',plac
 
 /* Asistente: solo el robotito, arrastrable, busca y deriva a Soporte */
 const robotSVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8v8" stroke="#839958" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="7" r="4" fill="#F98093"/><rect x="14" y="16" width="36" height="30" rx="12" fill="#eef6d8" stroke="#0A3323" stroke-width="2.5"/><circle cx="25" cy="30" r="3.4" fill="#0A3323"/><circle cx="39" cy="30" r="3.4" fill="#0A3323"/><path d="M25 39c4 3 10 3 14 0" fill="none" stroke="#F98093" stroke-width="3" stroke-linecap="round"/><path d="M22 52h20M32 46v6" stroke="#839958" stroke-width="3" stroke-linecap="round"/></svg>';
-$('#asistenteBtn').innerHTML=robotSVG;
-(function(){const b=$('#asistenteBtn');let drag=null,movido=false;
-  try{const x=parseFloat(localStorage.getItem('equia_asistente_x'));if(Number.isFinite(x))b.style.left=Math.min(Math.max(8,x),innerWidth-72)+'px'}catch{}
-  b.addEventListener('pointerdown',e=>{drag={x:e.clientX,left:b.offsetLeft};movido=false;b.setPointerCapture(e.pointerId)});
-  b.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)movido=true;
-    b.style.left=Math.min(Math.max(8,drag.left+dx),innerWidth-72)+'px'});
-  b.addEventListener('pointerup',()=>{if(drag&&movido){try{localStorage.setItem('equia_asistente_x',b.offsetLeft)}catch{}}drag=null;
-    if(!movido)abrirAsistente()});
+const asistenteBtn=$('#asistenteBtn'),asistentePanel=$('#asistentePanel');
+asistenteBtn.innerHTML=robotSVG;
+asistenteBtn.setAttribute('aria-haspopup','dialog');
+asistenteBtn.setAttribute('aria-expanded','false');
+asistentePanel.setAttribute('role','dialog');
+asistentePanel.setAttribute('aria-label','Tu asistente EquIA');
+function cerrarAsistente(){asistentePanel.hidden=true;asistenteBtn.setAttribute('aria-expanded','false')}
+function ubicarAsistente(){const ancho=Math.min(380,innerWidth-28);
+  const izquierda=Math.min(Math.max(14,asistenteBtn.offsetLeft+32-ancho/2),Math.max(14,innerWidth-ancho-14));
+  asistentePanel.style.left=izquierda+'px'}
+(function(){const b=asistenteBtn;let drag=null,movido=false,ignorarClick=false;
+  const limitar=x=>Math.min(Math.max(8,x),Math.max(8,innerWidth-72));
+  try{const x=parseFloat(localStorage.getItem('equia_asistente_x'));if(Number.isFinite(x))b.style.left=limitar(x)+'px'}catch{}
+  addEventListener('resize',()=>{b.style.left=limitar(b.offsetLeft)+'px';if(!asistentePanel.hidden)ubicarAsistente()});
+  b.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,left:b.offsetLeft};movido=false;
+    try{b.setPointerCapture(e.pointerId)}catch{}});
+  b.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x;
+    if(Math.abs(dx)>8)movido=true;
+    if(movido){b.style.left=limitar(drag.left+dx)+'px';if(!asistentePanel.hidden)ubicarAsistente()}});
+  const terminar=e=>{if(!drag||e.pointerId!==drag.id)return;
+    if(movido){ignorarClick=true;try{localStorage.setItem('equia_asistente_x',b.offsetLeft)}catch{}
+      setTimeout(()=>ignorarClick=false,350)}
+    drag=null;movido=false};
+  b.addEventListener('pointerup',terminar);
+  b.addEventListener('pointercancel',terminar);
+  /* El toque abre por click (también teclado): pointerup solo arrastra. */
+  b.addEventListener('click',()=>{if(ignorarClick)return;abrirAsistente()});
+  document.addEventListener('pointerdown',e=>{if(!asistentePanel.hidden&&!asistentePanel.contains(e.target)&&!b.contains(e.target))cerrarAsistente()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!asistentePanel.hidden)cerrarAsistente()});
 })();
-function abrirAsistente(){const p=$('#asistentePanel');
-  if(!p.hidden){p.hidden=true;return}
-  const buscar=el('input',{placeholder:'Busca una tarea o tablero…'});
-  const resultados=el('div');
-  const pintar=()=>{const q=buscar.value.trim().toLowerCase();resultados.replaceChildren();
-    if(!q)return;
-    const hits=todas().filter(t=>(t.t+' '+t.r+' '+t.tablero).toLowerCase().includes(q)).slice(0,8);
-    const docs=documentos.filter(d=>(d.nombre+' '+(d.autor||'')).toLowerCase().includes(q)).slice(0,4);
-    if(!hits.length&&!docs.length){resultados.append(el('p',{className:'mut',textContent:'No encontré eso en tus tableros ni en el Drive.'}));return}
-    resultados.append(...hits.map(t=>{const b=btn('',()=>{const destino=todosTableros().find(x=>x.id===t.tableroId&&!!x.compartido===!!t.compartido);if(destino)seleccionarTablero(destino);view='tableros';p.hidden=true;save();render()},'resultado');
-      b.append(el('b',{textContent:t.t}),el('div',{},el('small',{textContent:t.tablero+' · '+E[t.e]+(t.r?' · '+t.r:'')})));return b}),
-      ...docs.map(d=>{const b=btn('',()=>{view='documentos';p.hidden=true;render()},'resultado');
-        b.append(el('b',{textContent:d.nombre}),el('div',{},el('small',{textContent:'Drive · '+tamanoTxt(d.tamano)+' · '+(d.autor||'Una integrante')})));return b}))};
+function abrirAsistente(){const p=asistentePanel;
+  if(!p.hidden){cerrarAsistente();return}
+  const irA=v=>()=>{cerrarAsistente();view=v;if(v==='chat')chatNoLeidos=0;render();scrollTo({top:0,behavior:'smooth'})};
+  const buscar=el('input',{type:'search',placeholder:'Busca tarea, tablero, documento o integrante…',autocomplete:'off',enterkeyhint:'search','aria-label':'Buscar en EquIA'});
+  const resultados=el('div',{'aria-live':'polite'});
+  const norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  let primeraAccion=null;
+  const pintar=()=>{const q=norm(buscar.value.trim());resultados.replaceChildren();primeraAccion=null;
+    if(!q){resultados.append(el('p',{className:'mut',textContent:'Escribe para buscar en tus tareas, tableros, Drive y equipo.'}));return}
+    const tareas=todas().filter(t=>norm(t.t+' '+t.r+' '+t.tablero+' '+E[t.e]).includes(q)).slice(0,8);
+    const tableros=todosTableros().filter(b=>norm(b.nombre).includes(q)).slice(0,4);
+    const docs=documentos.filter(d=>norm(d.nombre+' '+(d.autor||'')).includes(q)).slice(0,4);
+    const gente=miembrosSala.filter(m=>norm((m.nombre||'')+' '+(m.correo||'')+' '+(m.puesto||'')).includes(q)).slice(0,4);
+    if(!tareas.length&&!tableros.length&&!docs.length&&!gente.length){
+      resultados.append(el('p',{className:'mut',textContent:'No encontré eso. Prueba con otra palabra.'}));return}
+    const resultado=(titulo,detalle,accion)=>{const b=btn('',accion,'resultado');
+      b.append(el('b',{textContent:titulo}),el('div',{},el('small',{textContent:detalle})));
+      if(!primeraAccion)primeraAccion=accion;return b};
+    resultados.append(
+      ...tareas.map(t=>resultado(t.t,'Tarea · '+t.tablero+' · '+E[t.e]+(t.r?' · '+t.r:''),()=>{
+        const destino=todosTableros().find(x=>x.id===t.tableroId&&!!x.compartido===!!t.compartido);
+        if(destino)seleccionarTablero(destino);cerrarAsistente();view='tableros';save();render();scrollTo({top:0,behavior:'smooth'})})),
+      ...tableros.map(b=>resultado(b.nombre,'Tablero'+(b.compartido?' compartido':'')+' · '+b.tareas.length+' tareas',()=>{
+        seleccionarTablero(b);cerrarAsistente();view='tableros';save();render();scrollTo({top:0,behavior:'smooth'})})),
+      ...docs.map(d=>resultado(d.nombre,'Drive · '+tamanoTxt(d.tamano)+' · '+(d.autor||'Una integrante'),()=>{
+        documentosBusqueda=d.nombre;cerrarAsistente();view='documentos';render();scrollTo({top:0,behavior:'smooth'})})),
+      ...gente.map(m=>resultado(nombreVisibleMiembro(m,m.user_id===sessionUser?.id)||'Una integrante',
+        'Equipo'+(m.puesto?' · '+m.puesto:''),()=>{cerrarAsistente();verPerfilMiembro(m)})))};
   buscar.oninput=pintar;
-  p.replaceChildren(btn('✕',()=>p.hidden=true,'cerrar'),
+  buscar.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(primeraAccion)primeraAccion()}};
+  const cerrarBtn=btn('✕',cerrarAsistente,'cerrar');cerrarBtn.setAttribute('aria-label','Cerrar asistente');
+  p.replaceChildren(cerrarBtn,
     el('h3',{textContent:'Tu asistente EquIA'}),
-    el('p',{className:'mut',textContent:'Busca en tus tableros y documentos o pregúntame lo básico.'}),
+    el('p',{className:'mut',textContent:'Busca en tus tableros, documentos y equipo, o toca una acción.'}),
     buscar,resultados,
-    el('div',{className:'row'},btn('+ Tarea',()=>{p.hidden=true;view='tableros';render();editarTarea()}),
-      btn('+ Tablero',()=>{p.hidden=true;view='tableros';render();nombreTablero()}),
-      btn('Chat del equipo',()=>{p.hidden=true;view='chat';render()}),
-      btn('Calendario',()=>{p.hidden=true;view='calendario';render()}),btn('Drive',()=>{p.hidden=true;view='documentos';render()}),
-      btn('Mi equipo',()=>{p.hidden=true;view='equipo';render()})),
+    el('div',{className:'row'},btn('+ Tarea',()=>{cerrarAsistente();view='tableros';render();editarTarea()},'pri'),
+      btn('+ Tablero',()=>{cerrarAsistente();view='tableros';render();nombreTablero()}),
+      btn('Inicio',irA('inicio')),btn('Tableros',irA('tableros')),
+      btn('Chat del equipo',irA('chat')),btn('Calendario',irA('calendario')),
+      btn('Drive',irA('documentos')),btn('Mi equipo',irA('equipo')),btn('Mi perfil',irA('perfil'))),
     el('details',{className:'card'},el('summary',{textContent:'¿EquIA es gratis?'}),el('p',{textContent:'Sí, gratuita y libre de publicidad.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde se guardan mis tableros?'}),el('p',{textContent:'Los personales, en tu cuenta en la nube; verás “Guardado en la nube ✓” arriba. Los compartidos se guardan para tu sala y todo tu equipo los edita en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde veo mi agenda?'}),el('p',{textContent:'En Calendario: ves el mes completo, tocas un día y ves su agenda, además de tus próximas fechas, vencidas y tareas sin fecha. Ahí mismo puedes agregar una tarea para el día elegido.'})),
@@ -1946,8 +1984,15 @@ function abrirAsistente(){const p=$('#asistentePanel');
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo se calcula mi productividad?'}),el('p',{textContent:'De 0 a 100 con los últimos 30 días: 70 puntos por tareas hechas en tiempo y forma (hecha tarde vale la mitad), 15 por tu avance de tareas hechas y 15 por usar EquIA en la última semana. La ves en Inicio, en Equipo y en el perfil de cada integrante.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'Si estás en el navegador, EquIA te muestra arriba el aviso para instalarla en tu inicio: en iPhone toca Compartir y Agregar a pantalla de inicio, y ábrela desde el icono nuevo. Ya instalada, en Perfil, en Notificaciones, toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA.'})),
-    el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'})));
-  p.hidden=false;buscar.focus()}
+    el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'}),
+      btn('Cerrar',cerrarAsistente)));
+  pintar();ubicarAsistente();p.hidden=false;asistenteBtn.setAttribute('aria-expanded','true');
+  /* Carga lo compartido para que la búsqueda encuentre todo aunque
+     todavía no haya entrado a Chat, Tableros, Drive o Equipo. */
+  if(db.chatSala){const sala=db.chatSala;
+    Promise.allSettled([cargarCompartidos(sala),cargarDocumentos(sala),cargarMiembros(sala)])
+      .then(()=>{if(!p.hidden&&buscar.value.trim())pintar()})}
+  if(matchMedia('(pointer:fine)').matches)buscar.focus()}
 
 pintarAvisoInstalar();
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
