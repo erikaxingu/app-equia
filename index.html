@@ -52,7 +52,6 @@ nav button[aria-current=true]{background:linear-gradient(135deg,var(--ac2),var(-
 .avisoPasos li{margin:6px 0}
 .avisoPasos b{color:var(--link)}
 .bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
-.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(235px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px}
 .task select{width:auto;min-height:38px;padding:5px 9px;font-size:13px}
 .e0{background:#e4e4da;color:#222}.e1{background:#ffd479;color:#3a2600}.e2{background:#F98093;color:#4a0f1c}.e3{background:#a9bf7a;color:#0A3323}
 .pillAlta{background:#ffe0e6;color:#7c2438}.pillNormal{background:var(--soft);color:var(--softink)}.pillBaja{background:#e4e4da;color:#333}
@@ -188,7 +187,6 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿Para quién es EquIA?</summary><p>Para mujeres que lideran proyectos y equipos y quieren ver de un vistazo qué falta, quién lo hace y para cuándo.</p></details>
   <details class="card"><summary>¿Mis tableros se guardan solos?</summary><p>Sí. Cada cambio se guarda en tu cuenta en la nube y verás el aviso “Guardado en la nube ✓”. También puedes descargar un respaldo en tu Perfil.</p></details>
   <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. En Calendario ves el mes completo con las tareas de cada día, tocas un día y ves su agenda, además de tus próximas fechas, las vencidas y las tareas sin fecha. Incluye tus tableros personales y los compartidos con tu equipo.</p></details>
-  <details class="card"><summary>¿Puedo ver mis tareas como Kanban?</summary><p>Sí. Cada tablero se ve en Lista o en Kanban por estado: Por hacer, En proceso, Atorado y Hecho.</p></details>
   <details class="card"><summary>¿Dónde quedan las tareas hechas?</summary><p>Al marcar una tarea como Hecha se archiva: sale de la lista de tu tablero y queda en la sección Tareas archivadas de ese tablero, donde puedes restaurarla cuando quieras. Las archivadas siguen contando para tu avance y tu calificación de productividad. En tableros compartidos, archivar y restaurar se refleja para todo tu equipo.</p></details>
   <details class="card"><summary>¿Puedo hablar con mi equipo dentro de EquIA?</summary><p>Sí. En Chat creas el código de tu sala y se lo compartes a tu equipo: quien entre con ese código verá los mensajes en tiempo real. El botón Chat muestra cuántos mensajes nuevos tienes y cada mensaje que envías marca entregado y visto con palomitas. Solo las integrantes de la sala pueden leerlos.</p></details>
   <details class="card"><summary>¿Puedo compartir tableros con mi equipo?</summary><p>Sí. Con el mismo código de sala, los tableros compartidos se ven y se editan en tiempo real entre todas las integrantes. Tus tableros personales siguen siendo solo tuyos.</p></details>
@@ -244,7 +242,7 @@ const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const E=['Por hacer','En proceso','Atorado','Hecho'],PR=['Normal','Alta','Baja'];
 const cacheKey=uid=>'equia_'+uid;
 const vistaParam=new URLSearchParams(location.search).get('vista');
-let sessionUser=null,authMode='registro',view=['inicio','tableros','calendario','notas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',vistaTablero='lista',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
+let sessionUser=null,authMode='registro',view=['inicio','tableros','calendario','notas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
 let chatLecturas={},chatLecturasSala='';
 let equipoAviso='';
@@ -285,7 +283,6 @@ const fechaTxt=f=>f?new Date(f+'T12:00:00').toLocaleDateString('es-MX',{day:'num
 /* Iconos propios, trazo fino, sin emojis */
 const ico={
 tableros:'<svg viewBox="0 0 64 64"><rect x="8" y="12" width="13" height="40" rx="4" class="pif"/><rect x="25" y="6" width="13" height="46" rx="4" class="blf"/><rect x="42" y="18" width="13" height="34" rx="4"/><path d="M46 40l3 3 5-6" class="pi"/></svg>',
-kanban:'<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="6"/><path d="M24 8v48M40 8v48" class="pi"/><rect x="12" y="14" width="8" height="10" rx="2" class="blf"/><rect x="28" y="22" width="8" height="10" rx="2" class="pif"/><rect x="44" y="14" width="8" height="10" rx="2"/></svg>',
 equipo:'<svg viewBox="0 0 64 64"><circle cx="24" cy="22" r="8"/><path d="M8 52c2-9 8-14 16-14s14 5 16 14"/><circle cx="45" cy="26" r="6" class="bl"/><path d="M42 40c7 0 12 4 14 12" class="pi"/></svg>',
 fechas:'<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="40" rx="6"/><path d="M10 26h44M20 8v10M44 8v10" class="pi"/><circle cx="24" cy="38" r="3" class="blf"/><circle cx="36" cy="38" r="3" class="pif"/></svg>',
 progreso:'<svg viewBox="0 0 64 64"><path d="M10 52V28M26 52V16M42 52V34M56 52V10" class="pi"/><path d="M8 56h50"/></svg>',
@@ -298,7 +295,6 @@ notas:'<svg viewBox="0 0 64 64"><path d="M14 8h36v30L36 52H14z" class="pif"/><pa
 notificaciones:'<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4c8 2 12 8 12 18l3 12H13l3-12c0-10 4-16 12-18a4 4 0 0 1 4-4z"/><path d="M26 50a6 6 0 0 0 12 0" class="bl"/></svg>'};
 const FEATURES=[
 ['tableros','Tableros por proyecto','Un tablero para cada proyecto, con sus tareas, su avance y comentarios en cada tarea. Compártelos con tu equipo por código de sala.'],
-['kanban','Lista o Kanban','Ve tus tareas en lista o por estado: Por hacer, En proceso, Atorado y Hecho.'],
 ['equipo','Tu equipo','Quienes entren con tu código aparecen en tu equipo con su nombre, su foto y su perfil: puesto, cumpleaños, hobbies, favoritos, mascotas y una bio corta. Asigna cada tarea a una o varias integrantes y mira quién lleva qué.'],
 ['fechas','Calendario y agenda','Mira tus tareas por fecha en el calendario, tu agenda del día y las próximas fechas, sin que nada se te pase.'],
 ['progreso','Avance y productividad','Toca las tarjetas de Inicio para ver tus tareas por estado. Tu calificación de productividad se calcula con tus tareas hechas en tiempo y forma y tu uso de la app.'],
@@ -973,14 +969,9 @@ function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compart
     const a=btn(x.nombre+(x.compartido?' · Compartido':''),()=>{seleccionarTablero(x);save();render()});a.setAttribute('aria-pressed',x===b);
     if(x===b)a.className='pri';return a}),btn('+ Tablero',()=>nombreTablero()),
     btn('+ Tablero compartido',()=>{if(!db.chatSala){alert('Primero entra a tu sala con el código de tu equipo.');return}nombreTablero(null,true)}));
-  const vistas=el('div',{className:'row'},...[['lista','Lista'],['kanban','Kanban']].map(([v,x])=>{
-    const a=btn(x,()=>{vistaTablero=v;render()});a.setAttribute('aria-pressed',vistaTablero===v);
-    if(vistaTablero===v)a.className='pri';return a}),btn('+ Tarea',()=>editarTarea(),'pri'));
+  const vistas=el('div',{className:'row'},btn('+ Tarea',()=>editarTarea(),'pri'));
   const barra=el('i');barra.style.width=pc+'%';
-  const cuerpo=vistaTablero==='kanban'
-    ?el('div',{className:'kan'},...E.map((n,i)=>el('section',{},el('h3',{textContent:n+' ('+enLista.filter(t=>t.e===i).length+')'}),
-      ...(enLista.filter(t=>t.e===i).length?enLista.filter(t=>t.e===i).map(t=>tarjeta(t)): [el('div',{className:'card mut',textContent:i===3?'Las hechas se archivan y quedan abajo, en Tareas archivadas.':'Sin tareas aquí.'})]))))
-    :el('div',{},...(enLista.length?enLista.map(t=>tarjeta(t)):[el('div',{className:'card mut',textContent:b.tareas.length?'Sin tareas en la lista. Las hechas están abajo, en Tareas archivadas.':'Agrega tu primera tarea con “+ Tarea”.'})]));
+  const cuerpo=el('div',{},...(enLista.length?enLista.map(t=>tarjeta(t)):[el('div',{className:'card mut',textContent:b.tareas.length?'Sin tareas en la lista. Las hechas están abajo, en Tareas archivadas.':'Agrega tu primera tarea con “+ Tarea”.'})]));
   const seccionArchivadas=el('div',{id:'archivadas'},
     el('h3',{textContent:'Tareas archivadas ('+archivadas.length+')'}),
     el('p',{className:'mut',textContent:'Salen de la lista para que no estorben, pero siguen contando para tu avance y tu productividad. Restaura la que necesites ver otra vez en el tablero.'+(b.compartido?' En este tablero compartido, archivar y restaurar se refleja para todo tu equipo.':'')}),
