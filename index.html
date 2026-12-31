@@ -60,6 +60,10 @@ nav button[aria-current=true]{background:linear-gradient(135deg,var(--ac2),var(-
 .perfilFoto{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .personaCab{display:flex;gap:12px;align-items:center}
 .personaCab b{overflow-wrap:anywhere}
+.perfilPuesto{font-weight:700;color:var(--link);overflow-wrap:anywhere}
+.perfilBio{margin:8px 0 0;overflow-wrap:anywhere}
+.perfilDatos{margin-top:8px;display:grid;gap:3px;overflow-wrap:anywhere}
+label textarea{margin-top:4px;font-weight:400;resize:vertical}
 .saludoFila{display:flex;gap:14px;align-items:center}
 .burbuja{max-width:min(82%,560px);align-self:flex-start;background:var(--soft);border:1px solid var(--softline);border-radius:16px 16px 16px 4px;padding:9px 13px;overflow-wrap:anywhere}
 .burbuja.mia{align-self:flex-end;background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:var(--onpri);border-radius:16px 16px 4px 16px}
@@ -155,7 +159,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿Puedo hablar con mi equipo dentro de EquIA?</summary><p>Sí. En Chat creas el código de tu sala y se lo compartes a tu equipo: quien entre con ese código verá los mensajes en tiempo real. El botón Chat muestra cuántos mensajes nuevos tienes y cada mensaje que envías marca entregado y visto con palomitas. Solo las integrantes de la sala pueden leerlos.</p></details>
   <details class="card"><summary>¿Puedo compartir tableros con mi equipo?</summary><p>Sí. Con el mismo código de sala, los tableros compartidos se ven y se editan en tiempo real entre todas las integrantes. Tus tableros personales siguen siendo solo tuyos.</p></details>
   <details class="card"><summary>¿Puedo subir documentos para mi equipo?</summary><p>Sí. En Drive subes PDF, ZIP y otros documentos de hasta 25 MB por archivo. Solo las integrantes de tu sala pueden verlos y descargarlos.</p></details>
-  <details class="card"><summary>¿Puedo poner mi foto?</summary><p>Sí. En tu Perfil tocas Subir mi foto y eliges una imagen de tu teléfono. Tu foto se ve junto a tu nombre en el chat y en Equipo, solo para las integrantes de tu sala. Puedes cambiarla o quitarla cuando quieras.</p></details>
+  <details class="card"><summary>¿Puedo poner mi foto y mi perfil?</summary><p>Sí. En tu Perfil tocas Subir mi foto y eliges una imagen de tu teléfono; tu foto se ve junto a tu nombre en el chat y en Equipo. Ahí mismo puedes poner tu puesto, tus hobbies, tu bebida, libro y película favoritos y una bio corta: se ven en Equipo, solo para las integrantes de tu sala. Deja vacío lo que no quieras compartir y cámbialo cuando quieras.</p></details>
   <details class="card"><summary>¿EquIA me avisa del chat y de mis tareas?</summary><p>Sí. En tu Perfil activas las notificaciones y eliges qué quieres recibir: mensajes del chat, documentos nuevos, cambios en tableros y tareas compartidas, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas.</p></details>
   <details class="card"><summary>¿Cómo pido ayuda?</summary><p>Con el botón de Soporte de esta página o desde tu Perfil dentro de la app.</p></details>
 
@@ -217,7 +221,7 @@ const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx
 const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},notificaciones:{chat:true,equipo:true,documentos:true,fechas:true},tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
 let db=semilla();
 const valid=o=>o&&Array.isArray(o.tableros)&&o.tableros.length>0&&o.tableros.every(b=>b&&Array.isArray(b.tareas));
-function ensure(){if(!Array.isArray(db.equipo))db.equipo=[];db.equipo=[...new Map(db.equipo.flatMap(n=>String(n||'').split(/\s*(?:·|,|;|\/|&|\+|\s+-\s+|\s+y\s+)\s*/i)).map(n=>n.trim().replace(/\s+/g,' ')).filter(n=>n&&!/^(null|undefined)$/i.test(n)).map(n=>[n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),n])).values()];if(!db.perfil||typeof db.perfil!=='object')db.perfil={nombre:'',ciudad:''};if(db.perfil.foto!==undefined&&typeof db.perfil.foto!=='string')delete db.perfil.foto;if(typeof db.perfil.foto==='string'&&db.perfil.foto&&!db.perfil.foto.startsWith('data:image/'))delete db.perfil.foto;if(typeof db.chatSala!=='string')db.chatSala='';if(!db.notificaciones||typeof db.notificaciones!=='object')db.notificaciones={chat:true,equipo:true,documentos:true,fechas:true};for(const k of['chat','equipo','documentos','fechas'])if(typeof db.notificaciones[k]!=='boolean')db.notificaciones[k]=true;if(!['personal','compartido'].includes(db.modoTablero))db.modoTablero='personal';if(typeof db.actCompartido!=='string')db.actCompartido='';if(!db.tableros.some(b=>b.id===db.act))db.act=db.tableros[0].id}
+function ensure(){if(!Array.isArray(db.equipo))db.equipo=[];db.equipo=[...new Map(db.equipo.flatMap(n=>String(n||'').split(/\s*(?:·|,|;|\/|&|\+|\s+-\s+|\s+y\s+)\s*/i)).map(n=>n.trim().replace(/\s+/g,' ')).filter(n=>n&&!/^(null|undefined)$/i.test(n)).map(n=>[n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),n])).values()];if(!db.perfil||typeof db.perfil!=='object')db.perfil={nombre:'',ciudad:''};if(db.perfil.foto!==undefined&&typeof db.perfil.foto!=='string')delete db.perfil.foto;if(typeof db.perfil.foto==='string'&&db.perfil.foto&&!db.perfil.foto.startsWith('data:image/'))delete db.perfil.foto;for(const[k,max]of[['puesto',80],['hobbies',160],['bebida',80],['libro',120],['pelicula',120],['bio',240]]){if(db.perfil[k]!==undefined){if(typeof db.perfil[k]!=='string')delete db.perfil[k];else db.perfil[k]=db.perfil[k].trim().replace(/\s+/g,' ').slice(0,max)}}if(typeof db.chatSala!=='string')db.chatSala='';if(!db.notificaciones||typeof db.notificaciones!=='object')db.notificaciones={chat:true,equipo:true,documentos:true,fechas:true};for(const k of['chat','equipo','documentos','fechas'])if(typeof db.notificaciones[k]!=='boolean')db.notificaciones[k]=true;if(!['personal','compartido'].includes(db.modoTablero))db.modoTablero='personal';if(typeof db.actCompartido!=='string')db.actCompartido='';if(!db.tableros.some(b=>b.id===db.act))db.act=db.tableros[0].id}
 const todosTableros=()=>[...db.tableros,...compartidos];
 const board=()=>db.modoTablero==='compartido'?(compartidos.find(b=>b.id===db.actCompartido)||db.tableros.find(b=>b.id===db.act)||db.tableros[0]):(db.tableros.find(b=>b.id===db.act)||db.tableros[0]);
 const todas=()=>todosTableros().flatMap(b=>b.tareas.map(t=>({...t,tablero:b.nombre,tableroId:b.id,compartido:!!b.compartido})));
@@ -245,7 +249,7 @@ notificaciones:'<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4c8 2 12 8 1
 const FEATURES=[
 ['tableros','Tableros por proyecto','Un tablero para cada proyecto, con sus tareas y su avance. Compártelos con tu equipo por código de sala.'],
 ['kanban','Lista o Kanban','Ve tus tareas en lista o por estado: Por hacer, En proceso, Atorado y Hecho.'],
-['equipo','Tu equipo','Quienes entren con tu código aparecen en tu equipo con su nombre y su foto. Asigna cada tarea a una o varias integrantes y mira quién lleva qué.'],
+['equipo','Tu equipo','Quienes entren con tu código aparecen en tu equipo con su nombre, su foto y su perfil: puesto, hobbies, favoritos y una bio corta. Asigna cada tarea a una o varias integrantes y mira quién lleva qué.'],
 ['fechas','Calendario y agenda','Mira tus tareas por fecha en el calendario, tu agenda del día y las próximas fechas, sin que nada se te pase.'],
 ['progreso','Avance a la vista','Toca las tarjetas de Inicio para ver tus tareas por estado y tu avance por tablero.'],
 ['chat','Chat del equipo','Habla con tu equipo en tiempo real, con aviso de mensajes nuevos y palomitas de entregado y visto.'],
@@ -277,7 +281,7 @@ $('#temaBtn').onclick=()=>{const d=$('#dlgTema');d.replaceChildren(el('h3',{text
 const LEGAL={
 privacidad:['Aviso de Privacidad',[
 ['1. Responsable','AppIA es responsable del tratamiento de tus datos personales en EquIA. Para cualquier asunto de privacidad usa el botón de Soporte dentro de la app o en esta página.'],
-['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, notas, tu nombre, tu correo y tu foto de perfil si decides subirla, visibles para las integrantes de tu sala, los mensajes que escribes en el chat de tu equipo y si fueron entregados o vistos por tu sala, los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo); tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
+['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, notas, tu nombre, tu correo, tu foto de perfil si decides subirla y los datos de perfil que decidas compartir (puesto, hobbies, bebida, libro y película favoritos y bio corta), visibles para las integrantes de tu sala, los mensajes que escribes en el chat de tu equipo y si fueron entregados o vistos por tu sala, los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo); tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
 ['3. Para qué los usamos','Para crear y proteger tu cuenta, guardar y sincronizar tus tableros en la nube, mostrarte tu información en tus dispositivos, darte soporte, enviarte los avisos que actives en tu Perfil (chat, documentos, equipo y tareas) y mejorar EquIA. EquIA es gratuita y libre de publicidad: no vendemos tus datos ni los usamos para anuncios.'],
 ['4. Proveedores','Usamos proveedores de infraestructura y autenticación que tratan los datos solo para prestarnos el servicio, con medidas de seguridad razonables.'],
 ['5. Tu información es tuya','Puedes descargar tu respaldo desde tu Perfil cuando quieras.'],
@@ -287,7 +291,7 @@ terminos:['Términos y Condiciones',[
 ['1. El servicio','EquIA es una aplicación de AppIA para organizar proyectos y equipos con tableros y tareas. Al crear tu cuenta aceptas estos términos y el Aviso de Privacidad.'],
 ['2. Gratuita y libre de publicidad','EquIA es gratuita: no hay precio, suscripción ni cargos por usarla, y no muestra publicidad. Si eso cambiara en el futuro, te lo avisaremos antes en esta página y dentro de la app.'],
 ['3. Tu cuenta','Eres responsable de tu contraseña y de la actividad en tu cuenta. Avísanos a Soporte si detectas un acceso no autorizado.'],
-['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu nombre, tu correo y tu foto de perfil si la subes, los mensajes del chat, los tableros compartidos y los documentos del Drive los pueden ver las integrantes de tu sala, y los tableros compartidos también los pueden editar: comparte el código de la sala solo con tu equipo, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo.'],
+['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu nombre, tu correo, tu foto de perfil si la subes y los datos de perfil que compartas (puesto, hobbies, favoritos y bio corta), los mensajes del chat, los tableros compartidos y los documentos del Drive los pueden ver las integrantes de tu sala, y los tableros compartidos también los pueden editar: comparte el código de la sala solo con tu equipo, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo.'],
 ['5. Uso correcto','No uses EquIA para actividades ilícitas, para dañar a terceros ni para intentar vulnerar la seguridad del servicio.'],
 ['6. Disponibilidad','Trabajamos para que EquIA esté disponible y tus datos respaldados, pero el servicio se ofrece tal cual; descarga tu respaldo desde tu Perfil como copia adicional.'],
 ['7. Cambios y ley aplicable','Podemos actualizar estos términos y lo publicaremos aquí. Se rigen por las leyes de México. Para cualquier duda, usa el botón de Soporte.']]]};
@@ -446,6 +450,13 @@ function avatarEl(nombre,foto,clase=''){const f=fotoValida(foto);
     title:nombre||'','aria-label':nombre||'Integrante'})}
 const miembroDe=uid=>(miembrosSala||[]).find(m=>m.user_id===uid);
 const miFoto=()=>fotoValida(db.perfil?.foto)||fotoValida(miembroDe(sessionUser?.id)?.foto);
+/* Perfil visible en Equipo: solo lo que cada quien decida compartir. */
+const CAMPOS_PERFIL=[['puesto','Puesto',80],['hobbies','Hobbies',160],['bebida','Bebida favorita',80],['libro','Libro favorito',120],['pelicula','Película favorita',120],['bio','Bio corta',240]];
+const txtPerfil=(v,max)=>typeof v==='string'?v.trim().replace(/\s+/g,' ').slice(0,max):'';
+const perfilDeMiembro=m=>Object.fromEntries(CAMPOS_PERFIL.map(([k,,max])=>[k,txtPerfil(m?.[k],max)]));
+const miPerfilVisible=()=>{const fila=perfilDeMiembro(miembroDe(sessionUser?.id));
+  for(const[k,,max]of CAMPOS_PERFIL)if(db.perfil?.[k]!==undefined)fila[k]=txtPerfil(db.perfil[k],max);
+  return fila};
 function nombresEquipo(extra=[],incluirPerfil=true){const vistos=new Set(),lista=[];
   const agregar=(nombre,contraRegistradas)=>{const n=String(nombre||'').trim().replace(/\s+/g,' '),clave=claveNombre(n);
     if(!n||/^(null|undefined)$/i.test(n)||vistos.has(clave))return;
@@ -835,17 +846,22 @@ async function sincronizarMiembroSala(sala){if(!sb||!sessionUser||!sala)return;
   // Sin nombre no se manda la columna: nunca se borra el nombre ya guardado.
   const fila={sala,user_id:sessionUser.id,actualizada_en:new Date().toISOString(),
     ...(nombre?{nombre}:{}),...(correo?{correo}:{}),
-    ...(db.perfil?.foto!==undefined?{foto:fotoValida(db.perfil.foto)}:{})};
+    ...(db.perfil?.foto!==undefined?{foto:fotoValida(db.perfil.foto)}:{}),
+    ...Object.fromEntries(CAMPOS_PERFIL.filter(([k])=>db.perfil?.[k]!==undefined)
+      .map(([k,,max])=>[k,txtPerfil(db.perfil[k],max)]))};
   let{error}=await sb.from('equia_chat_miembros').upsert(fila,{onConflict:'sala,user_id'});
-  if(error){const{correo:_c,foto:_f,...sinCorreo}=fila;
+  if(error){const{correo:_c,foto:_f,puesto:_p,hobbies:_h,bebida:_b,libro:_l,pelicula:_pe,bio:_bi,...sinCorreo}=fila;
     ({error}=await sb.from('equia_chat_miembros').upsert(sinCorreo,{onConflict:'sala,user_id'}))}
   if(error){const{error:error2}=await sb.from('equia_chat_miembros')
       .upsert({sala,user_id:sessionUser.id},{onConflict:'sala,user_id',ignoreDuplicates:true});
     if(error2)throw error2}}
 async function cargarMiembros(sala){if(!sb||!sessionUser||!sala)return;
   let{data,error}=await sb.from('equia_chat_miembros')
-    .select('sala,user_id,nombre,correo,foto,creada_en,actualizada_en')
+    .select('sala,user_id,nombre,correo,foto,puesto,hobbies,bebida,libro,pelicula,bio,creada_en,actualizada_en')
     .eq('sala',sala).order('creada_en',{ascending:true});
+  if(error)({data,error}=await sb.from('equia_chat_miembros')
+    .select('sala,user_id,nombre,correo,foto,creada_en,actualizada_en')
+    .eq('sala',sala).order('creada_en',{ascending:true}));
   if(error)({data,error}=await sb.from('equia_chat_miembros')
     .select('sala,user_id,nombre,correo,creada_en,actualizada_en')
     .eq('sala',sala).order('creada_en',{ascending:true}));
@@ -855,7 +871,11 @@ async function cargarMiembros(sala){if(!sb||!sessionUser||!sala)return;
   if(error)throw error;
   miembrosSala=data||[];miembrosSalaCodigo=sala;miembrosCargados=true;miembrosEstado='';
   const yo=miembrosSala.find(m=>m.user_id===sessionUser?.id);
-  if(yo&&db.perfil?.foto===undefined&&fotoValida(yo.foto)){db.perfil.foto=yo.foto;save()}}
+  if(yo){let cambio=false;
+    if(db.perfil?.foto===undefined&&fotoValida(yo.foto)){db.perfil.foto=yo.foto;cambio=true}
+    for(const[k,,max]of CAMPOS_PERFIL)
+      if(db.perfil?.[k]===undefined&&txtPerfil(yo[k],max)){db.perfil[k]=txtPerfil(yo[k],max);cambio=true}
+    if(cambio)save()}}
 function aplicarMiembroRemoto(r,nuevo){if(!r||r.sala!==db.chatSala)return;
   const i=miembrosSala.findIndex(m=>m.user_id===r.user_id);
   if(i>=0)miembrosSala[i]={...miembrosSala[i],...r};else miembrosSala.push(r);
@@ -1163,11 +1183,20 @@ function vistaEquipo(c){const ts=todas(),sala=db.chatSala;
     requestAnimationFrame(()=>{const i=document.querySelector('input[placeholder="Nombre de la integrante"]');if(i)i.focus()})};
   nuevo.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();agregar()}};
   nuevo.oninput=()=>{if(equipoAviso){equipoAviso='';aviso.textContent=''}};
-  const tarjetaPersona=(nombre,etiqueta,extra,quitable,registrada,foto)=>{const suyas=nombre?ts.filter(t=>listaResponsables(t.r).some(r=>registrada?coincideNombre(r,nombre):claveNombre(r)===claveNombre(nombre))):[],hechas=suyas.filter(t=>t.e===3).length;
+  const tarjetaPersona=(nombre,etiqueta,extra,quitable,registrada,foto,info={})=>{const suyas=nombre?ts.filter(t=>listaResponsables(t.r).some(r=>registrada?coincideNombre(r,nombre):claveNombre(r)===claveNombre(nombre))):[],hechas=suyas.filter(t=>t.e===3).length;
     return el('div',{className:'card'},
       el('div',{className:'personaCab'},avatarEl(nombre,foto,'mediano'),
         el('span',{},el('b',{textContent:nombre||'Una integrante'}),
-          etiqueta?el('span',{className:'tag pillNormal',textContent:etiqueta}):null)),
+          etiqueta?el('span',{className:'tag pillNormal',textContent:etiqueta}):null,
+          info.puesto?el('div',{className:'perfilPuesto',textContent:info.puesto}):null)),
+      ...(info.bio?[el('p',{className:'perfilBio',textContent:info.bio})]:[]),
+      ...((info.hobbies||info.bebida||info.libro||info.pelicula)
+        ?[el('div',{className:'perfilDatos'},
+            ...(info.hobbies?[el('div',{},el('b',{textContent:'Hobbies: '}),info.hobbies)]:[]),
+            ...(info.bebida?[el('div',{},el('b',{textContent:'Bebida favorita: '}),info.bebida)]:[]),
+            ...(info.libro?[el('div',{},el('b',{textContent:'Libro favorito: '}),info.libro)]:[]),
+            ...(info.pelicula?[el('div',{},el('b',{textContent:'Película favorita: '}),info.pelicula)]:[]))]
+        :[]),
       el('div',{},el('small',{textContent:suyas.length+' tareas · '+hechas+' hechas · '+suyas.filter(t=>t.e===2).length+' atoradas'+(extra?' · '+extra:'')})),
       ...(suyas.filter(t=>t.e<3).slice(0,5).map(t=>el('div',{className:'mut',textContent:'· '+t.t+' ('+E[t.e]+')'}))),
       ...(quitable?[el('div',{className:'row'},btn('Quitar del equipo',()=>{
@@ -1197,7 +1226,7 @@ function vistaEquipo(c){const ts=todas(),sala=db.chatSala;
       ...registradas.map(m=>{const soyYo=m.user_id===sessionUser?.id;
         const nombre=nombreVisibleMiembro(m,soyYo);
         const ingreso=m.creada_en?'en tu sala desde el '+new Date(m.creada_en).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'';
-        return tarjetaPersona(nombre,soyYo?'Tú':'Registrada en EquIA',ingreso,false,true,soyYo?miFoto():m.foto)}),
+        return tarjetaPersona(nombre,soyYo?'Tú':'Registrada en EquIA',ingreso,false,true,soyYo?miFoto():m.foto,soyYo?miPerfilVisible():perfilDeMiembro(m))}),
       ...(miembrosCargados&&registradas.length<2
         ?[el('div',{className:'card mut',textContent:'Todavía solo estás tú en esta sala. Comparte el código de arriba: cuando cada integrante se registre y entre con ese código, aparecerá aquí automáticamente con su nombre.'})]
         :[]),
@@ -1397,13 +1426,26 @@ async function procesarFotoPerfil(archivo){if(!archivo)throw new Error('sin arch
   }finally{URL.revokeObjectURL(url)}}
 function vistaPerfil(c){const nombre=el('input',{value:db.perfil.nombre||'',placeholder:'Tu nombre',autocomplete:'name'});
   const ciudad=el('input',{value:db.perfil.ciudad||'',placeholder:'Tu ciudad',autocomplete:'address-level2'});
+  const puesto=el('input',{value:db.perfil.puesto||'',placeholder:'Tu puesto en el equipo',maxLength:80,autocomplete:'organization-title'});
+  const hobbies=el('input',{value:db.perfil.hobbies||'',placeholder:'Lo que te gusta hacer',maxLength:160});
+  const bebida=el('input',{value:db.perfil.bebida||'',placeholder:'Tu bebida favorita',maxLength:80});
+  const libro=el('input',{value:db.perfil.libro||'',placeholder:'Tu libro favorito',maxLength:120});
+  const pelicula=el('input',{value:db.perfil.pelicula||'',placeholder:'Tu película favorita',maxLength:120});
+  const bio=el('textarea',{value:db.perfil.bio||'',placeholder:'Cuéntales algo de ti en pocas palabras',maxLength:240,rows:3});
+  const camposPerfil={puesto,hobbies,bebida,libro,pelicula,bio};
   const msg=el('p',{className:'msg',id:'perfilMsg',textContent:perfilAviso});
   const fotoMsg=el('p',{className:'msg',id:'fotoMsg',textContent:fotoAviso});
   const fotoInput=el('input',{type:'file',accept:'image/*',hidden:true});
   // Lo escrito queda guardado en el teléfono aunque salga de Perfil sin tocar Guardar.
   const anotarPerfil=()=>{db.perfil.nombre=nombre.value.trim().replace(/\s+/g,' ');
-    db.perfil.ciudad=ciudad.value.trim().replace(/\s+/g,' ');perfilAviso='';saveLocal()};
+    db.perfil.ciudad=ciudad.value.trim().replace(/\s+/g,' ');
+    for(const[k,,max]of CAMPOS_PERFIL){const v=txtPerfil(camposPerfil[k].value,max);
+      // Vacío y nunca capturado no pisa lo guardado en la sala; vacío ya
+      // capturado sí borra el dato de tu perfil visible.
+      if(v||db.perfil[k]!==undefined)db.perfil[k]=v}
+    perfilAviso='';saveLocal()};
   nombre.oninput=anotarPerfil;ciudad.oninput=anotarPerfil;
+  for(const campo of Object.values(camposPerfil))campo.oninput=anotarPerfil;
   const guardarFoto=async(foto,aviso)=>{db.perfil.foto=foto;fotoAviso='Guardando tu foto…';fotoMsg.textContent=fotoAviso;
     const enNube=await guardarAhora();
     let enSala=true;
@@ -1446,6 +1488,10 @@ function vistaPerfil(c){const nombre=el('input',{value:db.perfil.nombre||'',plac
     el('div',{className:'card'},el('h3',{textContent:'Mis datos'}),
       el('p',{className:'mut',textContent:sessionUser?.email||''}),
       el('label',{},'Nombre',nombre),el('label',{},'Ciudad',ciudad),
+      el('p',{className:'mut',textContent:'Esto se ve en Equipo, solo para las integrantes de tu sala. Deja vacío lo que no quieras compartir.'}),
+      el('label',{},'Puesto',puesto),el('label',{},'Hobbies',hobbies),
+      el('label',{},'Bebida favorita',bebida),el('label',{},'Libro favorito',libro),
+      el('label',{},'Película favorita',pelicula),el('label',{},'Bio corta',bio),
       el('div',{className:'acts'},btn('Guardar',guardarPerfil,'pri')),msg),
     el('div',{className:'card'},el('h3',{textContent:'Mi acceso'}),
       el('p',{className:'mut',textContent:'EquIA es gratuita y libre de publicidad. Tu cuenta no tiene cargos.'})),
@@ -1501,7 +1547,7 @@ function abrirAsistente(){const p=$('#asistentePanel');
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo asigno una tarea?'}),el('p',{textContent:'Al crear o editar la tarea toca una o varias integrantes de tu equipo. Quienes entren a tu sala con tu código aparecen solas en Equipo con su nombre; si falta alguien sin cuenta, agrégala ahí mismo.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo aparece mi equipo?'}),el('p',{textContent:'En Equipo crea el código de tu sala y compártelo. Cada integrante se registra gratis y entra con ese código en Equipo, Chat, Tableros o Drive: en ese momento aparece en tu equipo con su nombre y ya comparten chat, tableros y documentos en tiempo real. Registrarse sin entrar con el código no basta.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo sé si vieron mi mensaje?'}),el('p',{textContent:'En tus mensajes: una palomita es Enviado, dos palomitas es Entregado y dos palomitas verdes con Visto es que tu equipo ya lo leyó. Si son varias integrantes, te dice cuántas lo vieron. El botón Chat muestra un número con tus mensajes nuevos.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cómo pongo mi foto?'}),el('p',{textContent:'En Perfil, en Mi foto, toca Subir mi foto y elige una imagen de tu teléfono. Se ve junto a tu nombre en el chat y en Equipo, solo para tu sala. Ahí mismo puedes cambiarla o quitarla.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo pongo mi foto y mi perfil?'}),el('p',{textContent:'En Perfil, en Mi foto, toca Subir mi foto y elige una imagen de tu teléfono: se ve junto a tu nombre en el chat y en Equipo. En Mis datos puedes poner tu puesto, hobbies, bebida, libro y película favoritos y una bio corta; se ven en Equipo, solo para tu sala. Deja vacío lo que no quieras compartir.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'En Perfil, en Notificaciones: toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA. En iPhone, EquIA debe estar agregada a tu pantalla de inicio y abrirse desde ahí.'})),
     el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'})));
