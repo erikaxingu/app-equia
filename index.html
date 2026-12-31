@@ -263,7 +263,11 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
 @media print{body>*{display:none!important}#reporteImprimible{display:block!important}}
 .ico-fino{width:1.1em;height:1.1em;display:inline-block;vertical-align:-.18em;flex:none}
 .tarjetasGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px;margin:12px 0}
-.tarjetaDiseno{padding:8px;text-align:left;white-space:normal;min-height:0}
+.tarjetaDiseno{display:flex;flex-direction:column;align-items:stretch;width:100%;margin:0;padding:8px;gap:8px;text-align:center;white-space:normal;min-height:0;box-sizing:border-box}
+.tarjetaDiseno .tarjetaVista{width:100%;box-sizing:border-box;flex:none}
+.tarjetaDisenoNombre,.tarjetaDisenoCategoria{display:block;width:100%;text-align:center;overflow-wrap:anywhere}
+.tarjetaDisenoNombre{margin-top:2px}
+.tarjetaDisenoCategoria{margin-top:-4px}
 .tarjetaDiseno[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac),0 10px 24px var(--shadow)}
 .tarjetaVista{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:4/5;padding:24px 20px;text-align:center;color:#33251f;background:linear-gradient(155deg,var(--t1),var(--t2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 0 0 0 10px rgba(255,255,255,.16),0 12px 28px var(--shadow)}
 .tarjetaVista:before,.tarjetaVista:after{content:"";position:absolute;width:150px;height:150px;border:1.5px solid rgba(122,78,48,.28);border-radius:50%}
@@ -1727,7 +1731,8 @@ function vistaTarjetas(c){
    const b=btn('',()=>{tarjetasDiseno=dis.id;tarjetasTitulo=dis.titulo;tarjetasMensaje=dis.mensaje;render()},'card tarjetaDiseno');
    b.setAttribute('aria-pressed',String(dis.id===d.id));
    b.append(vistaPreviaTarjeta(dis,ejemplo,dis.titulo,dis.mensaje,cfg),
-    el('b',{textContent:dis.nombre}),el('div',{className:'mut',textContent:CATEGORIAS_TARJETA[dis.categoria]}));
+    el('b',{className:'tarjetaDisenoNombre',textContent:dis.nombre}),
+    el('div',{className:'mut tarjetaDisenoCategoria',textContent:CATEGORIAS_TARJETA[dis.categoria]}));
    return b})),
   el('div',{className:'card'},
    el('h3',{textContent:'2. Personaliza tu tarjeta'}),
