@@ -118,7 +118,7 @@ label textarea{margin-top:4px;font-weight:400;resize:vertical}
 .calCelda.sel{background:linear-gradient(135deg,var(--ac2),var(--ac));border-color:var(--ac);color:var(--onac)}
 .calPuntos{display:flex;gap:3px;justify-content:center;min-height:8px}
 .calPunto{width:8px;height:8px;border-radius:50%;background:var(--ac)}
-.calPunto.vencida{background:#c2183f}.calPunto.hoyP{background:var(--or)}.calPunto.hecha{background:#a9bf7a}.calPunto.eventoEquipo{background:#F98093;box-shadow:0 0 0 2px var(--card),0 0 0 3px #F98093}.calPunto.eventoPrivado{background:#8b6cc9;box-shadow:0 0 0 2px var(--card),0 0 0 3px #8b6cc9}.evento{border-left:6px solid var(--or)}.evento.privado{border-left-color:#8b6cc9}.eventoHora{font-weight:800;color:var(--link)}.visibilidadEvento{display:grid;gap:8px;margin-top:6px}.visibilidadEvento label{margin:0}.dosColumnas{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:430px){.dosColumnas{grid-template-columns:1fr}}
+.calPunto.vencida{background:#c2183f}.calPunto.hoyP{background:var(--or)}.calPunto.hecha{background:#a9bf7a}.calPunto.eventoEquipo{background:#F98093;box-shadow:0 0 0 2px var(--card),0 0 0 3px #F98093}.calPunto.eventoPrivado{background:#8b6cc9;box-shadow:0 0 0 2px var(--card),0 0 0 3px #8b6cc9}.evento{border-left:6px solid var(--or)}.evento.privado{border-left-color:#8b6cc9}.evento.ocupado{border-left-color:#8b6cc9;background:repeating-linear-gradient(-45deg,var(--card),var(--card) 10px,var(--soft) 10px,var(--soft) 20px)}.eventoHora{font-weight:800;color:var(--link)}.visibilidadEvento{display:grid;gap:8px;margin-top:6px}.visibilidadEvento label{margin:0}.dosColumnas{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:430px){.dosColumnas{grid-template-columns:1fr}}
 .calCuenta{font-size:11px;font-weight:800;color:var(--mut);line-height:1}
 .calCelda.sel .calCuenta{color:var(--onac)}
 .calLeyenda{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 2px;font-size:13px;color:var(--mut)}
@@ -162,6 +162,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
 .postit .acts button:hover,.postit .acts button:focus-visible{background:rgba(255,255,255,.88);outline:2px solid rgba(58,47,20,.28);outline-offset:1px}
 @media(max-width:430px){.notasGrid{gap:18px 12px;padding-left:2px;padding-right:2px}.postit{min-height:184px;padding:40px 17px 16px}.postit:before{width:92px}}
 @media(prefers-reduced-motion:reduce){.postit{transition:none}.postit:hover,.postit:focus-within{transform:none}}
+.kpiVentas{margin:0;min-height:92px;padding:10px 8px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;text-align:center}.kpiVentas b{font-family:Fraunces,Georgia,serif;font-size:24px;line-height:1.1}.grafFila{display:grid;grid-template-columns:minmax(96px,150px) 1fr auto;gap:10px;align-items:center;margin:9px 0}.grafEtiqueta{font-weight:800;overflow-wrap:anywhere}.grafBarra{margin:0}.grafBarra i{background:linear-gradient(90deg,var(--ac2),var(--ac))}.grafBarra i.conMeta{background:linear-gradient(90deg,var(--or2),var(--or))}.grafValor{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}.grafSvg svg{width:100%;height:auto;display:block}.grafEje{fill:none;stroke:var(--line);stroke-width:2}.grafMeta{fill:none;stroke:var(--or);stroke-width:2.5;stroke-dasharray:7 6}.grafLinea{fill:none;stroke:var(--ac);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.grafPunto{fill:var(--or);stroke:var(--card);stroke-width:2}.grafTexto{fill:var(--mut);font:700 13px Manrope,sans-serif}.grafTotal{fill:var(--ink);font-size:16px}.ventaMonto{float:right;font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:700}.accionPlan.vencida{border-left:6px solid #c2183f}.ventasMes h3{text-transform:capitalize}@media(max-width:560px){.grafFila{grid-template-columns:1fr auto}.grafBarra{grid-column:1/-1;order:3}.ventaMonto{float:none;display:block;margin-top:4px}}
 .proyTareas{margin-top:10px;display:grid;gap:6px}.proyTarea{display:flex;gap:8px;justify-content:space-between;align-items:baseline;background:var(--soft);border:1px solid var(--softline);border-radius:12px;padding:7px 10px}.proyTarea small{text-align:right;flex:none}
 .colorNota{width:36px;height:36px;min-height:36px;border-radius:50%;padding:0;border:2px solid rgba(0,0,0,.18)}
 .colorNota[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ac)}
@@ -200,12 +201,13 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿EquIA es gratis?</summary><p>Sí. EquIA es gratuita y libre de publicidad: creas tu cuenta y empiezas a organizar tus proyectos sin pagar.</p></details>
   <details class="card"><summary>¿Para quién es EquIA?</summary><p>Para mujeres que lideran proyectos y equipos y quieren ver de un vistazo qué falta, quién lo hace y para cuándo.</p></details>
   <details class="card"><summary>¿Mis tableros se guardan solos?</summary><p>Sí. Cada cambio se guarda en tu cuenta en la nube y verás el aviso “Guardado en la nube ✓”. También puedes descargar un respaldo en tu Perfil.</p></details>
-  <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. La agenda es pública para tu equipo: los eventos públicos los ven todas las integrantes de tu sala en tiempo real. Al crear o editar un evento también puedes marcarlo como privado y quedará solo en tu calendario personal. En Calendario ves el mes completo, la agenda de cada día, tus próximas fechas, las vencidas y las tareas sin fecha.</p></details>
+  <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. La agenda es pública para tu equipo: los eventos públicos los ven todas las integrantes de tu sala en tiempo real. Al crear o editar un evento también puedes marcarlo como privado: tú ves todo el detalle y tu equipo solo ve “Ocupado” con la fecha y la hora, sin título, descripción ni lugar. Con el filtro por integrante puedes ver la agenda de cada quien o la de todas. En Calendario ves el mes completo, la agenda de cada día, tus próximas fechas, las vencidas y las tareas sin fecha.</p></details>
   <details class="card"><summary>¿Dónde quedan las tareas hechas?</summary><p>Al marcar una tarea como Hecha se archiva: sale de la lista de tu tablero y queda en la sección Tareas archivadas de ese tablero, donde puedes restaurarla cuando quieras. Las archivadas siguen contando para tu avance y tu calificación de productividad. En tableros compartidos, archivar y restaurar se refleja para todo tu equipo.</p></details>
   <details class="card"><summary>¿Puedo hablar con mi equipo dentro de EquIA?</summary><p>Sí. En Chat creas el código de tu sala y se lo compartes a tu equipo: quien entre con ese código verá los mensajes en tiempo real. El botón Chat muestra cuántos mensajes nuevos tienes y cada mensaje que envías marca entregado y visto con palomitas. Solo las integrantes de la sala pueden leerlos.</p></details>
   <details class="card"><summary>¿Puedo compartir tableros con mi equipo?</summary><p>Sí. Con el mismo código de sala, los tableros compartidos se ven y se editan en tiempo real entre todas las integrantes. Tus tableros personales siguen siendo solo tuyos.</p></details>
   <details class="card"><summary>¿Qué ve mi equipo de mis proyectos y tareas?</summary><p>Los proyectos son del equipo: todo tu equipo de la sala ve cada proyecto, su avance y las tareas de sus tableros vinculados. Tu espacio personal sigue privado: tus tableros personales y tus notas solo los ves tú.</p></details>
   <details class="card"><summary>¿Puedo comentar en las tareas y en los proyectos?</summary><p>Sí. Cada tarea y cada proyecto del equipo tiene su botón Comentarios con el número de comentarios. En proyectos y tableros compartidos tu equipo los ve en tiempo real y puede responder ahí mismo; en tus tableros personales los comentarios son solo para ti. Puedes borrar los tuyos cuando quieras.</p></details>
+  <details class="card"><summary>¿Tiene reporte de ventas?</summary><p>Sí. En Ventas registras cada venta por app, plan, monto en pesos, fecha, quién la vendió y clienta; pones objetivos mensuales por app, por persona o de todo el equipo; ves el avance en gráficas por día, por app y por persona; y llevas tu plan de trabajo con acciones, responsables, fechas y avance. Todo tu equipo de la sala lo ve en tiempo real y solo las ventas Pagadas cuentan para tus totales y objetivos.</p></details>
   <details class="card"><summary>¿Qué notas aparecen en mi Inicio?</summary><p>Solo las de prioridad Alta: aparecen como post-it recordatorio en tu Inicio. Las de prioridad Normal o Baja se quedan solo en el módulo Notas. Tus notas son personales y se guardan en tu cuenta.</p></details>
   <details class="card"><summary>¿Puedo subir documentos para mi equipo?</summary><p>Sí. En Drive subes PDF, ZIP y otros documentos de hasta 25 MB por archivo. Solo las integrantes de tu sala pueden verlos y descargarlos.</p></details>
   <details class="card"><summary>¿Puedo poner mi foto y mi perfil?</summary><p>Sí. En tu Perfil tocas Subir mi foto y eliges una imagen de tu teléfono; tu foto se ve junto a tu nombre en el chat y en Equipo. Ahí mismo puedes poner tu puesto, tu fecha de cumpleaños, tus hobbies, tu bebida y snacks favoritos, tu libro y película favoritos, tus mascotas y una bio corta: se ven en Equipo y al tocar su foto o su nombre en el chat o en Equipo, solo para las integrantes de tu sala. Deja vacío lo que no quieras compartir y cámbialo cuando quieras.</p></details>
@@ -257,11 +259,11 @@ const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const E=['Por hacer','En proceso','Atorado','Hecho'],PR=['Normal','Alta','Baja'];
 const cacheKey=uid=>'equia_'+uid;
 const vistaParam=new URLSearchParams(location.search).get('vista');
-let sessionUser=null,authMode='registro',view=['inicio','proyectos','tableros','calendario','notas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
+let sessionUser=null,authMode='registro',view=['inicio','proyectos','ventas','tableros','calendario','notas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
 let chatLecturas={},chatLecturasSala='';
 let equipoAviso='';
-let calMes=null,calDia='';
+let calMes=null,calDia='',agendaFiltro='todas';
 let inicioFiltro=null;
 let verArchivadas=false;
 let perfilAviso='',fotoAviso='';
@@ -273,6 +275,7 @@ let comentariosSala=[],comentariosSalaCodigo='',comentariosCargados=false,coment
 let proyectos=[],proyectosSala='',proyectosCargados=false,proyectosEstado='';
 let proyectoComentarios=[],proyectoComentariosSala='',proyectoComentariosCargados=false,proyectoComentariosEstado='',comentarioProyectoAbierto=null;
 let eventosEquipo=[],eventosSala='',eventosCargados=false,eventosEstado='';
+let ventas=[],objetivosVentas=[],planTrabajo=[],ventasSala='',ventasCargadas=false,ventasEstado='',ventasMes='',ventasFiltroApp='Todas',ventasFiltroPersona='Todas';
 const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
 const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},notificaciones:{chat:true,equipo:true,documentos:true,fechas:true},notas:[],eventosPrivados:[],tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
 let db=semilla();
@@ -311,13 +314,15 @@ perfil:'<svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="10"/><path d="M12 54
 chat:'<svg viewBox="0 0 64 64"><path d="M10 12h44v30H30L16 54v-12h-6z"/><path d="M20 24h24M20 33h15" class="bl"/></svg>',
 documentos:'<svg viewBox="0 0 64 64"><path d="M8 18a4 4 0 0 1 4-4h13l6 7h21a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/><path d="M8 28h48" class="pi"/><path d="M32 46V34M26 40l6-6 6 6" class="bl"/></svg>',
 proyectos:'<svg viewBox="0 0 64 64"><path d="M10 54V12"/><path d="M10 14h30l-7 9 7 9H10" class="bl"/><path d="M22 44h32M22 52h22" class="pi"/></svg>',
+ventas:'<svg viewBox="0 0 64 64"><path d="M10 54h44"/><path d="M14 44l10-12 8 7 14-20" class="bl"/><path d="M38 19h8v8" class="bl"/><path d="M18 54V40M30 54V34M42 54V27" class="pi"/></svg>',
 notas:'<svg viewBox="0 0 64 64"><path d="M14 8h36v30L36 52H14z" class="pif"/><path d="M50 38H36v14"/><path d="M22 22h20M22 31h14" class="bl"/></svg>',
 notificaciones:'<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4c8 2 12 8 12 18l3 12H13l3-12c0-10 4-16 12-18a4 4 0 0 1 4-4z"/><path d="M26 50a6 6 0 0 0 12 0" class="bl"/></svg>'};
 const FEATURES=[
 ['proyectos','Proyectos del equipo','Cada proyecto con su avance, sus comentarios y sus tableros vinculados: todo tu equipo de la sala lo ve y comenta en tiempo real. Tu espacio personal sigue privado.'],
+['ventas','Reporte de ventas','Registra ventas por app y por persona, pon objetivos mensuales, mira tu avance en gráficas y lleva tu plan de trabajo con responsables y fechas.'],
 ['tableros','Tableros y tareas','Tableros personales solo para ti y tableros compartidos que tu equipo ve y edita en tiempo real, con comentarios en cada tarea.'],
 ['equipo','Tu equipo','Quienes entren con tu código aparecen en tu equipo con su nombre, su foto y su perfil: puesto, cumpleaños, hobbies, favoritos, mascotas y una bio corta. Asigna cada tarea a una o varias integrantes y mira quién lleva qué.'],
-['fechas','Calendario y agenda','Agenda pública para tu equipo, con opción de eventos privados solo para tu calendario personal. Mira eventos y tareas por fecha, tu agenda del día y las próximas fechas.'],
+['fechas','Calendario y agenda','Agenda de todo tu equipo, con filtro por integrante: los eventos públicos se ven con detalle y de los privados solo se ve “Ocupado” con fecha y hora. Mira eventos y tareas por fecha, tu agenda del día y las próximas fechas.'],
 ['progreso','Avance y productividad','Toca las tarjetas de Inicio para ver tus tareas por estado. Tu calificación de productividad se calcula con tus tareas hechas en tiempo y forma y tu uso de la app.'],
 ['chat','Chat del equipo','Habla con tu equipo en tiempo real, con aviso de mensajes nuevos y palomitas de entregado y visto.'],
 ['documentos','Drive del equipo','Sube PDF, ZIP y documentos para que tu sala los descargue cuando los necesite.'],
@@ -349,7 +354,7 @@ $('#temaBtn').onclick=()=>{const d=$('#dlgTema');d.replaceChildren(el('h3',{text
 const LEGAL={
 privacidad:['Aviso de Privacidad',[
 ['1. Responsable','AppIA es responsable del tratamiento de tus datos personales en EquIA. Para cualquier asunto de privacidad usa el botón de Soporte dentro de la app o en esta página.'],
-['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, tus notas personales y tus tableros personales (solo tú los ves; nunca se comparten con tu sala), tu nombre, tu correo, tu foto de perfil si decides subirla y los datos de perfil que decidas compartir (puesto, fecha de cumpleaños, hobbies, bebida y snacks favoritos, libro y película favoritos, mascotas y bio corta), visibles para las integrantes de tu sala, los mensajes que escribes en el chat de tu equipo y si fueron entregados o vistos por tu sala, los comentarios que escribes en las tareas y en los proyectos (en proyectos y tableros compartidos los ve tu sala; en tus tableros personales solo tú), los proyectos de tu equipo (nombre, descripción, estado, fechas y tableros vinculados), los eventos públicos de la agenda de tu equipo (título, descripción, fecha, hora y lugar, visibles para tu sala) y tus eventos privados (solo tú los ves; se guardan en tu cuenta y nunca se comparten con tu sala), los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo, las fechas en que marcas tus tareas como hechas y tu uso de la app (días activa, sesiones y minutos, visible para tu sala en tu calificación de productividad)); tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
+['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, tus notas personales y tus tableros personales (solo tú los ves; nunca se comparten con tu sala), tu nombre, tu correo, tu foto de perfil si decides subirla y los datos de perfil que decidas compartir (puesto, fecha de cumpleaños, hobbies, bebida y snacks favoritos, libro y película favoritos, mascotas y bio corta), visibles para las integrantes de tu sala, los mensajes que escribes en el chat de tu equipo y si fueron entregados o vistos por tu sala, los comentarios que escribes en las tareas y en los proyectos (en proyectos y tableros compartidos los ve tu sala; en tus tableros personales solo tú), los proyectos de tu equipo (nombre, descripción, estado, fechas y tableros vinculados), los eventos públicos de la agenda de tu equipo (título, descripción, fecha, hora y lugar, visibles para tu sala), el reporte de ventas de tu equipo (ventas por app, plan, monto, fecha, quién la vendió, clienta y canal si los capturas, objetivos mensuales y acciones del plan de trabajo con responsables y fechas, visibles y editables para tu sala) y tus eventos privados (el detalle solo lo ves tú y se guarda en tu cuenta; con tu sala solo se comparte un bloque “Ocupado” con tu nombre, la fecha y la hora, sin título, descripción ni lugar), los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo, las fechas en que marcas tus tareas como hechas y tu uso de la app (días activa, sesiones y minutos, visible para tu sala en tu calificación de productividad)); tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
 ['3. Para qué los usamos','Para crear y proteger tu cuenta, guardar y sincronizar tus tableros en la nube, mostrarte tu información en tus dispositivos, darte soporte, enviarte los avisos que actives en tu Perfil (chat, documentos, equipo y tareas), calcular la calificación de productividad tuya y de tu sala con tus tareas hechas en tiempo y forma y tu uso de la app, y mejorar EquIA. EquIA es gratuita y libre de publicidad: no vendemos tus datos ni los usamos para anuncios.'],
 ['4. Proveedores','Usamos proveedores de infraestructura y autenticación que tratan los datos solo para prestarnos el servicio, con medidas de seguridad razonables.'],
 ['5. Tu información es tuya','Puedes descargar tu respaldo desde tu Perfil cuando quieras.'],
@@ -359,7 +364,7 @@ terminos:['Términos y Condiciones',[
 ['1. El servicio','EquIA es una aplicación de AppIA para organizar proyectos y equipos con tableros y tareas. Al crear tu cuenta aceptas estos términos y el Aviso de Privacidad.'],
 ['2. Gratuita y libre de publicidad','EquIA es gratuita: no hay precio, suscripción ni cargos por usarla, y no muestra publicidad. Si eso cambiara en el futuro, te lo avisaremos antes en esta página y dentro de la app.'],
 ['3. Tu cuenta','Eres responsable de tu contraseña y de la actividad en tu cuenta. Avísanos a Soporte si detectas un acceso no autorizado.'],
-['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu nombre, tu correo, tu foto de perfil si la subes y los datos de perfil que compartas (puesto, fecha de cumpleaños, hobbies, favoritos, mascotas y bio corta), los mensajes del chat, los comentarios en proyectos y en tareas de tableros compartidos, los proyectos del equipo y las tareas de sus tableros vinculados, los eventos públicos de la agenda, los tableros compartidos, los documentos del Drive y tu calificación de productividad (con tu uso de la app) los pueden ver las integrantes de tu sala, y los proyectos y los tableros compartidos también los pueden editar. Tus tableros personales, tus notas y tus eventos privados son privados y no se comparten: comparte el código de la sala solo con tu equipo, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo.'],
+['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu nombre, tu correo, tu foto de perfil si la subes y los datos de perfil que compartas (puesto, fecha de cumpleaños, hobbies, favoritos, mascotas y bio corta), los mensajes del chat, los comentarios en proyectos y en tareas de tableros compartidos, los proyectos del equipo y las tareas de sus tableros vinculados, los eventos públicos de la agenda, el reporte de ventas con sus objetivos y el plan de trabajo, los tableros compartidos, los documentos del Drive y tu calificación de productividad (con tu uso de la app) los pueden ver las integrantes de tu sala, y los proyectos y los tableros compartidos también los pueden editar. Tus tableros personales y tus notas son privados y no se comparten, y de tus eventos privados tu sala solo ve un bloque “Ocupado” con tu nombre, la fecha y la hora, nunca el título, la descripción ni el lugar: comparte el código de la sala solo con tu equipo, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo.'],
 ['5. Uso correcto','No uses EquIA para actividades ilícitas, para dañar a terceros ni para intentar vulnerar la seguridad del servicio.'],
 ['6. Disponibilidad','Trabajamos para que EquIA esté disponible y tus datos respaldados, pero el servicio se ofrece tal cual; descarga tu respaldo desde tu Perfil como copia adicional.'],
 ['7. Cambios y ley aplicable','Podemos actualizar estos términos y lo publicaremos aquí. Se rigen por las leyes de México. Para cualquier duda, usa el botón de Soporte.']]]};
@@ -474,7 +479,7 @@ $('#authRecuperar').onclick=async()=>{const msg=$('#authMsg'),correo=$('#authCor
   msg.textContent=error?errTxt(error):'Te enviamos un correo para crear una contraseña nueva.'};
 $('#salirBtn').onclick=async()=>{await borrarPushDispositivo();if(sb)await sb.auth.signOut();sessionUser=null;mostrarLanding()};
 
-function mostrarLanding(){pintarAvisoInstalar();desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;chatLecturas={};chatLecturasSala='';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';usoSala={};usoSalaCodigo='';usoCargadoEn=0;usoSesionRegistrada=false;comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';comentarioAbierto=null;proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';clearInterval(usoTimer);usoTimer=null;$('#landing').hidden=false;$('#app').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
+function mostrarLanding(){pintarAvisoInstalar();desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;chatLecturas={};chatLecturasSala='';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';usoSala={};usoSalaCodigo='';usoCargadoEn=0;usoSesionRegistrada=false;comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';comentarioAbierto=null;proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';clearInterval(usoTimer);usoTimer=null;$('#landing').hidden=false;$('#app').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
 async function mostrarApp(user){sessionUser=user;$('#landing').hidden=true;$('#app').hidden=false;$('#salirBtn').hidden=false;$('#asistenteBtn').hidden=false;
   loadLocal(user.id);renderNav();render();
   await pullCloud();
@@ -488,6 +493,7 @@ async function mostrarApp(user){sessionUser=user;$('#landing').hidden=true;$('#a
     await cargarComentariosProyecto(db.chatSala).catch(e=>{console.warn('Comentarios de proyectos:',e?.message||e);proyectoComentariosEstado='No se pudieron cargar los comentarios de los proyectos.'});
     await cargarDocumentos(db.chatSala).catch(e=>{console.warn('Drive:',e?.message||e);documentosEstado='No se pudieron cargar los documentos.'});
     await cargarEventos(db.chatSala).catch(e=>{console.warn('Agenda:',e?.message||e);eventosEstado='No se pudo cargar la agenda pública de tu equipo.'});
+    await cargarVentas(db.chatSala).catch(e=>{console.warn('Ventas:',e?.message||e);ventasEstado='No se pudo cargar el reporte de ventas.'});
     await cargarMensajes(db.chatSala).catch(e=>console.warn('Chat:',e?.message||e))}
   if(db.chatSala)await cargarUso(db.chatSala).catch(e=>console.warn('Uso:',e?.message||e));
   iniciarUso();await cargarMiResena();render();pintarAvisoInstalar();revisarFechasNotificacion();sincronizarPush()}
@@ -857,7 +863,7 @@ function tarjetaProductividad(nombre,uid,enModal){const p=calcularProductividad(
       ' minutos en EquIA esta semana. Hecha tarde vale la mitad.'}))}
 
 /* Vistas */
-const NAV=[['inicio','Inicio'],['proyectos','Proyectos'],['tableros','Tableros'],['calendario','Calendario'],['notas','Notas'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
+const NAV=[['inicio','Inicio'],['proyectos','Proyectos'],['ventas','Ventas'],['tableros','Tableros'],['calendario','Calendario'],['notas','Notas'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
 function renderNav(){$('#nav').replaceChildren(...NAV.map(([v,n])=>{
   const b=btn('',()=>{view=v;render()});const i=el('span',{className:'ico'});i.innerHTML=ico[v==='calendario'?'fechas':v];
   b.append(i,el('span',{textContent:n}));
@@ -870,6 +876,7 @@ function renderNav(){$('#nav').replaceChildren(...NAV.map(([v,n])=>{
 function render(){renderNav();const c=$('#vista');
   if(view==='inicio')return vistaInicio(c);
   if(view==='proyectos')return vistaProyectos(c);
+  if(view==='ventas')return vistaVentas(c);
   if(view==='tableros')return vistaTableros(c);
   if(view==='calendario')return vistaCalendario(c);
   if(view==='notas')return vistaNotas(c);
@@ -907,8 +914,9 @@ function vistaInicio(c){const ts=todas(),hechas=ts.filter(t=>t.e===3).length;
     ...seccionPostits(),
     tarjetaProductividad(db.perfil.nombre||sessionUser?.email,sessionUser?.id),
     ...seccionProyectosInicio(),
+    ...seccionVentasInicio(),
     ...seccionAgendaInicio(),
-    el('div',{className:'row'},btn('Proyectos',()=>{view='proyectos';render()},'pri'),btn('Ir a mis tableros',()=>{view='tableros';render()}),btn('+ Tarea',()=>editarTarea(),'pri'),btn('+ Nota',()=>editarNota()),btn('Calendario',()=>{view='calendario';render()}),btn('+ Evento',()=>editarEvento(null,hoy())),btn('Drive del equipo',()=>{view='documentos';render()})),
+    el('div',{className:'row'},btn('Proyectos',()=>{view='proyectos';render()},'pri'),btn('Ventas',()=>{view='ventas';render()}),btn('+ Venta',()=>editarVenta()),btn('Ir a mis tableros',()=>{view='tableros';render()}),btn('+ Tarea',()=>editarTarea(),'pri'),btn('+ Nota',()=>editarNota()),btn('Calendario',()=>{view='calendario';render()}),btn('+ Evento',()=>editarEvento(null,hoy())),btn('Drive del equipo',()=>{view='documentos';render()})),
     ...(inicioFiltro!==null
       ?[el('div',{className:'row',id:'inicioFiltro'},
           el('h3',{textContent:'Tareas '+nombreFiltro.toLowerCase()+' ('+filtradas.length+')'}),
@@ -1284,6 +1292,566 @@ async function borrarProyecto(pr){
     proyectoComentarios=proyectoComentarios.filter(c=>c.proyecto_id!==pr.id);render();
   }catch(err){console.warn('Proyecto:',err?.message||err);
     alert('No se pudo borrar el proyecto. Revisa tu conexión e inténtalo otra vez.')}}
+/* Reporte de ventas del equipo: ventas, objetivos mensuales y plan de
+   trabajo viven en la sala (equia_ventas, equia_objetivos_ventas y
+   equia_plan_trabajo) y todo el equipo los ve y los edita en tiempo
+   real. Solo las ventas Pagadas cuentan para totales y objetivos.
+   Montos siempre en pesos mexicanos. */
+const APPS_VENTA=[
+['Mi Grimorio',[['Activación',299],['Mensualidad',49],['Anualidad',499]]],
+['BrokIA',[['Mensualidad',199],['Anualidad',1999],['Mensualidad con regalo',179.10],['Anualidad con regalo',1799.10]]],
+['AhorrIA',[['Mensualidad',49],['Anualidad',299]]],
+['SegurIA',[['Mensualidad',119],['Mensualidad con regalo',107.10]]],
+['CumplIA',[['Fundadora mensual',29],['Mensualidad',49],['Anualidad de lanzamiento',299],['Anualidad',399]]],
+['LiterIA',[['Fundadora mensual',39],['Mensualidad',69],['Anualidad',599]]],
+['HuellIA',[['Mensualidad',119],['Anualidad',999]]],
+['EquIA',[['Venta',0]]],
+['Otra',[['Venta',0]]]];
+const ESTADOS_VENTA=['Pagada','Pendiente','Cancelada'];
+const ESTADOS_PLAN=['Por hacer','En proceso','Atorada','Hecha'];
+const dinero=n=>'$'+Number(n||0).toLocaleString('es-MX',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2});
+const mesActual=()=>hoy().slice(0,7);
+const mesTxt=m=>new Date(m+'-15T12:00:00').toLocaleDateString('es-MX',{month:'long',year:'numeric'});
+const sumarMes=(m,n)=>{const[a,b]=m.split('-').map(Number);const d=new Date(a,b-1+n,1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const diasDelMes=m=>{const[a,b]=m.split('-').map(Number);return new Date(a,b,0).getDate()};
+function normalizarVenta(r){return{id:r.id,sala:r.sala,
+  app:txtSeguro(r.app,'Otra').slice(0,60),plan:txtSeguro(r.plan).slice(0,80),
+  cliente:txtSeguro(r.cliente).slice(0,160),monto:Math.max(0,+r.monto||0),
+  cantidad:Math.max(1,Math.min(999,+r.cantidad||1)),
+  fecha:fechaSegura(r.fecha),persona:txtSeguro(r.persona).slice(0,120),
+  canal:txtSeguro(r.canal).slice(0,80),
+  estado:ESTADOS_VENTA.includes(r.estado)?r.estado:'Pagada',
+  nota:txtSeguro(r.nota).slice(0,600),
+  creado_por:r.creado_por,autor:txtSeguro(r.autor),actualizada_por:r.actualizada_por,
+  creada_en:r.creada_en,actualizada_en:r.actualizada_en}}
+function normalizarObjetivo(r){return{id:r.id,sala:r.sala,
+  mes:fechaSegura(r.mes).slice(0,7),app:txtSeguro(r.app).slice(0,60),
+  persona:txtSeguro(r.persona).slice(0,120),
+  meta_ventas:Math.max(0,Math.min(100000,+r.meta_ventas||0)),
+  meta_monto:Math.max(0,+r.meta_monto||0),
+  creado_por:r.creado_por,actualizada_por:r.actualizada_por,
+  creada_en:r.creada_en,actualizada_en:r.actualizada_en}}
+function normalizarAccion(r){return{id:r.id,sala:r.sala,
+  titulo:txtSeguro(r.titulo,'Acción sin nombre').slice(0,160),
+  descripcion:txtSeguro(r.descripcion).slice(0,600),
+  app:txtSeguro(r.app).slice(0,60),responsables:txtSeguro(r.responsables).slice(0,300),
+  fecha_inicio:fechaSegura(r.fecha_inicio),fecha_limite:fechaSegura(r.fecha_limite),
+  estado:ESTADOS_PLAN.includes(r.estado)?r.estado:'Por hacer',
+  prioridad:PR.includes(r.prioridad)?r.prioridad:'Normal',
+  avance:Math.max(0,Math.min(100,+r.avance||0)),
+  creado_por:r.creado_por,autor:txtSeguro(r.autor),actualizada_por:r.actualizada_por,
+  creada_en:r.creada_en,actualizada_en:r.actualizada_en}}
+const COLS_VENTA='id,sala,app,plan,cliente,monto,cantidad,fecha,persona,canal,estado,nota,creado_por,autor,actualizada_por,creada_en,actualizada_en';
+const COLS_OBJETIVO='id,sala,mes,app,persona,meta_ventas,meta_monto,creado_por,actualizada_por,creada_en,actualizada_en';
+const COLS_ACCION='id,sala,titulo,descripcion,app,responsables,fecha_inicio,fecha_limite,estado,prioridad,avance,creado_por,autor,actualizada_por,creada_en,actualizada_en';
+async function cargarVentas(sala){if(!sb||!sessionUser||!sala)return;
+  const[rv,ro,rp]=await Promise.all([
+    sb.from('equia_ventas').select(COLS_VENTA).eq('sala',sala)
+      .order('fecha',{ascending:false}).limit(2000),
+    sb.from('equia_objetivos_ventas').select(COLS_OBJETIVO).eq('sala',sala)
+      .order('mes',{ascending:false}).limit(500),
+    sb.from('equia_plan_trabajo').select(COLS_ACCION).eq('sala',sala)
+      .order('fecha_limite',{ascending:true}).limit(1000)]);
+  if(rv.error)throw rv.error;if(ro.error)throw ro.error;if(rp.error)throw rp.error;
+  ventas=(rv.data||[]).map(normalizarVenta).filter(v=>v.fecha);
+  objetivosVentas=(ro.data||[]).map(normalizarObjetivo).filter(o=>o.mes);
+  planTrabajo=(rp.data||[]).map(normalizarAccion);
+  ventasSala=sala;ventasCargadas=true;ventasEstado=''}
+const ventasDelMes=(mes,app,persona)=>ventas.filter(v=>v.fecha.slice(0,7)===mes
+  &&(!app||v.app===app)&&(!persona||coincideNombre(v.persona,persona)));
+const pagadasDelMes=(mes,app,persona)=>ventasDelMes(mes,app,persona).filter(v=>v.estado==='Pagada');
+const totalVentas=lista=>({n:lista.reduce((s,v)=>s+v.cantidad,0),
+  monto:lista.reduce((s,v)=>s+v.monto*v.cantidad,0)});
+const objetivoDe=(mes,app,persona)=>objetivosVentas.find(o=>o.mes===mes
+  &&(o.app||'')===(app||'')&&claveNombre(o.persona)===claveNombre(persona||''));
+function avanceObjetivo(o,mes){if(!o)return null;
+  const t=totalVentas(pagadasDelMes(mes,o.app||'',o.persona||''));
+  return{...t,
+    pcVentas:o.meta_ventas?Math.min(100,Math.round(t.n*100/o.meta_ventas)):null,
+    pcMonto:o.meta_monto?Math.min(100,Math.round(t.monto*100/o.meta_monto)):null,
+    faltanVentas:Math.max(0,o.meta_ventas-t.n),
+    faltaMonto:Math.max(0,o.meta_monto-t.monto)}}
+function aplicarRegistroVentas(tipo,r,nuevo){if(!r||r.sala!==db.chatSala)return;
+  const mapa={venta:[ventas,normalizarVenta],objetivo:[objetivosVentas,normalizarObjetivo],
+    accion:[planTrabajo,normalizarAccion]}[tipo];
+  if(!mapa)return;
+  const[lista,normalizar]=mapa,registro=normalizar(r);
+  const i=lista.findIndex(x=>x.id===registro.id);
+  if(i>=0)lista[i]=registro;else lista.push(registro);
+  ventasSala=r.sala;ventasCargadas=true;ventasEstado='';
+  if(r.actualizada_por!==sessionUser?.id&&notifPrefs().equipo
+     &&!(view==='ventas'&&document.visibilityState==='visible')){
+    const titulos={venta:nuevo?'Nueva venta del equipo':'Venta actualizada',
+      objetivo:nuevo?'Nuevo objetivo de ventas':'Objetivo de ventas actualizado',
+      accion:nuevo?'Nueva acción del plan de trabajo':'Plan de trabajo actualizado'};
+    const cuerpos={venta:registro.app+(registro.plan?' · '+registro.plan:'')+' · '
+        +dinero(registro.monto*registro.cantidad)+' · '+registro.estado
+        +(registro.persona?' · '+registro.persona:''),
+      objetivo:(registro.app||'Todas las apps')+' · '+(registro.persona||'Todo el equipo')
+        +' · '+mesTxt(registro.mes),
+      accion:registro.titulo+' · '+registro.estado
+        +(registro.responsables?' · '+registro.responsables:'')};
+    mostrarNotificacion(titulos[tipo],cuerpos[tipo],
+      'equia-ventas-'+tipo+'-'+registro.id+'-'+Date.now(),'ventas')}
+  pintarSiAplica()}
+function quitarRegistroVentas(tipo,viejo){if(!viejo||viejo.sala!==db.chatSala)return;
+  const mapa={venta:'ventas',objetivo:'objetivosVentas',accion:'planTrabajo'};
+  const antes={venta:ventas,objetivo:objetivosVentas,accion:planTrabajo}[tipo];
+  const existia=antes?.find(x=>x.id===viejo.id);
+  if(tipo==='venta')ventas=ventas.filter(x=>x.id!==viejo.id);
+  else if(tipo==='objetivo')objetivosVentas=objetivosVentas.filter(x=>x.id!==viejo.id);
+  else if(tipo==='accion')planTrabajo=planTrabajo.filter(x=>x.id!==viejo.id);
+  else return;
+  if(existia&&existia.actualizada_por!==sessionUser?.id&&notifPrefs().equipo
+     &&!(view==='ventas'&&document.visibilityState==='visible'))
+    mostrarNotificacion('Reporte de ventas actualizado',
+      'Se borró un registro de tu equipo.','equia-ventas-borrado-'+viejo.id,'ventas');
+  pintarSiAplica()}
+function graficaBarras(titulo,filas,vacio){
+  if(!filas.length)return el('div',{className:'card'},el('h3',{textContent:titulo}),
+    el('p',{className:'mut',textContent:vacio}));
+  const max=Math.max(1,...filas.map(f=>f.valor));
+  return el('div',{className:'card'},el('h3',{textContent:titulo}),
+    ...filas.map(f=>{const barra=el('i');barra.style.width=Math.max(2,Math.round(f.valor*100/max))+'%';
+      if(f.meta)barra.className='conMeta';
+      return el('div',{className:'grafFila'},
+        el('span',{className:'grafEtiqueta',textContent:f.etiqueta}),
+        el('span',{className:'bar grafBarra'},barra),
+        el('span',{className:'grafValor',textContent:f.texto}))}))}
+function graficaAcumulada(mes,meta){
+  const dias=diasDelMes(mes),porDia=Array(dias+1).fill(0);
+  for(const v of pagadasDelMes(mes))porDia[+v.fecha.slice(8,10)]+=v.cantidad;
+  let acumulado=0;const puntos=[];
+  for(let d=1;d<=dias;d++){acumulado+=porDia[d];puntos.push([d,acumulado])}
+  const maxY=Math.max(1,meta||0,acumulado);
+  const W=640,H=220,izq=34,der=14,arr=16,aba=30;
+  const x=d=>izq+(d-1)/Math.max(1,dias-1)*(W-izq-der);
+  const y=v=>arr+(1-v/maxY)*(H-arr-aba);
+  const linea=puntos.map(([d,v])=>x(d).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Ventas acumuladas de '
+    +mesTxt(mes)+': '+acumulado+(meta?' de '+meta+' de objetivo':'')+'">'
+    +'<path d="M'+izq+' '+arr+'V'+(H-aba)+'H'+(W-der)+'" class="grafEje"/>'
+    +(meta?'<path d="M'+izq+' '+y(meta).toFixed(1)+'H'+(W-der)+'" class="grafMeta"/>'
+      +'<text x="'+(W-der)+'" y="'+(y(meta)-6).toFixed(1)+'" class="grafTexto" text-anchor="end">Objetivo '+meta+'</text>':'')
+    +'<polyline points="'+linea+'" class="grafLinea"/>'
+    +puntos.filter(([d])=>d===1||d===dias||porDia[d]>0)
+      .map(([d,v])=>'<circle cx="'+x(d).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="4" class="grafPunto"/>').join('')
+    +'<text x="'+izq+'" y="'+(H-8)+'" class="grafTexto">1</text>'
+    +'<text x="'+(W-der)+'" y="'+(H-8)+'" class="grafTexto" text-anchor="end">'+dias+'</text>'
+    +'<text x="'+(W-der)+'" y="'+Math.max(12,y(acumulado)-8).toFixed(1)
+    +'" class="grafTexto grafTotal" text-anchor="end">'+acumulado+' ventas</text></svg>';
+  const caja=el('div',{className:'card grafAcumulada'},
+    el('h3',{textContent:'Avance del mes, día a día'}),
+    el('p',{className:'mut',textContent:'Ventas pagadas acumuladas en '+mesTxt(mes)
+      +(meta?'. La línea punteada es tu objetivo de '+meta+' ventas.':'. Pon un objetivo del equipo para ver aquí la meta.')}));
+  const arte=el('div',{className:'grafSvg'});arte.innerHTML=svg;caja.append(arte);
+  return caja}
+function tarjetaObjetivo(o,mes){const a=avanceObjetivo(o,mes);
+  const barraV=el('i');if(a.pcVentas!==null)barraV.style.width=a.pcVentas+'%';
+  const barraM=el('i');if(a.pcMonto!==null)barraM.style.width=a.pcMonto+'%';
+  return el('article',{className:'card'},
+    el('div',{},el('b',{textContent:(o.app||'Todas las apps')+' · '+(o.persona||'Todo el equipo')}),
+      el('span',{className:'tag pillNormal',textContent:mesTxt(o.mes)})),
+    o.meta_ventas?el('div',{},el('small',{textContent:a.n+' de '+o.meta_ventas+' ventas ('+a.pcVentas+'%)'
+      +(a.faltanVentas?' · Faltan '+a.faltanVentas:' · Objetivo cumplido ✓')}),
+      el('div',{className:'bar'},barraV)):null,
+    o.meta_monto?el('div',{},el('small',{textContent:dinero(a.monto)+' de '+dinero(o.meta_monto)
+      +' ('+a.pcMonto+'%)'+(a.faltaMonto?' · Faltan '+dinero(a.faltaMonto):' · Objetivo cumplido ✓')}),
+      el('div',{className:'bar'},barraM)):null,
+    el('div',{className:'acts'},btn('Editar objetivo',()=>editarObjetivo(o)),
+      btn('Borrar objetivo',()=>borrarRegistroVentas('objetivo',o))))}
+function tarjetaVenta(v){const mio=v.creado_por===sessionUser?.id;
+  return el('article',{className:'card venta'},
+    el('div',{},el('b',{textContent:v.app+(v.plan?' · '+v.plan:'')}),
+      el('span',{className:'tag '+(v.estado==='Pagada'?'pillNormal':v.estado==='Pendiente'?'pillAlta':'pillBaja'),
+        textContent:v.estado}),
+      el('span',{className:'ventaMonto',textContent:dinero(v.monto*v.cantidad)})),
+    el('div',{},el('small',{textContent:[fechaTxt(v.fecha),
+      v.cantidad>1?v.cantidad+' × '+dinero(v.monto):'',
+      v.persona?'Vendida por '+v.persona:'',v.cliente?'Cliente: '+v.cliente:'',
+      v.canal?'Canal: '+v.canal:''].filter(Boolean).join(' · ')})),
+    v.nota?el('p',{className:'mut',textContent:v.nota}):null,
+    el('div',{className:'acts'},btn('Editar venta',()=>editarVenta(v)),
+      btn('Borrar venta',()=>borrarRegistroVentas('venta',v))))}
+function tarjetaAccion(a){const vencida=a.estado!=='Hecha'&&a.fecha_limite&&a.fecha_limite<hoy();
+  const estado=sel(ESTADOS_PLAN.map(x=>[x,x]),a.estado);
+  estado.setAttribute('aria-label','Estado de la acción');
+  estado.onchange=async()=>{const anterior=a.estado;a.estado=estado.value;
+    if(a.estado==='Hecha')a.avance=100;
+    try{await guardarAccionRapida(a);render()}
+    catch(err){console.warn('Plan de trabajo:',err?.message||err);a.estado=anterior;
+      alert('No se pudo guardar el estado. Revisa tu conexión.');render()}};
+  const barra=el('i');barra.style.width=(a.estado==='Hecha'?100:a.avance)+'%';
+  return el('article',{className:'card accionPlan'+(vencida?' vencida':'')},
+    el('div',{},el('b',{textContent:a.titulo}),
+      el('span',{className:'tag pill'+a.prioridad,textContent:'Prioridad '+a.prioridad.toLowerCase()}),
+      vencida?el('span',{className:'tag pillAlta',textContent:'Vencida'}):null),
+    a.descripcion?el('p',{className:'mut',textContent:a.descripcion}):null,
+    el('div',{},el('small',{textContent:[a.app,a.responsables,
+      a.fecha_inicio?'Inicia '+fechaTxt(a.fecha_inicio):'',
+      a.fecha_limite?'Fecha límite '+fechaTxt(a.fecha_limite):'',
+      'Avance '+(a.estado==='Hecha'?100:a.avance)+'%'].filter(Boolean).join(' · ')})),
+    el('div',{className:'bar'},barra),
+    el('div',{className:'acts'},estado,
+      btn('Editar acción',()=>editarAccion(a)),
+      btn('Borrar acción',()=>borrarRegistroVentas('accion',a))))}
+async function guardarAccionRapida(a){
+  const{data,error}=await sb.from('equia_plan_trabajo').update({
+    estado:a.estado,avance:a.estado==='Hecha'?100:a.avance,
+    actualizada_por:sessionUser.id,actualizada_en:new Date().toISOString()})
+    .eq('sala',db.chatSala).eq('id',a.id).select(COLS_ACCION).single();
+  if(error)throw error;
+  const i=planTrabajo.findIndex(x=>x.id===a.id);
+  if(i>=0)planTrabajo[i]=normalizarAccion(data)}
+async function borrarRegistroVentas(tipo,registro){
+  const nombres={venta:'esta venta',objetivo:'este objetivo',accion:'esta acción del plan'};
+  const tablas={venta:'equia_ventas',objetivo:'equia_objetivos_ventas',accion:'equia_plan_trabajo'};
+  if(!confirm('¿Borrar '+nombres[tipo]+' para todo tu equipo?'))return;
+  try{const{error}=await sb.from(tablas[tipo]).delete()
+      .eq('sala',db.chatSala).eq('id',registro.id);
+    if(error)throw error;
+    quitarRegistroVentas(tipo,{id:registro.id,sala:db.chatSala});render();
+  }catch(err){console.warn('Ventas:',err?.message||err);
+    alert('No se pudo borrar. Revisa tu conexión e inténtalo otra vez.')}}
+function selectorPersonaVenta(valor,etiqueta){
+  const lista=nombresEquipo(valor?[valor]:[]);
+  const entrada=el('input',{value:valor||'',maxLength:120,placeholder:etiqueta||'¿Quién la vendió?',
+    autocomplete:'off',list:'personasVenta'});
+  const datos=el('datalist',{id:'personasVenta'},
+    ...lista.map(n=>el('option',{value:n})));
+  return{elemento:el('span',{},entrada,datos),entrada}}
+function editarVenta(v){if(!db.chatSala){alert('Primero entra a tu sala con el código de tu equipo.');return}
+  const x=v||{app:'Mi Grimorio',plan:'Activación',cliente:'',monto:299,cantidad:1,
+    fecha:hoy(),persona:miNombre(),canal:'',estado:'Pagada',nota:''};
+  const app=el('select',{},...APPS_VENTA.map(([n])=>el('option',{value:n,textContent:n})));
+  app.value=APPS_VENTA.some(([n])=>n===x.app)?x.app:'Otra';
+  const plan=el('input',{value:x.plan||'',maxLength:80,placeholder:'Plan o concepto',list:'planesVenta'});
+  const planes=el('datalist',{id:'planesVenta'});
+  const monto=el('input',{type:'number',min:'0',step:'0.01',inputmode:'decimal',value:x.monto||''});
+  const cantidad=el('input',{type:'number',min:'1',max:'999',step:'1',inputmode:'numeric',value:x.cantidad||1});
+  const fecha=el('input',{type:'date',value:x.fecha||hoy()});
+  const persona=selectorPersonaVenta(x.persona);
+  const cliente=el('input',{value:x.cliente||'',maxLength:160,placeholder:'Nombre o correo de la clienta (opcional)'});
+  const canal=el('input',{value:x.canal||'',maxLength:80,placeholder:'Instagram, WhatsApp, recomendación… (opcional)'});
+  const estado=el('select',{},...ESTADOS_VENTA.map(s=>el('option',{value:s,textContent:s})));
+  estado.value=x.estado||'Pagada';
+  const nota=el('textarea',{value:x.nota||'',rows:2,maxLength:600,placeholder:'Nota (opcional)'});
+  const pintarPlanes=()=>{const opciones=(APPS_VENTA.find(([n])=>n===app.value)||[])[1]||[];
+    planes.replaceChildren(...opciones.map(([n])=>el('option',{value:n})))};
+  const aplicarPlan=()=>{const opciones=(APPS_VENTA.find(([n])=>n===app.value)||[])[1]||[];
+    const encontrado=opciones.find(([n])=>claveNombre(n)===claveNombre(plan.value));
+    if(encontrado&&encontrado[1]>0)monto.value=encontrado[1]};
+  app.onchange=()=>{pintarPlanes();
+    const opciones=(APPS_VENTA.find(([n])=>n===app.value)||[])[1]||[];
+    if(opciones.length){plan.value=opciones[0][0];aplicarPlan()}};
+  plan.onchange=aplicarPlan;pintarPlanes();
+  const aviso=el('p',{className:'msg','aria-live':'polite'});
+  const d=$('#dlg');if(d.open)d.close();
+  const guardar=async()=>{
+    if(!fechaSegura(fecha.value)){aviso.textContent='Elige la fecha de la venta.';fecha.focus();return}
+    const montoN=Number(monto.value),cantidadN=Math.round(Number(cantidad.value));
+    if(!Number.isFinite(montoN)||montoN<0){aviso.textContent='Escribe el monto en pesos.';monto.focus();return}
+    if(!Number.isFinite(cantidadN)||cantidadN<1||cantidadN>999){
+      aviso.textContent='La cantidad debe ser de 1 a 999.';cantidad.focus();return}
+    if(!sb||!sessionUser){aviso.textContent='Inicia sesión para registrar la venta.';return}
+    aviso.textContent='Guardando venta…';
+    try{const fila={sala:db.chatSala,app:app.value,plan:plan.value.trim(),
+        cliente:cliente.value.trim(),monto:montoN,cantidad:cantidadN,fecha:fecha.value,
+        persona:persona.entrada.value.trim().replace(/\s+/g,' '),canal:canal.value.trim(),
+        estado:estado.value,nota:nota.value.trim(),
+        actualizada_por:sessionUser.id,actualizada_en:new Date().toISOString()};
+      let data,error;
+      if(v){({data,error}=await sb.from('equia_ventas').update(fila)
+        .eq('sala',db.chatSala).eq('id',v.id).select(COLS_VENTA).single())}
+      else{({data,error}=await sb.from('equia_ventas')
+        .insert({...fila,creado_por:sessionUser.id,autor:autorVisible().slice(0,120)})
+        .select(COLS_VENTA).single())}
+      if(error)throw error;
+      aplicarRegistroVentas('venta',data,false);
+      ventasMes=fecha.value.slice(0,7);ventasEstado='';d.close();view='ventas';render();
+    }catch(err){console.warn('Venta:',err?.message||err);
+      aviso.textContent='No se pudo guardar la venta. Revisa tu conexión e inténtalo otra vez.'}};
+  d.replaceChildren(el('h3',{textContent:v?'Editar venta':'Registrar venta'}),
+    el('p',{className:'mut',textContent:'Todo tu equipo de la sala verá esta venta. Solo las Pagadas cuentan para tus totales y objetivos. Montos en pesos.'}),
+    el('div',{className:'dosColumnas'},
+      el('label',{},'App',app),el('label',{},'Plan o concepto',el('span',{},plan,planes))),
+    el('div',{className:'dosColumnas'},
+      el('label',{},'Monto por venta (pesos)',monto),
+      el('label',{},'Cantidad',cantidad)),
+    el('div',{className:'dosColumnas'},
+      el('label',{},'Fecha',fecha),el('label',{},'Estado',estado)),
+    el('label',{},'Vendida por',persona.elemento),
+    el('label',{},'Clienta',cliente),
+    el('label',{},'Canal',canal),
+    el('label',{},'Nota',nota),aviso,
+    el('div',{className:'acts'},btn(v?'Guardar cambios':'Registrar venta',guardar,'pri'),
+      btn('Cancelar',()=>d.close())));
+  d.showModal();monto.focus()}
+function editarObjetivo(o){if(!db.chatSala){alert('Primero entra a tu sala con el código de tu equipo.');return}
+  const x=o||{mes:ventasMes||mesActual(),app:'',persona:'',meta_ventas:100,meta_monto:0};
+  const mes=el('input',{type:'month',value:x.mes||mesActual()});
+  const app=el('select',{},el('option',{value:'',textContent:'Todas las apps'}),
+    ...APPS_VENTA.map(([n])=>el('option',{value:n,textContent:n})));
+  app.value=x.app||'';
+  const persona=selectorPersonaVenta(x.persona,'Vacío = todo el equipo');
+  const metaVentas=el('input',{type:'number',min:'0',max:'100000',step:'1',inputmode:'numeric',value:x.meta_ventas||''});
+  const metaMonto=el('input',{type:'number',min:'0',step:'0.01',inputmode:'decimal',value:x.meta_monto||''});
+  const aviso=el('p',{className:'msg','aria-live':'polite'});
+  const d=$('#dlg');if(d.open)d.close();
+  const guardar=async()=>{
+    if(!/^\d{4}-\d{2}$/.test(mes.value)){aviso.textContent='Elige el mes del objetivo.';mes.focus();return}
+    const mv=Math.round(Number(metaVentas.value)||0),mm=Number(metaMonto.value)||0;
+    if(mv<0||mm<0||(!mv&&!mm)){
+      aviso.textContent='Pon una meta de ventas, una de monto en pesos, o las dos.';metaVentas.focus();return}
+    if(!sb||!sessionUser){aviso.textContent='Inicia sesión para guardar el objetivo.';return}
+    aviso.textContent='Guardando objetivo…';
+    try{const fila={sala:db.chatSala,mes:mes.value+'-01',app:app.value,
+        persona:persona.entrada.value.trim().replace(/\s+/g,' '),
+        meta_ventas:mv,meta_monto:mm,actualizada_por:sessionUser.id,
+        actualizada_en:new Date().toISOString()};
+      let data,error;
+      if(o){({data,error}=await sb.from('equia_objetivos_ventas').update(fila)
+        .eq('sala',db.chatSala).eq('id',o.id).select(COLS_OBJETIVO).single())}
+      else{({data,error}=await sb.from('equia_objetivos_ventas')
+        .insert({...fila,creado_por:sessionUser.id}).select(COLS_OBJETIVO).single())}
+      if(error)throw error;
+      aplicarRegistroVentas('objetivo',data,false);
+      ventasMes=mes.value;ventasEstado='';d.close();view='ventas';render();
+    }catch(err){console.warn('Objetivo de ventas:',err?.message||err);
+      aviso.textContent=(err?.code==='23505'||/duplicate|unique/i.test(err?.message||''))
+        ?'Ya hay un objetivo para ese mes, app y persona. Edita ese objetivo.'
+        :'No se pudo guardar el objetivo. Revisa tu conexión e inténtalo otra vez.'}};
+  d.replaceChildren(el('h3',{textContent:o?'Editar objetivo':'Nuevo objetivo mensual'}),
+    el('p',{className:'mut',textContent:'Objetivo por app, por persona, o de todo el equipo si dejas la persona vacía. El avance sale solo de tus ventas Pagadas.'}),
+    el('label',{},'Mes',mes),
+    el('label',{},'App',app),
+    el('label',{},'Persona (vacío = todo el equipo)',persona.elemento),
+    el('div',{className:'dosColumnas'},
+      el('label',{},'Meta de ventas',metaVentas),
+      el('label',{},'Meta de monto (pesos)',metaMonto)),
+    aviso,
+    el('div',{className:'acts'},btn(o?'Guardar cambios':'Crear objetivo',guardar,'pri'),
+      btn('Cancelar',()=>d.close())));
+  d.showModal();metaVentas.focus()}
+function editarAccion(a){if(!db.chatSala){alert('Primero entra a tu sala con el código de tu equipo.');return}
+  const x=a||{titulo:'',descripcion:'',app:'',responsables:miNombre(),
+    fecha_inicio:hoy(),fecha_limite:'',estado:'Por hacer',prioridad:'Normal',avance:0};
+  const titulo=el('input',{value:x.titulo,maxLength:160,placeholder:'Acción del plan de trabajo'});
+  const descripcion=el('textarea',{value:x.descripcion||'',rows:3,maxLength:600,
+    placeholder:'Qué se hará, cómo y qué se espera (opcional)'});
+  const app=el('select',{},el('option',{value:'',textContent:'Todas las apps'}),
+    ...APPS_VENTA.map(([n])=>el('option',{value:n,textContent:n})));
+  app.value=x.app||'';
+  const seleccionadas=new Map(listaResponsables(x.responsables)
+    .map(nombre=>[claveNombre(nombre),nombre]));
+  let integrantes=nombresEquipo([...seleccionadas.values()]);
+  const chips=el('span',{className:'chips'});
+  const pintarChips=()=>{chips.replaceChildren(...(integrantes.length?integrantes.map(nombre=>{
+      const activa=[...seleccionadas.values()].some(sel=>coincideNombre(sel,nombre));
+      const chip=btn((activa?'✓ ':'')+nombre,()=>{const clave=claveNombre(nombre);
+        if(activa){for(const k of[...seleccionadas.keys()])
+          if(coincideNombre(seleccionadas.get(k),nombre))seleccionadas.delete(k)}
+        else seleccionadas.set(clave,nombre);
+        pintarChips()},'chip');
+      chip.setAttribute('aria-pressed',activa);return chip})
+    :[el('span',{className:'responsablesAyuda',textContent:'Agrega a la primera responsable aquí abajo.'})]))};
+  pintarChips();
+  const nueva=el('input',{placeholder:'Agregar responsable',autocomplete:'off',enterkeyhint:'done'});
+  const agregarNueva=()=>{for(const nombre of listaResponsables(nueva.value)){
+      const clave=claveNombre(nombre);
+      if(!integrantes.some(n=>claveNombre(n)===clave))integrantes.push(nombre);
+      seleccionadas.set(clave,integrantes.find(n=>claveNombre(n)===clave)||nombre)}
+    nueva.value='';pintarChips();nueva.focus()};
+  nueva.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();agregarNueva()}};
+  const responsables=el('span',{},
+    el('span',{className:'responsablesAyuda',textContent:'Toca una o varias responsables.'}),
+    chips,el('span',{className:'agregarResp'},nueva,btn('+ Agregar',agregarNueva)));
+  const inicio=el('input',{type:'date',value:x.fecha_inicio||''});
+  const limite=el('input',{type:'date',value:x.fecha_limite||''});
+  const estado=el('select',{},...ESTADOS_PLAN.map(s=>el('option',{value:s,textContent:s})));
+  estado.value=x.estado||'Por hacer';
+  const prioridad=el('select',{},...PR.map(s=>el('option',{value:s,textContent:'Prioridad '+s.toLowerCase()})));
+  prioridad.value=x.prioridad||'Normal';
+  const avance=el('input',{type:'range',min:'0',max:'100',step:'5',value:x.avance||0});
+  const avanceTxt=el('small',{textContent:'Avance '+(x.avance||0)+'%'});
+  avance.oninput=()=>{avanceTxt.textContent='Avance '+avance.value+'%'};
+  const aviso=el('p',{className:'msg','aria-live':'polite'});
+  const d=$('#dlg');if(d.open)d.close();
+  const guardar=async()=>{
+    if(nueva.value.trim())agregarNueva();
+    const t=titulo.value.trim();
+    if(!t){aviso.textContent='Escribe la acción primero.';titulo.focus();return}
+    if(inicio.value&&limite.value&&limite.value<inicio.value){
+      aviso.textContent='La fecha límite no puede ser antes que la de inicio.';limite.focus();return}
+    if(!sb||!sessionUser){aviso.textContent='Inicia sesión para guardar la acción.';return}
+    aviso.textContent='Guardando acción…';
+    try{const elegidas=[...seleccionadas.values()];
+      for(const nombre of elegidas)
+        if(!db.equipo.some(n=>claveNombre(n)===claveNombre(nombre)))db.equipo.push(nombre);
+      save();
+      const fila={sala:db.chatSala,titulo:t,descripcion:descripcion.value.trim(),
+        app:app.value,responsables:textoResponsables(elegidas),
+        fecha_inicio:inicio.value||null,fecha_limite:limite.value||null,
+        estado:estado.value,prioridad:prioridad.value,
+        avance:estado.value==='Hecha'?100:+avance.value,
+        actualizada_por:sessionUser.id,actualizada_en:new Date().toISOString()};
+      let data,error;
+      if(a){({data,error}=await sb.from('equia_plan_trabajo').update(fila)
+        .eq('sala',db.chatSala).eq('id',a.id).select(COLS_ACCION).single())}
+      else{({data,error}=await sb.from('equia_plan_trabajo')
+        .insert({...fila,creado_por:sessionUser.id,autor:autorVisible().slice(0,120)})
+        .select(COLS_ACCION).single())}
+      if(error)throw error;
+      aplicarRegistroVentas('accion',data,false);
+      ventasEstado='';d.close();view='ventas';render();
+    }catch(err){console.warn('Plan de trabajo:',err?.message||err);
+      aviso.textContent='No se pudo guardar la acción. Revisa tu conexión e inténtalo otra vez.'}};
+  d.replaceChildren(el('h3',{textContent:a?'Editar acción':'Nueva acción del plan'}),
+    el('p',{className:'mut',textContent:'Todo tu equipo de la sala verá esta acción, sus responsables y su fecha límite.'}),
+    el('label',{},'Acción',titulo),
+    el('label',{},'Descripción',descripcion),
+    el('label',{},'App',app),
+    el('label',{},'Responsables',responsables),
+    el('div',{className:'dosColumnas'},
+      el('label',{},'Fecha de inicio',inicio),
+      el('label',{},'Fecha límite',limite)),
+    el('div',{className:'dosColumnas'},
+      el('label',{},'Estado',estado),el('label',{},'Prioridad',prioridad)),
+    el('label',{},avanceTxt,avance),aviso,
+    el('div',{className:'acts'},btn(a?'Guardar cambios':'Crear acción',guardar,'pri'),
+      btn('Cancelar',()=>d.close())));
+  d.showModal();titulo.focus()}
+function seccionVentasInicio(){
+  if(!db.chatSala)return[];
+  if(ventasSala!==db.chatSala){ventasSala=db.chatSala;
+    cargarVentas(db.chatSala).then(()=>{if(view==='inicio')render()})
+      .catch(err=>{console.warn('Ventas:',err?.message||err);
+        ventasEstado='No se pudo cargar el reporte de ventas.';
+        if(view==='inicio')render()})}
+  const mes=mesActual(),t=totalVentas(pagadasDelMes(mes));
+  const objetivo=objetivoDe(mes,'',''),a=avanceObjetivo(objetivo,mes);
+  const barra=el('i');if(a?.pcVentas!==null&&a?.pcVentas!==undefined)barra.style.width=a.pcVentas+'%';
+  return[el('div',{className:'row'},el('h3',{textContent:'Ventas de '+mesTxt(mes)}),
+      btn('+ Venta',()=>editarVenta(),'pri'),
+      btn('Ver reporte',()=>{view='ventas';render()})),
+    el('div',{className:'card'},
+      el('b',{textContent:t.n+' ventas pagadas · '+dinero(t.monto)}),
+      el('div',{},el('small',{textContent:objetivo
+        ?(objetivo.meta_ventas?'Objetivo del equipo: '+a.n+' de '+objetivo.meta_ventas
+            +' ventas ('+a.pcVentas+'%)'+(a.faltanVentas?' · Faltan '+a.faltanVentas:' · Cumplido ✓'):'')
+          +(objetivo.meta_ventas&&objetivo.meta_monto?' · ':'')
+          +(objetivo.meta_monto?'Meta de monto: '+dinero(a.monto)+' de '
+            +dinero(objetivo.meta_monto)+' ('+a.pcMonto+'%)':'')
+        :'Todavía no hay objetivo del equipo para este mes. Ponlo en Ventas.'})),
+      objetivo?.meta_ventas?el('div',{className:'bar'},barra):null)]}
+function vistaVentas(c){const sala=db.chatSala;
+  if(sala&&ventasSala!==sala){ventasSala=sala;
+    cargarVentas(sala).then(()=>{if(view==='ventas')render()})
+      .catch(err=>{console.warn('Ventas:',err?.message||err);
+        ventasEstado='No se pudo cargar el reporte de ventas.';
+        if(view==='ventas')render()})}
+  if(!sala){const codigo=el('input',{placeholder:'Código de la sala, por ejemplo EQUIA-ABC123',autocomplete:'off'});
+    codigo.style.textTransform='uppercase';
+    const msg=el('p',{className:'msg'});
+    c.replaceChildren(el('h2',{textContent:'Reporte de ventas'}),
+      el('div',{className:'card'},
+        el('p',{textContent:'Registra las ventas de tu equipo, pon objetivos mensuales por app y por persona, mira el avance en gráficas y lleva tu plan de trabajo con responsables y fechas.'}),
+        el('p',{className:'mut',textContent:'Todo vive en tu sala: tu equipo lo ve y lo edita en tiempo real. Crea el código de tu sala o entra con el que te compartieron.'}),
+        el('label',{},'Código de la sala',codigo),
+        el('div',{className:'acts'},
+          btn('Entrar a la sala',()=>entrarSala(codigo.value,msg),'pri'),
+          btn('Crear código nuevo',()=>{codigo.value=generarCodigoSala();entrarSala(codigo.value,msg)})),msg));
+    return}
+  if(!ventasMes)ventasMes=mesActual();
+  const mes=ventasMes,esMesActual=mes===mesActual();
+  const pagadas=pagadasDelMes(mes),t=totalVentas(pagadas);
+  const pendientes=ventasDelMes(mes).filter(v=>v.estado==='Pendiente');
+  const objetivoEquipo=objetivoDe(mes,'',''),avanceEquipo=avanceObjetivo(objetivoEquipo,mes);
+  const diasRestantes=esMesActual?Math.max(1,diasDelMes(mes)-+hoy().slice(8,10)+1):0;
+  const ritmo=objetivoEquipo?.meta_ventas&&avanceEquipo.faltanVentas&&diasRestantes
+    ?Math.ceil(avanceEquipo.faltanVentas/diasRestantes):0;
+  const personas=[...new Set([...nombresEquipo(),
+    ...ventas.map(v=>v.persona).filter(Boolean),
+    ...objetivosVentas.map(o=>o.persona).filter(Boolean)])];
+  const filtroApp=el('select',{},el('option',{value:'Todas',textContent:'Todas las apps'}),
+    ...APPS_VENTA.map(([n])=>el('option',{value:n,textContent:n})));
+  filtroApp.value=ventasFiltroApp;filtroApp.setAttribute('aria-label','Filtrar por app');
+  filtroApp.onchange=()=>{ventasFiltroApp=filtroApp.value;render()};
+  const filtroPersona=el('select',{},el('option',{value:'Todas',textContent:'Todo el equipo'}),
+    ...personas.map(n=>el('option',{value:n,textContent:n})));
+  filtroPersona.value=personas.includes(ventasFiltroPersona)?ventasFiltroPersona:'Todas';
+  filtroPersona.setAttribute('aria-label','Filtrar por persona');
+  filtroPersona.onchange=()=>{ventasFiltroPersona=filtroPersona.value;render()};
+  const listaVentas=ventasDelMes(mes,
+      ventasFiltroApp==='Todas'?'':ventasFiltroApp,
+      ventasFiltroPersona==='Todas'?'':ventasFiltroPersona)
+    .sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))
+      ||String(b.creada_en).localeCompare(String(a.creada_en)));
+  const porApp=APPS_VENTA.map(([n])=>{const tt=totalVentas(pagadasDelMes(mes,n));
+      const o=objetivoDe(mes,n,'');
+      return{etiqueta:n,valor:tt.n,meta:o?.meta_ventas||0,
+        texto:tt.n+' ventas · '+dinero(tt.monto)
+          +(o?.meta_ventas?' · meta '+o.meta_ventas:'')}})
+    .filter(f=>f.valor>0||f.meta>0).sort((a,b)=>b.valor-a.valor);
+  const porPersona=personas.map(n=>{const tt=totalVentas(pagadasDelMes(mes,'',n));
+      const o=objetivoDe(mes,'',n);
+      return{etiqueta:n,valor:tt.n,meta:o?.meta_ventas||0,
+        texto:tt.n+' ventas · '+dinero(tt.monto)
+          +(o?.meta_ventas?' · meta '+o.meta_ventas:'')}})
+    .filter(f=>f.valor>0||f.meta>0).sort((a,b)=>b.valor-a.valor);
+  const objetivosMes=objetivosVentas.filter(o=>o.mes===mes)
+    .sort((a,b)=>(a.app||'').localeCompare(b.app||'','es')
+      ||(a.persona||'').localeCompare(b.persona||'','es'));
+  const acciones=[...planTrabajo].sort((a,b)=>
+    (ESTADOS_PLAN.indexOf(a.estado)-ESTADOS_PLAN.indexOf(b.estado))
+    ||String(a.fecha_limite||'9999-12-31').localeCompare(String(b.fecha_limite||'9999-12-31'))
+    ||({Alta:0,Normal:1,Baja:2}[a.prioridad]??1)-({Alta:0,Normal:1,Baja:2}[b.prioridad]??1)
+    ||a.titulo.localeCompare(b.titulo,'es'));
+  const accionesVencidas=acciones.filter(a=>a.estado!=='Hecha'
+    &&a.fecha_limite&&a.fecha_limite<hoy()).length;
+  const kpi=(valor,etiqueta)=>el('div',{className:'card kpiVentas'},
+    el('b',{textContent:valor}),el('small',{textContent:etiqueta}));
+  c.replaceChildren(el('h2',{textContent:'Reporte de ventas'}),
+    el('p',{className:'mut',textContent:'Ventas, objetivos y plan de trabajo de tu equipo, en tiempo real. Solo las ventas Pagadas cuentan para totales y objetivos. Montos en pesos.'}),
+    el('div',{className:'row calCab ventasMes'},
+      btn('‹',()=>{ventasMes=sumarMes(mes,-1);render()}),
+      el('h3',{textContent:mesTxt(mes)}),
+      btn('›',()=>{ventasMes=sumarMes(mes,1);render()}),
+      esMesActual?null:btn('Este mes',()=>{ventasMes=mesActual();render()})),
+    el('div',{className:'row'},btn('+ Venta',()=>editarVenta(),'pri'),
+      btn('+ Objetivo',()=>editarObjetivo()),
+      btn('+ Acción del plan',()=>editarAccion())),
+    ...(ventasEstado?[el('p',{className:'msg',textContent:ventasEstado})]:[]),
+    el('div',{className:'kpis'},
+      kpi(String(t.n),'Ventas pagadas'),
+      kpi(dinero(t.monto),'Monto vendido'),
+      kpi(t.n?dinero(t.monto/t.n):dinero(0),'Ticket promedio'),
+      kpi(String(totalVentas(pendientes).n),'Ventas pendientes'),
+      kpi(objetivoEquipo?.meta_ventas?avanceEquipo.pcVentas+'%':'Sin meta',
+        objetivoEquipo?.meta_ventas
+          ?'Del objetivo · faltan '+avanceEquipo.faltanVentas
+            +(ritmo?' · '+ritmo+' al día':'')
+          :'Objetivo del equipo')),
+    graficaAcumulada(mes,objetivoEquipo?.meta_ventas||0),
+    graficaBarras('Ventas por app',porApp,
+      'Todavía no hay ventas pagadas este mes. Registra la primera con + Venta.'),
+    graficaBarras('Ventas por persona',porPersona,
+      'Cuando registres ventas con quién las vendió, aquí verás el avance de cada integrante.'),
+    el('div',{className:'row'},el('h3',{textContent:'Objetivos de '+mesTxt(mes)}),
+      btn('+ Objetivo',()=>editarObjetivo(),'pri')),
+    ...(objetivosMes.length?objetivosMes.map(o=>tarjetaObjetivo(o,mes))
+      :[el('div',{className:'card mut',textContent:'Todavía no hay objetivos para este mes. Pon el del equipo, por app o por persona, y el avance se calcula solo con tus ventas Pagadas.'})]),
+    el('div',{className:'row'},el('h3',{textContent:'Ventas de '+mesTxt(mes)+' ('+listaVentas.length+')'}),
+      btn('+ Venta',()=>editarVenta(),'pri')),
+    el('div',{className:'dosColumnas'},filtroApp,filtroPersona),
+    ...(listaVentas.length?listaVentas.map(tarjetaVenta)
+      :[el('div',{className:'card mut',textContent:'Sin ventas con ese filtro este mes.'})]),
+    el('div',{className:'row'},el('h3',{textContent:'Plan de trabajo'
+        +(accionesVencidas?' · '+accionesVencidas+' vencidas':'')}),
+      btn('+ Acción',()=>editarAccion(),'pri')),
+    ...(acciones.length?acciones.map(tarjetaAccion)
+      :[el('div',{className:'card mut',textContent:'Todavía no hay acciones. Agrega la primera: qué se hará, quién es responsable y para cuándo.'})]))}
 function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compartidosSala=db.chatSala;cargarCompartidos(db.chatSala).then(()=>{if(view==='tableros')render()}).catch(e=>{console.warn('Tableros compartidos:',e?.message||e);compartidoEstado='No se pudieron cargar los tableros compartidos.';if(view==='tableros')render()})}
   const b=board(),h=b.tareas.filter(t=>t.e===3).length;
   const pc=b.tareas.length?Math.round(h*100/b.tareas.length):0;
@@ -1334,9 +1902,11 @@ function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compart
       btn('Descargar respaldo',descargarRespaldo)),
     el('label',{},'Restaurar respaldo',file))}
 
-/* Calendario y agenda: la agenda del equipo es pública para la sala;
-   cada evento puede marcarse privado y entonces vive solo en el
-   respaldo personal (db.eventosPrivados), nunca en la sala. */
+/* Calendario y agenda: todo el equipo ve las agendas de la sala.
+   Públicos con detalle; privados con detalle solo para su dueña
+   (db.eventosPrivados) y para el equipo únicamente un bloque
+   "Ocupado" con fecha y hora en equia_eventos_ocupados, tabla sin
+   columnas de título, descripción ni lugar. */
 const isoDia=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fechaLarga=f=>new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const horaTxt=h=>{if(!horaSegura(h))return'';const[x,y]=h.split(':').map(Number);
@@ -1347,20 +1917,76 @@ const horarioEvento=e=>e.horaInicio
 const ordenEventos=(a,b)=>String(a.fecha).localeCompare(String(b.fecha))
   ||String(a.horaInicio||'').localeCompare(String(b.horaInicio||''))
   ||a.titulo.localeCompare(b.titulo,'es');
-const eventosTodos=()=>[...eventosEquipo,...(db.eventosPrivados||[])].sort(ordenEventos);
+const duenoEvento=e=>e.privado?(sessionUser?.id||''):e.creado_por;
+const eventosTodos=()=>{const propios=new Set((db.eventosPrivados||[]).map(e=>e.id));
+  return [...eventosEquipo.filter(e=>!(e.ocupado&&e.creado_por===sessionUser?.id&&propios.has(e.evento_id))),
+    ...(db.eventosPrivados||[])].sort(ordenEventos)};
 function normalizarEvento(r){return{id:r.id,sala:r.sala,privado:false,
   titulo:txtSeguro(r.titulo,'Evento sin nombre').slice(0,120),
   descripcion:txtSeguro(r.descripcion).slice(0,600),fecha:fechaSegura(r.fecha),
   horaInicio:horaSegura(r.hora_inicio),horaFin:horaSegura(r.hora_fin),
   lugar:txtSeguro(r.lugar).slice(0,160),creado_por:r.creado_por,autor:txtSeguro(r.autor),
   actualizada_por:r.actualizada_por,creada_en:r.creada_en,actualizada_en:r.actualizada_en}}
-async function cargarEventos(sala){if(!sb||!sessionUser||!sala)return;
-  const{data,error}=await sb.from('equia_eventos')
-    .select('id,sala,titulo,descripcion,fecha,hora_inicio,hora_fin,lugar,creado_por,autor,actualizada_por,creada_en,actualizada_en')
-    .eq('sala',sala).order('fecha',{ascending:true}).limit(1000);
+function normalizarOcupado(r){return{id:'ocupado:'+r.user_id+':'+r.evento_id,evento_id:r.evento_id,
+  sala:r.sala,privado:false,ocupado:true,titulo:'Ocupado',descripcion:'',lugar:'',
+  fecha:fechaSegura(r.fecha),horaInicio:horaSegura(r.hora_inicio),horaFin:horaSegura(r.hora_fin),
+  creado_por:r.user_id,autor:txtSeguro(r.autor),actualizada_por:r.user_id,
+  creada_en:r.creada_en,actualizada_en:r.actualizada_en}}
+const filaOcupado=(e,sala)=>({sala,evento_id:String(e.id),user_id:sessionUser.id,
+  autor:(miNombre()||'Una integrante').slice(0,120),fecha:e.fecha,
+  hora_inicio:e.horaInicio||null,hora_fin:e.horaFin||null,
+  actualizada_en:new Date().toISOString()});
+async function sincronizarOcupado(e,sala=db.chatSala){
+  if(!sb||!sessionUser||!sala||!e)return null;
+  const{data,error}=await sb.from('equia_eventos_ocupados')
+    .upsert(filaOcupado(e,sala),{onConflict:'sala,user_id,evento_id'})
+    .select('sala,evento_id,user_id,autor,fecha,hora_inicio,hora_fin,creada_en,actualizada_en').single();
   if(error)throw error;
-  eventosEquipo=(data||[]).map(normalizarEvento).filter(e=>e.fecha).sort(ordenEventos);
-  eventosSala=sala;eventosCargados=true;eventosEstado=''}
+  const ocupado=normalizarOcupado(data),
+    i=eventosEquipo.findIndex(x=>x.id===ocupado.id);
+  if(i>=0)eventosEquipo[i]=ocupado;else eventosEquipo.push(ocupado);
+  eventosEquipo.sort(ordenEventos);return ocupado}
+async function borrarOcupado(eventoId,sala=db.chatSala){
+  if(!sb||!sessionUser||!sala||!eventoId)return;
+  const{error}=await sb.from('equia_eventos_ocupados').delete()
+    .eq('sala',sala).eq('user_id',sessionUser.id).eq('evento_id',String(eventoId));
+  if(error)throw error;
+  eventosEquipo=eventosEquipo.filter(x=>!(x.ocupado&&x.creado_por===sessionUser.id&&x.evento_id===String(eventoId)))}
+async function sincronizarOcupadosPropios(sala,existentes){
+  if(!sb||!sessionUser||!sala||locked)return;
+  const privados=db.eventosPrivados||[];
+  if(privados.length){
+    const{data,error}=await sb.from('equia_eventos_ocupados')
+      .upsert(privados.map(e=>filaOcupado(e,sala)),{onConflict:'sala,user_id,evento_id'})
+      .select('sala,evento_id,user_id,autor,fecha,hora_inicio,hora_fin,creada_en,actualizada_en');
+    if(error)throw error;
+    for(const r of data||[]){const ocupado=normalizarOcupado(r),
+      i=eventosEquipo.findIndex(x=>x.id===ocupado.id);
+      if(i>=0)eventosEquipo[i]=ocupado;else eventosEquipo.push(ocupado)}}
+  /* Solo se borran bloques viejos si los datos personales ya cargaron
+     (local o nube); si no, no se toca nada para no perder ocupados. */
+  if(syncedAt||localUpdatedAt){
+    const vigentes=new Set(privados.map(e=>String(e.id)));
+    const viejos=(existentes||[]).filter(r=>r.user_id===sessionUser.id&&!vigentes.has(String(r.evento_id)));
+    for(const r of viejos)await borrarOcupado(r.evento_id,sala)}
+  eventosEquipo.sort(ordenEventos)}
+async function cargarEventos(sala){if(!sb||!sessionUser||!sala)return;
+  const[publicos,ocupados]=await Promise.all([
+    sb.from('equia_eventos')
+      .select('id,sala,titulo,descripcion,fecha,hora_inicio,hora_fin,lugar,creado_por,autor,actualizada_por,creada_en,actualizada_en')
+      .eq('sala',sala).order('fecha',{ascending:true}).limit(1000),
+    sb.from('equia_eventos_ocupados')
+      .select('sala,evento_id,user_id,autor,fecha,hora_inicio,hora_fin,creada_en,actualizada_en')
+      .eq('sala',sala).order('fecha',{ascending:true}).limit(1000)]);
+  if(publicos.error)throw publicos.error;
+  eventosEquipo=[...(publicos.data||[]).map(normalizarEvento),
+    ...(ocupados.data||[]).map(normalizarOcupado)].filter(e=>e.fecha).sort(ordenEventos);
+  eventosSala=sala;eventosCargados=true;eventosEstado='';
+  if(ocupados.error){console.warn('Ocupados:',ocupados.error?.message||ocupados.error);
+    eventosEstado='No se pudieron cargar los espacios ocupados de tu equipo.';return}
+  try{await sincronizarOcupadosPropios(sala,ocupados.data||[])}
+  catch(e){console.warn('Ocupados propios:',e?.message||e);
+    eventosEstado='Tus eventos privados están guardados, pero su bloque “Ocupado” aún no se comparte con tu equipo.'}}
 function aplicarEventoRemoto(r,nuevo){if(!r||r.sala!==db.chatSala)return;
   const e=normalizarEvento(r),i=eventosEquipo.findIndex(x=>x.id===e.id);
   if(i>=0)eventosEquipo[i]=e;else eventosEquipo.push(e);
@@ -1371,6 +1997,13 @@ function aplicarEventoRemoto(r,nuevo){if(!r||r.sala!==db.chatSala)return;
       e.titulo+' · '+fechaTxt(e.fecha)+' · '+horarioEvento(e),
       'equia-evento-'+e.id+'-'+Date.now(),'calendario');
   pintarSiAplica()}
+function aplicarOcupadoRemoto(r){if(!r||r.sala!==db.chatSala)return;
+  const e=normalizarOcupado(r),i=eventosEquipo.findIndex(x=>x.id===e.id);
+  if(i>=0)eventosEquipo[i]=e;else eventosEquipo.push(e);
+  eventosEquipo.sort(ordenEventos);eventosSala=r.sala;eventosCargados=true;pintarSiAplica()}
+function quitarOcupadoRemoto(viejo){if(!viejo||viejo.sala!==db.chatSala)return;
+  eventosEquipo=eventosEquipo.filter(x=>x.id!=='ocupado:'+viejo.user_id+':'+viejo.evento_id);
+  pintarSiAplica()}
 function quitarEventoRemoto(viejo){if(!viejo||viejo.sala!==db.chatSala)return;
   const existia=eventosEquipo.find(x=>x.id===viejo.id);
   eventosEquipo=eventosEquipo.filter(x=>x.id!==viejo.id);
@@ -1379,16 +2012,20 @@ function quitarEventoRemoto(viejo){if(!viejo||viejo.sala!==db.chatSala)return;
     mostrarNotificacion('Evento del equipo borrado',existia.titulo,
       'equia-evento-borrado-'+viejo.id,'calendario');
   pintarSiAplica()}
-function tarjetaEvento(e){const mio=e.privado||e.creado_por===sessionUser?.id;
+function tarjetaEvento(e){const mio=!e.ocupado&&(e.privado||e.creado_por===sessionUser?.id);
   const miembro=!e.privado&&e.creado_por?miembroDe(e.creado_por):null;
-  const autor=e.privado?'Solo tú lo ves':(mio?'Creado por ti':'Creado por '+((miembro?.nombre||'').trim()||e.autor||'una integrante'));
-  return el('article',{className:'card evento'+(e.privado?' privado':'')},
+  const nombre=(miembro?.nombre||'').trim()||e.autor||'una integrante';
+  const autor=e.ocupado
+    ?(e.creado_por===sessionUser?.id?'Tu espacio ocupado':'Espacio ocupado de '+nombre)
+    :e.privado?'Privado · tu equipo solo ve “Ocupado”'
+    :(mio?'Creado por ti':'Creado por '+nombre);
+  return el('article',{className:'card evento'+(e.privado?' privado':e.ocupado?' ocupado':'')},
     el('div',{},el('span',{className:'eventoHora',textContent:horarioEvento(e)}),
-      el('span',{className:'tag '+(e.privado?'pillBaja':'pillNormal'),
-        textContent:e.privado?'Privado · solo para mí':'Público · equipo'})),
-    el('b',{textContent:e.titulo}),
-    e.descripcion?el('p',{className:'mut',textContent:e.descripcion}):null,
-    el('div',{},el('small',{textContent:[fechaTxt(e.fecha),e.lugar,autor].filter(Boolean).join(' · ')})),
+      el('span',{className:'tag '+(e.privado||e.ocupado?'pillBaja':'pillNormal'),
+        textContent:e.ocupado?'Ocupado':e.privado?'Privado · solo tú ves el detalle':'Público · equipo'})),
+    el('b',{textContent:e.ocupado?'Ocupado':e.titulo}),
+    !e.ocupado&&e.descripcion?el('p',{className:'mut',textContent:e.descripcion}):null,
+    el('div',{},el('small',{textContent:[fechaTxt(e.fecha),e.ocupado?'':e.lugar,autor].filter(Boolean).join(' · ')})),
     mio?el('div',{className:'acts'},btn('Editar evento',()=>editarEvento(e)),
       btn('Borrar evento',()=>borrarEvento(e))):null)}
 function seccionAgendaInicio(){const h=hoy(),limite=new Date(h+'T12:00:00');
@@ -1431,15 +2068,28 @@ function editarEvento(evento,fechaPreset){
     try{
       if(quierePrivado){
         const ahora=new Date().toISOString();
-        let copia=null;
-        if(evento?.privado)Object.assign(evento,{...datos,privado:true,actualizada:ahora});
+        const publicoOriginal=evento&&!evento.privado&&!evento.ocupado?evento:null;
+        let privadoGuardado=null,copia=null;
+        if(evento?.privado){Object.assign(evento,{...datos,privado:true,actualizada:ahora});
+          privadoGuardado=evento}
         else{copia={id:nuevoId(),...datos,privado:true,creada:ahora,actualizada:ahora};
-          ensure();db.eventosPrivados.push(copia)}
-        if(evento&&!evento.privado){
+          ensure();db.eventosPrivados.push(copia);privadoGuardado=copia;
+          if(!publicoOriginal)evento=copia}
+        save();
+        if(db.chatSala){
+          try{await sincronizarOcupado(privadoGuardado)}
+          catch(err){
+            if(publicoOriginal){db.eventosPrivados=db.eventosPrivados.filter(e=>e!==copia);save()}
+            const e2=new Error('ocupado');e2.mensajeUsuario=publicoOriginal
+              ?'No se pudo pasar a privado sin compartir tu bloque “Ocupado”. Tu evento sigue público; revisa tu conexión e inténtalo otra vez.'
+              :'Tu evento privado quedó guardado en tu calendario, pero tu equipo aún no ve el bloque “Ocupado”. Revisa tu conexión y toca Guardar otra vez.';
+            throw e2}}
+        if(publicoOriginal){
           const{error}=await sb.from('equia_eventos').delete()
-            .eq('sala',db.chatSala).eq('id',evento.id);
-          if(error){db.eventosPrivados=db.eventosPrivados.filter(e=>e!==copia);throw error}
-          eventosEquipo=eventosEquipo.filter(e=>e.id!==evento.id)}
+            .eq('sala',db.chatSala).eq('id',publicoOriginal.id);
+          if(error){db.eventosPrivados=db.eventosPrivados.filter(e=>e!==copia);save();
+            await borrarOcupado(copia.id).catch(()=>{});throw error}
+          eventosEquipo=eventosEquipo.filter(e=>e.id!==publicoOriginal.id)}
         save();
       }else{
         if(!sb||!sessionUser||!db.chatSala)throw new Error('sin sala');
@@ -1461,13 +2111,14 @@ function editarEvento(evento,fechaPreset){
         const guardado=normalizarEvento(data),i=eventosEquipo.findIndex(e=>e.id===guardado.id);
         if(i>=0)eventosEquipo[i]=guardado;else eventosEquipo.push(guardado);
         eventosEquipo.sort(ordenEventos);eventosEstado='';
-        if(evento?.privado){db.eventosPrivados=db.eventosPrivados.filter(e=>e.id!==evento.id);save()}
+        if(evento?.privado){db.eventosPrivados=db.eventosPrivados.filter(e=>e.id!==evento.id);save();
+          await borrarOcupado(evento.id).catch(err=>console.warn('Ocupado:',err?.message||err))}
       }
       calDia=datos.fecha;const f=new Date(datos.fecha+'T12:00:00');
       calMes=new Date(f.getFullYear(),f.getMonth(),1);
       d.close();view='calendario';render();
     }catch(err){console.warn('Evento:',err?.message||err);
-      aviso.textContent='No se pudo guardar el evento. Revisa tu conexión e inténtalo otra vez.'}};
+      aviso.textContent=err?.mensajeUsuario||'No se pudo guardar el evento. Revisa tu conexión e inténtalo otra vez.'}};
   d.replaceChildren(el('h3',{textContent:evento?'Editar evento':'Nuevo evento'}),
     el('label',{},'Evento',titulo),
     el('label',{},'Descripción',descripcion),
@@ -1486,7 +2137,7 @@ function editarEvento(evento,fechaPreset){
             :'Primero entra a tu sala con el código de tu equipo.'}))),
       el('label',{className:'check'},privado,
         el('span',{},el('b',{textContent:'Privado, solo para mí'}),
-          el('div',{className:'mut',textContent:'Queda en tu calendario personal y tu equipo no lo ve.'})))),
+          el('div',{className:'mut',textContent:db.chatSala?'Tú ves todo el detalle. Tu equipo solo verá “Ocupado” con la fecha y la hora, sin título, descripción ni lugar.':'Tú ves todo el detalle. Al entrar a tu sala, tu equipo solo verá “Ocupado” con la fecha y la hora.'})))),
     aviso,
     el('div',{className:'acts'},btn(evento?'Guardar cambios':'Crear evento',guardar,'pri'),
       btn('Cancelar',()=>d.close())));
@@ -1494,7 +2145,8 @@ function editarEvento(evento,fechaPreset){
 async function borrarEvento(e){
   if(!confirm('¿Borrar el evento “'+e.titulo+'”'+(e.privado?' de tu calendario personal?':' para todo tu equipo?')))return;
   try{
-    if(e.privado){db.eventosPrivados=db.eventosPrivados.filter(x=>x.id!==e.id);save()}
+    if(e.privado){db.eventosPrivados=db.eventosPrivados.filter(x=>x.id!==e.id);save();
+      await borrarOcupado(e.id).catch(err=>console.warn('Ocupado:',err?.message||err))}
     else{const{error}=await sb.from('equia_eventos').delete().eq('sala',db.chatSala).eq('id',e.id);
       if(error)throw error;
       eventosEquipo=eventosEquipo.filter(x=>x.id!==e.id)}
@@ -1508,12 +2160,40 @@ function vistaCalendario(c){
   if(db.chatSala&&eventosSala!==db.chatSala){eventosSala=db.chatSala;
     cargarEventos(db.chatSala).then(()=>{if(view==='calendario')render()})
       .catch(e=>{console.warn('Agenda:',e?.message||e);
-        eventosEstado='No se pudo cargar la agenda pública de tu equipo.';
+        eventosEstado='No se pudo cargar la agenda de tu equipo.';
         if(view==='calendario')render()})}
+  if(db.chatSala&&miembrosSalaCodigo!==db.chatSala){miembrosSalaCodigo=db.chatSala;
+    cargarMiembros(db.chatSala).then(()=>{if(view==='calendario')render()})
+      .catch(e=>{console.warn('Equipo:',e?.message||e);if(view==='calendario')render()})}
   const hoyIso=hoy();
   if(!calDia)calDia=hoyIso;
   if(!calMes){const d=new Date(calDia+'T12:00:00');calMes=new Date(d.getFullYear(),d.getMonth(),1)}
-  const ts=activas(),eventos=eventosTodos();
+  const integrantesAgenda=(()=>{const lista=[...(miembrosSala||[])];
+      if(sessionUser&&!lista.some(m=>m.user_id===sessionUser.id))
+        lista.push({user_id:sessionUser.id,nombre:autorVisible()});
+      return lista.sort((a,b)=>(b.user_id===sessionUser?.id)-(a.user_id===sessionUser?.id)
+        ||(nombreVisibleMiembro(a,a.user_id===sessionUser?.id)||'').localeCompare(nombreVisibleMiembro(b,b.user_id===sessionUser?.id)||'','es'))})();
+  if(agendaFiltro!=='todas'&&db.chatSala&&miembrosCargados&&miembrosSalaCodigo===db.chatSala
+     &&!integrantesAgenda.some(m=>m.user_id===agendaFiltro))agendaFiltro='todas';
+  const miembroFiltro=integrantesAgenda.find(m=>m.user_id===agendaFiltro);
+  const nombreFiltro=miembroFiltro?nombreVisibleMiembro(miembroFiltro,miembroFiltro.user_id===sessionUser?.id):'';
+  const eventos=eventosTodos().filter(e=>agendaFiltro==='todas'||duenoEvento(e)===agendaFiltro);
+  const ts=activas().filter(t=>agendaFiltro==='todas'
+    ||(agendaFiltro===sessionUser?.id&&!t.compartido)
+    ||(!!nombreFiltro&&listaResponsables(t.r).some(r=>coincideNombre(r,nombreFiltro))));
+  const filtroAgenda=db.chatSala?el('div',{className:'card'},
+    el('b',{textContent:'Agenda de'}),
+    el('div',{className:'chips'},
+      (()=>{const b=btn('Todas',()=>{agendaFiltro='todas';render()},'chip');
+        b.setAttribute('aria-pressed',agendaFiltro==='todas');return b})(),
+      ...integrantesAgenda.map(m=>{const soyYo=m.user_id===sessionUser?.id;
+        const nombre=nombreVisibleMiembro(m,soyYo)||'Una integrante';
+        const b=btn(nombre+(soyYo?' (yo)':''),()=>{agendaFiltro=m.user_id;render()},'chip');
+        b.setAttribute('aria-pressed',agendaFiltro===m.user_id);
+        b.setAttribute('aria-label','Ver agenda de '+nombre);return b})),
+    el('p',{className:'mut',textContent:agendaFiltro==='todas'
+      ?'Ves las agendas de todo tu equipo. Públicos con detalle; privados solo como “Ocupado”.'
+      :'Ves la agenda de '+nombreFiltro+'. Públicos con detalle; privados solo como “Ocupado”.'})):null;
   const conFecha=ts.filter(t=>/^\d{4}-\d{2}-\d{2}$/.test(t.f||''));
   const porDia={},eventosPorDia={};
   for(const t of conFecha)(porDia[t.f]=porDia[t.f]||[]).push(t);
@@ -1528,7 +2208,7 @@ function vistaCalendario(c){
     const iso=isoDia(d),delDia=(porDia[iso]||[]).slice().sort(orden);
     const eventosDia=(eventosPorDia[iso]||[]).slice().sort(ordenEventos);
     const pendientes=delDia.filter(t=>t.e<3);
-    const puntos=[...eventosDia.map(e=>el('span',{className:'calPunto '+(e.privado?'eventoPrivado':'eventoEquipo')})),
+    const puntos=[...eventosDia.map(e=>el('span',{className:'calPunto '+(e.privado||e.ocupado?'eventoPrivado':'eventoEquipo')})),
       ...delDia.map(t=>el('span',{className:'calPunto'+(t.e===3?' hecha':iso<hoyIso?' vencida':iso===hoyIso?' hoyP':'')}))].slice(0,4);
     const total=delDia.length+eventosDia.length;
     const celda=btn('',()=>{calDia=iso;if(d.getMonth()!==calMes.getMonth())calMes=new Date(d.getFullYear(),d.getMonth(),1);render()},
@@ -1568,14 +2248,15 @@ function vistaCalendario(c){
       codigo.style.textTransform='uppercase';
       const msg=el('p',{className:'msg'});
       return el('div',{className:'card'},el('b',{textContent:'Agenda pública de tu equipo'}),
-        el('p',{className:'mut',textContent:'Entra con el código de tu sala para ver y crear los eventos públicos de tu equipo. Tus eventos privados ya funcionan sin sala: solo tú los ves.'}),
+        el('p',{className:'mut',textContent:'Entra con el código de tu sala para ver las agendas de tu equipo y crear eventos. Tus eventos privados ya funcionan sin sala; al entrar, tu equipo solo verá “Ocupado” con fecha y hora.'}),
         el('label',{},'Código de la sala',codigo),
         el('div',{className:'acts'},btn('Entrar a la sala',()=>entrarSala(codigo.value,msg),'pri'),
           btn('Crear código nuevo',()=>{codigo.value=generarCodigoSala();entrarSala(codigo.value,msg)})),msg)})();
   c.replaceChildren(
     el('h2',{textContent:'Calendario y agenda'}),
-    el('p',{className:'mut',textContent:'La agenda es pública para tu equipo: los eventos públicos los ven todas las integrantes de tu sala. Al crear o editar un evento puedes marcarlo privado y quedará solo en tu calendario personal.'}),
+    el('p',{className:'mut',textContent:'Todo tu equipo ve las agendas de la sala: eventos públicos con detalle y privados solo como “Ocupado” con fecha y hora. Filtra por integrante para ver la agenda de cada quien.'}),
     ...(salaCard?[salaCard]:[]),
+    ...(filtroAgenda?[filtroAgenda]:[]),
     ...(eventosEstado?[el('p',{className:'msg',textContent:eventosEstado})]:[]),
     el('div',{className:'calCab'},
       btn('‹',()=>moverMes(-1)),el('h3',{textContent:tituloMes}),btn('›',()=>moverMes(1)),
@@ -1585,7 +2266,7 @@ function vistaCalendario(c){
       ...celdas),
     el('div',{className:'calLeyenda'},
       el('span',{},el('span',{className:'calPunto eventoEquipo'}),'Evento del equipo'),
-      el('span',{},el('span',{className:'calPunto eventoPrivado'}),'Evento privado'),
+      el('span',{},el('span',{className:'calPunto eventoPrivado'}),'Ocupado / privado'),
       el('span',{},el('span',{className:'calPunto vencida'}),'Tarea vencida'),
       el('span',{},el('span',{className:'calPunto hoyP'}),'Tarea para hoy'),
       el('span',{},el('span',{className:'calPunto'}),'Tarea próxima'),
@@ -1614,7 +2295,7 @@ async function cargarCompartidos(sala){if(!sb||!sessionUser||!sala)return;
   compartidos=(data||[]).map(normalizarCompartido);compartidosSala=sala;compartidosCargados=true;
   compartidoEstado='En tiempo real ✓';
   if(db.modoTablero==='compartido'&&!compartidos.some(b=>b.id===db.actCompartido))db.modoTablero='personal'}
-function pintarSiAplica(){if(sessionUser&&!document.querySelector('dialog[open]')&&['inicio','proyectos','tableros','calendario','equipo'].includes(view))render()}
+function pintarSiAplica(){if(sessionUser&&!document.querySelector('dialog[open]')&&['inicio','proyectos','ventas','tableros','calendario','equipo'].includes(view))render()}
 function aplicarCompartidoRemoto(r){if(!r||r.sala!==db.chatSala)return;
   const i=compartidos.findIndex(b=>b.id===r.id);
   if(i>=0&&compartidosSucios.has(r.id)&&r.actualizada_por===sessionUser?.id){compartidos[i].actualizada_en=r.actualizada_en;return}
@@ -1847,6 +2528,30 @@ function conectarChat(sala){if(!sb||!sessionUser||!sala)return;
       p=>aplicarEventoRemoto(p.new,false))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_eventos',filter:'sala=eq.'+sala},
       p=>quitarEventoRemoto(p.old))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'equia_eventos_ocupados',filter:'sala=eq.'+sala},
+      p=>aplicarOcupadoRemoto(p.new))
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'equia_eventos_ocupados',filter:'sala=eq.'+sala},
+      p=>aplicarOcupadoRemoto(p.new))
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_eventos_ocupados',filter:'sala=eq.'+sala},
+      p=>quitarOcupadoRemoto(p.old))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'equia_ventas',filter:'sala=eq.'+sala},
+      p=>aplicarRegistroVentas('venta',p.new,true))
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'equia_ventas',filter:'sala=eq.'+sala},
+      p=>aplicarRegistroVentas('venta',p.new,false))
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_ventas',filter:'sala=eq.'+sala},
+      p=>quitarRegistroVentas('venta',p.old))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'equia_objetivos_ventas',filter:'sala=eq.'+sala},
+      p=>aplicarRegistroVentas('objetivo',p.new,true))
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'equia_objetivos_ventas',filter:'sala=eq.'+sala},
+      p=>aplicarRegistroVentas('objetivo',p.new,false))
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_objetivos_ventas',filter:'sala=eq.'+sala},
+      p=>quitarRegistroVentas('objetivo',p.old))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'equia_plan_trabajo',filter:'sala=eq.'+sala},
+      p=>aplicarRegistroVentas('accion',p.new,true))
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'equia_plan_trabajo',filter:'sala=eq.'+sala},
+      p=>aplicarRegistroVentas('accion',p.new,false))
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_plan_trabajo',filter:'sala=eq.'+sala},
+      p=>quitarRegistroVentas('accion',p.old))
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'equia_documentos',filter:'sala=eq.'+sala},
       p=>aplicarDocumentoRemoto(p.new))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_documentos',filter:'sala=eq.'+sala},
@@ -1875,7 +2580,7 @@ async function entrarSala(codigo,msg){const sala=normalizarSala(codigo);
     miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';
     comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';
     proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';
-    proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';
+    proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';
     conectarChat(sala);await cargarMensajes(sala);
     await cargarMiembros(sala).catch(e=>{console.warn('Equipo:',e?.message||e);miembrosEstado='No se pudieron cargar las integrantes de tu sala.'});
     await cargarCompartidos(sala).catch(e=>{console.warn('Tableros compartidos:',e?.message||e);compartidoEstado='No se pudieron cargar los tableros compartidos.'});
@@ -1884,6 +2589,7 @@ async function entrarSala(codigo,msg){const sala=normalizarSala(codigo);
     await cargarComentariosProyecto(sala).catch(e=>{console.warn('Comentarios de proyectos:',e?.message||e);proyectoComentariosEstado='No se pudieron cargar los comentarios de los proyectos.'});
     await cargarDocumentos(sala).catch(e=>{console.warn('Drive:',e?.message||e);documentosEstado='No se pudieron cargar los documentos.'});
     await cargarEventos(sala).catch(e=>{console.warn('Agenda:',e?.message||e);eventosEstado='No se pudo cargar la agenda pública de tu equipo.'});
+    await cargarVentas(sala).catch(e=>{console.warn('Ventas:',e?.message||e);ventasEstado='No se pudo cargar el reporte de ventas.'});
     render();
   }catch(e){console.warn('Chat:',e?.message||e);
     msg.textContent='No se pudo entrar a la sala. Revisa tu conexión e inténtalo otra vez.'}}
@@ -1939,7 +2645,7 @@ function vistaChat(c){const sala=db.chatSala;
           if(!confirm('¿Salir de la sala '+sala+'? Dejarás de ver sus mensajes.'))return;
           if(sb&&sessionUser)await sb.from('equia_chat_miembros').delete()
             .eq('sala',sala).eq('user_id',sessionUser.id);
-          desconectarChat();db.chatSala='';db.modoTablero='personal';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';chatMensajes=[];chatCargadaSala='';chatLecturas={};chatLecturasSala='';chatNoLeidos=0;chatBorrador='';comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';save();render()}))));
+          desconectarChat();db.chatSala='';db.modoTablero='personal';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';chatMensajes=[];chatCargadaSala='';chatLecturas={};chatLecturasSala='';chatNoLeidos=0;chatBorrador='';comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';save();render()}))));
   requestAnimationFrame(()=>{lista.scrollTop=lista.scrollHeight})}
 /* Drive del equipo: documentos compartidos solo con la sala */
 const DRIVE_BUCKET='equia-documentos',DRIVE_MAX=25*1024*1024;
@@ -2607,20 +3313,23 @@ function ubicarAsistente(){const ancho=Math.min(380,innerWidth-28);
 function abrirAsistente(){const p=asistentePanel;
   if(!p.hidden){cerrarAsistente();return}
   const irA=v=>()=>{cerrarAsistente();view=v;if(v==='chat')chatNoLeidos=0;render();scrollTo({top:0,behavior:'smooth'})};
-  const buscar=el('input',{type:'search',placeholder:'Busca proyecto, evento, tarea, tablero, nota, documento o integrante…',autocomplete:'off',enterkeyhint:'search','aria-label':'Buscar en EquIA'});
+  const buscar=el('input',{type:'search',placeholder:'Busca venta, objetivo, acción, proyecto, evento, tarea, tablero, nota, documento o integrante…',autocomplete:'off',enterkeyhint:'search','aria-label':'Buscar en EquIA'});
   const resultados=el('div',{'aria-live':'polite'});
   const norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   let primeraAccion=null;
   const pintar=()=>{const q=norm(buscar.value.trim());resultados.replaceChildren();primeraAccion=null;
-    if(!q){resultados.append(el('p',{className:'mut',textContent:'Escribe para buscar en tus proyectos, eventos, tareas, tableros, notas, Drive y equipo.'}));return}
+    if(!q){resultados.append(el('p',{className:'mut',textContent:'Escribe para buscar en tus ventas, objetivos, plan de trabajo, proyectos, eventos, tareas, tableros, notas, Drive y equipo.'}));return}
     const tareas=todas().filter(t=>norm(t.t+' '+t.r+' '+t.tablero+' '+E[t.e]).includes(q)).slice(0,8);
     const tableros=todosTableros().filter(b=>norm(b.nombre).includes(q)).slice(0,4);
     const proys=proyectos.filter(pr=>norm(pr.nombre+' '+pr.descripcion+' '+pr.estado).includes(q)).slice(0,4);
-    const eventos=eventosTodos().filter(e=>norm(e.titulo+' '+e.descripcion+' '+e.lugar+' '+fechaTxt(e.fecha)).includes(q)).slice(0,4);
+    const eventos=eventosTodos().filter(e=>norm(e.titulo+' '+(e.ocupado?(e.autor||'')+' ocupado':e.descripcion+' '+e.lugar)+' '+fechaTxt(e.fecha)).includes(q)).slice(0,4);
     const notas=(db.notas||[]).filter(n=>norm(n.titulo+' '+n.texto).includes(q)).slice(0,4);
     const docs=documentos.filter(d=>norm(d.nombre+' '+(d.autor||'')).includes(q)).slice(0,4);
+    const ventasQ=ventas.filter(v=>norm(v.app+' '+v.plan+' '+v.cliente+' '+v.persona+' '+v.estado+' '+fechaTxt(v.fecha)).includes(q)).slice(0,4);
+    const objetivosQ=objetivosVentas.filter(o=>norm((o.app||'todas las apps')+' '+(o.persona||'equipo')+' objetivo '+mesTxt(o.mes)).includes(q)).slice(0,4);
+    const accionesQ=planTrabajo.filter(a=>norm(a.titulo+' '+a.descripcion+' '+a.app+' '+a.responsables+' '+a.estado).includes(q)).slice(0,4);
     const gente=miembrosSala.filter(m=>norm((m.nombre||'')+' '+(m.correo||'')+' '+(m.puesto||'')).includes(q)).slice(0,4);
-    if(!tareas.length&&!tableros.length&&!proys.length&&!eventos.length&&!notas.length&&!docs.length&&!gente.length){
+    if(!tareas.length&&!tableros.length&&!proys.length&&!eventos.length&&!notas.length&&!docs.length&&!gente.length&&!ventasQ.length&&!objetivosQ.length&&!accionesQ.length){
       resultados.append(el('p',{className:'mut',textContent:'No encontré eso. Prueba con otra palabra.'}));return}
     const resultado=(titulo,detalle,accion)=>{const b=btn('',accion,'resultado');
       b.append(el('b',{textContent:titulo}),el('div',{},el('small',{textContent:detalle})));
@@ -2632,12 +3341,15 @@ function abrirAsistente(){const p=asistentePanel;
         cerrarAsistente();view='tableros';save();render();
         requestAnimationFrame(()=>document.getElementById(t.archivada?'archivadas':null)?.scrollIntoView({behavior:'smooth',block:'start'}))})),
       ...proys.map(pr=>{const a=avanceProyecto(pr);return resultado(pr.nombre,'Proyecto del equipo · '+pr.estado+' · '+a.hechas+' de '+a.total+' tareas hechas ('+a.pc+'%)',()=>{cerrarAsistente();view='proyectos';render();scrollTo({top:0,behavior:'smooth'})})}),
-      ...eventos.map(e=>resultado(e.titulo,(e.privado?'Evento privado · solo para mí':'Evento público del equipo')+' · '+fechaTxt(e.fecha)+' · '+horarioEvento(e)+(e.lugar?' · '+e.lugar:''),()=>{calDia=e.fecha;const f=new Date(e.fecha+'T12:00:00');calMes=new Date(f.getFullYear(),f.getMonth(),1);cerrarAsistente();view='calendario';render();scrollTo({top:0,behavior:'smooth'})})),
+      ...eventos.map(e=>resultado(e.ocupado?'Ocupado':e.titulo,(e.ocupado?'Espacio ocupado de '+(e.autor||'una integrante'):e.privado?'Evento privado · solo tú ves el detalle':'Evento público del equipo')+' · '+fechaTxt(e.fecha)+' · '+horarioEvento(e)+(!e.ocupado&&e.lugar?' · '+e.lugar:''),()=>{calDia=e.fecha;const f=new Date(e.fecha+'T12:00:00');calMes=new Date(f.getFullYear(),f.getMonth(),1);cerrarAsistente();view='calendario';render();scrollTo({top:0,behavior:'smooth'})})),
       ...tableros.map(b=>resultado(b.nombre,'Tablero'+(b.compartido?' compartido':'')+' · '+b.tareas.filter(t=>!t.archivada).length+' tareas en la lista'+(b.tareas.some(t=>t.archivada)?' · '+b.tareas.filter(t=>t.archivada).length+' archivadas':''),()=>{
         seleccionarTablero(b);cerrarAsistente();view='tableros';save();render();scrollTo({top:0,behavior:'smooth'})})),
       ...notas.map(n=>resultado(n.titulo||'Nota sin título','Nota · prioridad '+(n.prioridad||'Normal').toLowerCase()+(n.prioridad==='Alta'?' · en Inicio':''),()=>{cerrarAsistente();view='notas';render();scrollTo({top:0,behavior:'smooth'})})),
       ...docs.map(d=>resultado(d.nombre,'Drive · '+tamanoTxt(d.tamano)+' · '+(d.autor||'Una integrante'),()=>{
         documentosBusqueda=d.nombre;cerrarAsistente();view='documentos';render();scrollTo({top:0,behavior:'smooth'})})),
+      ...ventasQ.map(v=>resultado(v.app+(v.plan?' · '+v.plan:''),'Venta · '+dinero(v.monto*v.cantidad)+' · '+v.estado+' · '+fechaTxt(v.fecha)+(v.persona?' · '+v.persona:''),()=>{ventasMes=v.fecha.slice(0,7);cerrarAsistente();view='ventas';render();scrollTo({top:0,behavior:'smooth'})})),
+      ...objetivosQ.map(o=>resultado('Objetivo · '+(o.app||'Todas las apps'),'Objetivo · '+(o.persona||'Todo el equipo')+' · '+mesTxt(o.mes)+(o.meta_ventas?' · '+o.meta_ventas+' ventas':'')+(o.meta_monto?' · '+dinero(o.meta_monto):''),()=>{ventasMes=o.mes;cerrarAsistente();view='ventas';render();scrollTo({top:0,behavior:'smooth'})})),
+      ...accionesQ.map(a=>resultado(a.titulo,'Plan de trabajo · '+a.estado+(a.responsables?' · '+a.responsables:'')+(a.fecha_limite?' · '+fechaTxt(a.fecha_limite):''),()=>{cerrarAsistente();view='ventas';render();scrollTo({top:0,behavior:'smooth'})})),
       ...gente.map(m=>resultado(nombreVisibleMiembro(m,m.user_id===sessionUser?.id)||'Una integrante',
         'Equipo'+(m.puesto?' · '+m.puesto:''),()=>{cerrarAsistente();verPerfilMiembro(m)})))};
   buscar.oninput=pintar;
@@ -2649,12 +3361,13 @@ function abrirAsistente(){const p=asistentePanel;
     buscar,resultados,
     el('div',{className:'row'},btn('+ Tarea',()=>{cerrarAsistente();view='tableros';render();editarTarea()},'pri'),
       btn('+ Tablero',()=>{cerrarAsistente();view='tableros';render();nombreTablero()}),
-      btn('Inicio',irA('inicio')),btn('Proyectos',irA('proyectos')),btn('+ Proyecto',()=>{cerrarAsistente();view='proyectos';render();editarProyecto()}),btn('Tableros',irA('tableros')),
+      btn('Inicio',irA('inicio')),btn('Proyectos',irA('proyectos')),btn('+ Proyecto',()=>{cerrarAsistente();view='proyectos';render();editarProyecto()}),btn('Ventas',irA('ventas')),btn('+ Venta',()=>{cerrarAsistente();view='ventas';render();editarVenta()}),btn('+ Objetivo',()=>{cerrarAsistente();view='ventas';render();editarObjetivo()}),btn('+ Acción del plan',()=>{cerrarAsistente();view='ventas';render();editarAccion()}),btn('Tableros',irA('tableros')),
       btn('Chat del equipo',irA('chat')),btn('Calendario',irA('calendario')),btn('+ Evento',()=>{cerrarAsistente();view='calendario';render();editarEvento(null,calDia||hoy())}),btn('Notas',irA('notas')),btn('+ Nota',()=>{cerrarAsistente();view='notas';render();editarNota()}),
       btn('Drive',irA('documentos')),btn('Mi equipo',irA('equipo')),btn('Mi perfil',irA('perfil'))),
     el('details',{className:'card'},el('summary',{textContent:'¿Qué ve mi equipo de mis proyectos y tareas?'}),el('p',{textContent:'Los proyectos son del equipo: todo tu equipo de la sala ve cada proyecto, su avance y las tareas de sus tableros vinculados, en tiempo real. Tu espacio personal sigue privado: tus tableros personales y tus notas solo los ves tú.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo llevo mis ventas y objetivos?'}),el('p',{textContent:'En Ventas toca + Venta para registrar app, plan, monto en pesos, fecha, quién la vendió y clienta. Con + Objetivo pones la meta mensual por app, por persona o de todo el equipo, y el avance se calcula solo con tus ventas Pagadas. Ahí mismo ves gráficas por día, por app y por persona, y tu plan de trabajo con acciones, responsables, fechas y avance. Todo tu equipo de la sala lo ve en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde se guardan mis tableros?'}),el('p',{textContent:'Los personales, en tu cuenta en la nube; verás “Guardado en la nube ✓” arriba. Los compartidos y los proyectos se guardan para tu sala y todo tu equipo los edita en tiempo real.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Dónde veo mi agenda?'}),el('p',{textContent:'En Calendario: la agenda es pública para tu equipo y los eventos públicos los ven todas las integrantes de tu sala. Al crear o editar un evento con + Evento puedes marcarlo Privado, solo para mí, y quedará únicamente en tu calendario personal. También ves el mes completo, la agenda de cada día, próximas fechas, vencidas y tareas sin fecha.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Dónde veo mi agenda?'}),el('p',{textContent:'En Calendario: la agenda es pública para tu equipo y los eventos públicos los ven todas las integrantes de tu sala. Al crear o editar un evento con + Evento puedes marcarlo Privado: tú ves todo el detalle en tu calendario personal y tu equipo solo ve “Ocupado” con la fecha y la hora. Filtra por integrante para ver la agenda de cada quien o la de todas. También ves el mes completo, la agenda de cada día, próximas fechas, vencidas y tareas sin fecha.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo asigno una tarea?'}),el('p',{textContent:'Al crear o editar la tarea toca una o varias integrantes de tu equipo. Quienes entren a tu sala con tu código aparecen solas en Equipo con su nombre; si falta alguien sin cuenta, agrégala ahí mismo.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde quedan las tareas hechas?'}),el('p',{textContent:'Al marcar una tarea como Hecha se archiva: sale de la lista de tu tablero y queda en Tareas archivadas, abajo del tablero. Ahí tocas Ver archivadas y Restaurar para regresarla a la lista. Siguen contando para tu avance y tu productividad, y en tableros compartidos se refleja para todo tu equipo.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo comento en una tarea o en un proyecto?'}),el('p',{textContent:'Toca Comentarios en la tarea o en el proyecto, escribe y toca Comentar. En proyectos y tableros compartidos tu equipo lo ve en tiempo real; en tus tableros personales solo tú. El botón muestra cuántos comentarios lleva.'})),
@@ -2671,7 +3384,7 @@ function abrirAsistente(){const p=asistentePanel;
   /* Carga lo compartido para que la búsqueda encuentre todo aunque
      todavía no haya entrado a Chat, Tableros, Drive o Equipo. */
   if(db.chatSala){const sala=db.chatSala;
-    Promise.allSettled([cargarCompartidos(sala),cargarProyectos(sala),cargarEventos(sala),cargarDocumentos(sala),cargarMiembros(sala)])
+    Promise.allSettled([cargarCompartidos(sala),cargarProyectos(sala),cargarEventos(sala),cargarVentas(sala),cargarDocumentos(sala),cargarMiembros(sala)])
       .then(()=>{if(!p.hidden&&buscar.value.trim())pintar()})}
   if(matchMedia('(pointer:fine)').matches)buscar.focus()}
 
