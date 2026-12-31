@@ -262,6 +262,26 @@ dialog :where(form,div,label,span,p,article,section){min-width:0;max-width:100%}
 body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
 @media print{body>*{display:none!important}#reporteImprimible{display:block!important}}
 .ico-fino{width:1.1em;height:1.1em;display:inline-block;vertical-align:-.18em;flex:none}
+.tarjetasGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px;margin:12px 0}
+.tarjetaDiseno{padding:8px;text-align:left;white-space:normal;min-height:0}
+.tarjetaDiseno[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac),0 10px 24px var(--shadow)}
+.tarjetaVista{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:4/5;padding:24px 20px;text-align:center;color:#33251f;background:linear-gradient(155deg,var(--t1),var(--t2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),inset 0 0 0 10px rgba(255,255,255,.16),0 12px 28px var(--shadow)}
+.tarjetaVista:before,.tarjetaVista:after{content:"";position:absolute;width:150px;height:150px;border:1.5px solid rgba(122,78,48,.28);border-radius:50%}
+.tarjetaVista:before{left:-78px;top:-78px}.tarjetaVista:after{right:-82px;bottom:-82px}
+.tarjetaMotivo{width:82px;height:82px;margin:2px auto 8px;color:var(--t3);position:relative;z-index:1}
+.tarjetaMotivo svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tarjetaMotivo .suave{stroke:var(--t4)}
+.tarjetaVista h3{font-family:Fraunces,Georgia,serif;font-size:clamp(25px,6vw,38px);line-height:1.05;margin:8px 0;position:relative;z-index:1}
+.tarjetaVista p{position:relative;z-index:1;margin:8px auto;max-width:34ch;line-height:1.45;white-space:pre-wrap}
+.tarjetaFirma{position:relative;z-index:1;margin-top:16px;font-family:Caveat,"Segoe Print",cursive;font-size:27px;line-height:1.05}
+.tarjetaNegocio{position:relative;z-index:1;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.78}
+.tarjetaImagen{position:relative;z-index:1;width:76px;height:76px;object-fit:cover;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.tarjetaLogo{position:relative;z-index:1;max-width:130px;max-height:62px;object-fit:contain;margin:4px auto}
+.tarjetaGrande{max-width:520px;margin:12px auto}
+.contactoTarjeta{display:flex;gap:12px;align-items:flex-start}.contactoTarjeta .info{flex:1;min-width:0}.contactoTarjeta input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:none;margin-top:4px}
+.colaTarjeta{border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}
+.progresoTarjetas{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.progresoTarjetas i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac))}
+.etiquetaFecha{display:inline-block;border-radius:999px;padding:2px 10px;background:var(--soft);border:1px solid var(--softline);color:var(--softink);font-size:12px;font-weight:800}
 </style></head><body>
 <!-- AppIA: felicitación de festividad (día antes y día) -->
 <style>
@@ -418,7 +438,7 @@ const vistaParam=new URLSearchParams(location.search).get('vista');
    no viaje en registros del servidor. Solo da acceso a una reunión. */
 const tokenInvitada=(()=>{try{const t=new URLSearchParams(location.hash.slice(1)).get('reunion')||'';
   return /^[a-f0-9]{32,64}$/.test(t)?t:''}catch{return''}})();
-let sessionUser=null,authMode='registro',view=['inicio','proyectos','ventas','tableros','calendario','reuniones','notas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
+let sessionUser=null,authMode='registro',view=['inicio','proyectos','ventas','tableros','calendario','reuniones','notas','tarjetas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
 let chatLecturas={},chatLecturasSala='';
 let equipoAviso='';
@@ -438,6 +458,7 @@ let minutasEquipo=[],minutasSala='',minutasCargadas=false,minutasEstado='';
 let calSync=null,calSyncSala='',calSyncCargada=false,calSyncEstado='',calSyncEnlace='',calSyncTimer=null,calSyncIntentos=0;
 let ventas=[],objetivosVentas=[],planTrabajo=[],ventasSala='',ventasCargadas=false,ventasEstado='',ventasMes='',ventasFiltroApp='Todas',ventasFiltroPersona='Todas';
 let integraciones=[],integracionesSala='',integracionesEstado='',apiTokens=[],apiTokensEstado='';
+let tarjetasDiseno='cumpleanos-1',tarjetasSeleccion=new Set(),tarjetasCanal='whatsapp',tarjetasCampanaId='',tarjetasTitulo='',tarjetasMensaje='',tarjetasBusqueda='';
 /* Planes EquIA: precio mensual por equipo/sala, no por usuaria. */
 const PLANES_EQUIA={
  freelance:{nombre:'Freelance',limite:3,mensual:99,linkMensual:'https://mpago.la/1UJt1qD'},
@@ -446,10 +467,16 @@ const CORREOS_VITALICIOS=['erikaxingu@outlook.com','melissaruiz633@gmail.com'];
 let registroInicio='prueba',registroPlan='freelance';
 let planEquia=null,planCargado=false,planEstado='';
 const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
-const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},notificaciones:{chat:true,equipo:true,documentos:true,fechas:true},notas:[],eventosPrivados:[],tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
+const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},notificaciones:{chat:true,equipo:true,documentos:true,fechas:true},notas:[],eventosPrivados:[],tarjetas:{config:{remitente:'',negocio:'',firma:'',logo:'',foto:''},contactos:[],campanas:[]},tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
 let db=semilla();
 const valid=o=>o&&Array.isArray(o.tableros)&&o.tableros.length>0&&o.tableros.every(b=>b&&Array.isArray(b.tareas));
-function ensure(){if(!Array.isArray(db.equipo))db.equipo=[];db.equipo=[...new Map(db.equipo.flatMap(n=>String(n||'').split(/\s*(?:·|,|;|\/|&|\+|\s+-\s+|\s+y\s+)\s*/i)).map(n=>n.trim().replace(/\s+/g,' ')).filter(n=>n&&!/^(null|undefined)$/i.test(n)).map(n=>[n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),n])).values()];if(!db.perfil||typeof db.perfil!=='object')db.perfil={nombre:'',ciudad:''};if(db.perfil.foto!==undefined&&typeof db.perfil.foto!=='string')delete db.perfil.foto;if(typeof db.perfil.foto==='string'&&db.perfil.foto&&!db.perfil.foto.startsWith('data:image/'))delete db.perfil.foto;for(const[k,max]of[['puesto',80],['cumpleanos',10],['hobbies',160],['bebida',80],['snacks',160],['libro',120],['pelicula',120],['mascotas',160],['bio',240]]){if(db.perfil[k]!==undefined){if(typeof db.perfil[k]!=='string')delete db.perfil[k];else db.perfil[k]=db.perfil[k].trim().replace(/\s+/g,' ').slice(0,max)}}if(!db.uso||typeof db.uso!=='object'||!db.uso.dias||typeof db.uso.dias!=='object')db.uso={dias:{}};for(const[f,v]of Object.entries(db.uso.dias)){if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!v||typeof v!=='object')delete db.uso.dias[f];else{v.minutos=Math.max(0,Math.min(1440,+v.minutos||0));v.sesiones=Math.max(0,+v.sesiones||0)}}const corteUso=new Date(Date.now()-60*864e5).toISOString().slice(0,10);for(const f of Object.keys(db.uso.dias))if(f<corteUso)delete db.uso.dias[f];db.perfil.nombre=txtSeguro(db.perfil.nombre);db.perfil.ciudad=txtSeguro(db.perfil.ciudad);if(typeof db.tema!=='string')db.tema='';for(const b of db.tableros||[]){b.id=txtSeguro(b.id)||('b'+Math.random().toString(36).slice(2,10));b.nombre=txtSeguro(b.nombre,'Tablero sin nombre');b.tareas=(Array.isArray(b.tareas)?b.tareas:[]).map(sanearTarea).filter(Boolean)}for(const b of db.tableros||[])for(const t of b.tareas||[]){if(t.comentarios!==undefined){if(!Array.isArray(t.comentarios))delete t.comentarios;else{t.comentarios=t.comentarios.filter(c=>c&&typeof c.texto==='string'&&c.texto.trim()).map(c=>({id:String(c.id||''),user_id:typeof c.user_id==='string'?c.user_id:'',autor:String(c.autor||'').slice(0,120),texto:c.texto.trim().slice(0,1000),creada_en:typeof c.creada_en==='string'?c.creada_en:''})).slice(-200);if(!t.comentarios.length)delete t.comentarios}}}db.eventosPrivados=(Array.isArray(db.eventosPrivados)?db.eventosPrivados:[]).filter(e=>e&&typeof e==='object'&&txtSeguro(e.titulo)&&fechaSegura(e.fecha)).map(e=>({id:txtSeguro(e.id)||('ev'+Math.random().toString(36).slice(2,10)),titulo:txtSeguro(e.titulo).slice(0,120),descripcion:txtSeguro(e.descripcion).slice(0,600),fecha:fechaSegura(e.fecha),horaInicio:horaSegura(e.horaInicio),horaFin:horaSegura(e.horaFin),lugar:txtSeguro(e.lugar).slice(0,160),enlaceReunion:enlaceReunionSeguro(e.enlaceReunion),videoSala:tokenVideoSeguro(e.videoSala),invitadas:sanearInvitadas(e.invitadas),esReunion:e.esReunion===true,creada:typeof e.creada==='string'?e.creada:'',actualizada:typeof e.actualizada==='string'?e.actualizada:'',privado:true})).slice(0,1000);db.notas=(Array.isArray(db.notas)?db.notas:[]).filter(n=>n&&typeof n==='object'&&(txtSeguro(n.titulo)||txtSeguro(n.texto))).map(n=>({id:txtSeguro(n.id)||('n'+Math.random().toString(36).slice(2,10)),titulo:txtSeguro(n.titulo).slice(0,80),texto:txtSeguro(n.texto).slice(0,2000),color:['amarillo','rosa','pistacho','lila','durazno','celeste'].includes(n.color)?n.color:'amarillo',prioridad:['Alta','Normal','Baja'].includes(n.prioridad)?n.prioridad:(n.pegada===true?'Alta':'Normal'),creada:typeof n.creada==='string'?n.creada:'',actualizada:typeof n.actualizada==='string'?n.actualizada:''})).slice(0,500);if(typeof db.chatSala!=='string')db.chatSala='';if(!db.notificaciones||typeof db.notificaciones!=='object')db.notificaciones={chat:true,equipo:true,documentos:true,fechas:true};for(const k of['chat','equipo','documentos','fechas'])if(typeof db.notificaciones[k]!=='boolean')db.notificaciones[k]=true;if(!['personal','compartido'].includes(db.modoTablero))db.modoTablero='personal';if(typeof db.actCompartido!=='string')db.actCompartido='';if(!db.tableros.some(b=>b.id===db.act))db.act=db.tableros[0].id}
+function ensure(){if(!Array.isArray(db.equipo))db.equipo=[];db.equipo=[...new Map(db.equipo.flatMap(n=>String(n||'').split(/\s*(?:·|,|;|\/|&|\+|\s+-\s+|\s+y\s+)\s*/i)).map(n=>n.trim().replace(/\s+/g,' ')).filter(n=>n&&!/^(null|undefined)$/i.test(n)).map(n=>[n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),n])).values()];if(!db.perfil||typeof db.perfil!=='object')db.perfil={nombre:'',ciudad:''};if(db.perfil.foto!==undefined&&typeof db.perfil.foto!=='string')delete db.perfil.foto;if(typeof db.perfil.foto==='string'&&db.perfil.foto&&!db.perfil.foto.startsWith('data:image/'))delete db.perfil.foto;for(const[k,max]of[['puesto',80],['cumpleanos',10],['hobbies',160],['bebida',80],['snacks',160],['libro',120],['pelicula',120],['mascotas',160],['bio',240]]){if(db.perfil[k]!==undefined){if(typeof db.perfil[k]!=='string')delete db.perfil[k];else db.perfil[k]=db.perfil[k].trim().replace(/\s+/g,' ').slice(0,max)}}if(!db.uso||typeof db.uso!=='object'||!db.uso.dias||typeof db.uso.dias!=='object')db.uso={dias:{}};for(const[f,v]of Object.entries(db.uso.dias)){if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!v||typeof v!=='object')delete db.uso.dias[f];else{v.minutos=Math.max(0,Math.min(1440,+v.minutos||0));v.sesiones=Math.max(0,+v.sesiones||0)}}const corteUso=new Date(Date.now()-60*864e5).toISOString().slice(0,10);for(const f of Object.keys(db.uso.dias))if(f<corteUso)delete db.uso.dias[f];db.perfil.nombre=txtSeguro(db.perfil.nombre);db.perfil.ciudad=txtSeguro(db.perfil.ciudad);if(typeof db.tema!=='string')db.tema='';for(const b of db.tableros||[]){b.id=txtSeguro(b.id)||('b'+Math.random().toString(36).slice(2,10));b.nombre=txtSeguro(b.nombre,'Tablero sin nombre');b.tareas=(Array.isArray(b.tareas)?b.tareas:[]).map(sanearTarea).filter(Boolean)}for(const b of db.tableros||[])for(const t of b.tareas||[]){if(t.comentarios!==undefined){if(!Array.isArray(t.comentarios))delete t.comentarios;else{t.comentarios=t.comentarios.filter(c=>c&&typeof c.texto==='string'&&c.texto.trim()).map(c=>({id:String(c.id||''),user_id:typeof c.user_id==='string'?c.user_id:'',autor:String(c.autor||'').slice(0,120),texto:c.texto.trim().slice(0,1000),creada_en:typeof c.creada_en==='string'?c.creada_en:''})).slice(-200);if(!t.comentarios.length)delete t.comentarios}}}db.eventosPrivados=(Array.isArray(db.eventosPrivados)?db.eventosPrivados:[]).filter(e=>e&&typeof e==='object'&&txtSeguro(e.titulo)&&fechaSegura(e.fecha)).map(e=>({id:txtSeguro(e.id)||('ev'+Math.random().toString(36).slice(2,10)),titulo:txtSeguro(e.titulo).slice(0,120),descripcion:txtSeguro(e.descripcion).slice(0,600),fecha:fechaSegura(e.fecha),horaInicio:horaSegura(e.horaInicio),horaFin:horaSegura(e.horaFin),lugar:txtSeguro(e.lugar).slice(0,160),enlaceReunion:enlaceReunionSeguro(e.enlaceReunion),videoSala:tokenVideoSeguro(e.videoSala),invitadas:sanearInvitadas(e.invitadas),esReunion:e.esReunion===true,creada:typeof e.creada==='string'?e.creada:'',actualizada:typeof e.actualizada==='string'?e.actualizada:'',privado:true})).slice(0,1000);db.notas=(Array.isArray(db.notas)?db.notas:[]).filter(n=>n&&typeof n==='object'&&(txtSeguro(n.titulo)||txtSeguro(n.texto))).map(n=>({id:txtSeguro(n.id)||('n'+Math.random().toString(36).slice(2,10)),titulo:txtSeguro(n.titulo).slice(0,80),texto:txtSeguro(n.texto).slice(0,2000),color:['amarillo','rosa','pistacho','lila','durazno','celeste'].includes(n.color)?n.color:'amarillo',prioridad:['Alta','Normal','Baja'].includes(n.prioridad)?n.prioridad:(n.pegada===true?'Alta':'Normal'),creada:typeof n.creada==='string'?n.creada:'',actualizada:typeof n.actualizada==='string'?n.actualizada:''})).slice(0,500);db.tarjetas=(db.tarjetas&&typeof db.tarjetas==='object')?db.tarjetas:{};
+db.tarjetas.config=(db.tarjetas.config&&typeof db.tarjetas.config==='object')?db.tarjetas.config:{};
+for(const[k,max]of[['remitente',100],['negocio',100],['firma',140]])db.tarjetas.config[k]=txtSeguro(db.tarjetas.config[k]).trim().slice(0,max);
+for(const k of['logo','foto']){const v=db.tarjetas.config[k];db.tarjetas.config[k]=(typeof v==='string'&&v.startsWith('data:image/')&&v.length<700000)?v:''}
+db.tarjetas.contactos=(Array.isArray(db.tarjetas.contactos)?db.tarjetas.contactos:[]).filter(x=>x&&typeof x==='object'&&txtSeguro(x.nombre)).map(x=>({id:txtSeguro(x.id)||('ct'+Math.random().toString(36).slice(2,10)),nombre:txtSeguro(x.nombre).trim().slice(0,120),tipo:['equipo','clienta','otra'].includes(x.tipo)?x.tipo:'clienta',telefono:txtSeguro(x.telefono).replace(/[^+0-9]/g,'').slice(0,20),correo:txtSeguro(x.correo).trim().toLowerCase().slice(0,160),cumpleanos:fechaSegura(x.cumpleanos),aniversario:fechaSegura(x.aniversario),nota:txtSeguro(x.nota).trim().slice(0,240),foto:(typeof x.foto==='string'&&x.foto.startsWith('data:image/')&&x.foto.length<300000)?x.foto:'',origen:txtSeguro(x.origen).slice(0,40)})).slice(0,1000);
+db.tarjetas.campanas=(Array.isArray(db.tarjetas.campanas)?db.tarjetas.campanas:[]).filter(x=>x&&typeof x==='object').map(x=>({id:txtSeguro(x.id)||('cp'+Math.random().toString(36).slice(2,10)),diseno:txtSeguro(x.diseno).slice(0,60),categoria:txtSeguro(x.categoria).slice(0,60),titulo:txtSeguro(x.titulo).slice(0,180),mensaje:txtSeguro(x.mensaje).slice(0,1600),canal:['whatsapp','correo'].includes(x.canal)?x.canal:'whatsapp',programada:typeof x.programada==='string'?x.programada.slice(0,30):'',creada:typeof x.creada==='string'?x.creada:'',config:(x.config&&typeof x.config==='object')?{remitente:txtSeguro(x.config.remitente).slice(0,100),negocio:txtSeguro(x.config.negocio).slice(0,100),firma:txtSeguro(x.config.firma).slice(0,140),logo:(typeof x.config.logo==='string'&&x.config.logo.startsWith('data:image/')&&x.config.logo.length<700000)?x.config.logo:'',foto:(typeof x.config.foto==='string'&&x.config.foto.startsWith('data:image/')&&x.config.foto.length<700000)?x.config.foto:''}:{remitente:'',negocio:'',firma:'',logo:'',foto:''},destinatarias:(Array.isArray(x.destinatarias)?x.destinatarias:[]).filter(d=>d&&typeof d==='object'&&txtSeguro(d.nombre)).map(d=>({id:txtSeguro(d.id)||('dt'+Math.random().toString(36).slice(2,10)),contactoId:txtSeguro(d.contactoId).slice(0,80),nombre:txtSeguro(d.nombre).trim().slice(0,120),tipo:txtSeguro(d.tipo).slice(0,30),telefono:txtSeguro(d.telefono).replace(/[^+0-9]/g,'').slice(0,20),correo:txtSeguro(d.correo).trim().toLowerCase().slice(0,160),estado:['pendiente','abierta','enviada','omitida'].includes(d.estado)?d.estado:'pendiente',enviadaEn:typeof d.enviadaEn==='string'?d.enviadaEn:''})).slice(0,1000)})).slice(0,200);
+if(typeof db.chatSala!=='string')db.chatSala='';if(!db.notificaciones||typeof db.notificaciones!=='object')db.notificaciones={chat:true,equipo:true,documentos:true,fechas:true};for(const k of['chat','equipo','documentos','fechas'])if(typeof db.notificaciones[k]!=='boolean')db.notificaciones[k]=true;if(!['personal','compartido'].includes(db.modoTablero))db.modoTablero='personal';if(typeof db.actCompartido!=='string')db.actCompartido='';if(!db.tableros.some(b=>b.id===db.act))db.act=db.tableros[0].id}
 const todosTableros=()=>[...db.tableros,...compartidos];
 const board=()=>db.modoTablero==='compartido'?(compartidos.find(b=>b.id===db.actCompartido)||db.tableros.find(b=>b.id===db.act)||db.tableros[0]):(db.tableros.find(b=>b.id===db.act)||db.tableros[0]);
 const todas=()=>todosTableros().flatMap(b=>b.tareas.map(t=>({...t,tablero:b.nombre,tableroId:b.id,compartido:!!b.compartido})));
@@ -518,6 +545,7 @@ proyectos:'<svg viewBox="0 0 64 64"><path d="M10 54V12"/><path d="M10 14h30l-7 9
 ventas:'<svg viewBox="0 0 64 64"><path d="M10 54h44"/><path d="M14 44l10-12 8 7 14-20" class="bl"/><path d="M38 19h8v8" class="bl"/><path d="M18 54V40M30 54V34M42 54V27" class="pi"/></svg>',
 reuniones:'<svg viewBox="0 0 64 64"><rect x="8" y="18" width="34" height="28" rx="7"/><path d="M42 28l14-8v24l-14-8" class="bl"/><circle cx="25" cy="32" r="6" class="pi"/></svg>',
 notas:'<svg viewBox="0 0 64 64"><path d="M14 8h36v30L36 52H14z" class="pif"/><path d="M50 38H36v14"/><path d="M22 22h20M22 31h14" class="bl"/></svg>',
+tarjetas:'<svg viewBox="0 0 64 64"><rect x="10" y="14" width="38" height="42" rx="6"/><path d="M18 24h22M18 33h16" class="pi"/><path d="M42 45c7-6 12-3 12 2 0 6-7 9-12 13-5-4-12-7-12-13 0-5 5-8 12-2z" class="bl"/></svg>',
 notificaciones:'<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4c8 2 12 8 12 18l3 12H13l3-12c0-10 4-16 12-18a4 4 0 0 1 4-4z"/><path d="M26 50a6 6 0 0 0 12 0" class="bl"/></svg>'};
 
 /* Capturas de la app real en la landing: mini pantallas fieles a cada
@@ -575,6 +603,9 @@ notas:`<div class="capCab"><b>Notas</b><span class="capBtn">+ Nota</span></div>
 <div class="capNota">Idea: video con el equipo<small>Normal · solo en Notas</small></div>
 <div class="capNota">Pedir cotización de diseño<small>Normal · solo en Notas</small></div>
 <div class="capNota">Revisar precios el viernes<small>Baja · solo en Notas</small></div></div>`,
+tarjetas:`<div class="capCab"><b>Tarjetas</b><span class="capBtn">Crear envío</span></div>
+<div class="capCard" style="text-align:center;background:linear-gradient(145deg,#fff4f6,#ffe0e8)"><b style="font-family:Fraunces,Georgia,serif;font-size:24px">Feliz cumpleaños, Sofía</b><div class="capMut">Que este año te abrace con salud, amor y proyectos hermosos.</div><div class="capChips" style="justify-content:center"><span class="capPill rosa">WhatsApp</span><span class="capPill">Correo</span><span class="capPill verde">Programada</span></div></div>
+<div class="capCard capFila"><span><b>Navidad · 24 clientas</b><br><span class="capMut">Cola uno por uno · 18 enviadas</span></span><b>75%</b></div>`,
 notificaciones:`<div class="capCab"><b>Notificaciones</b><span class="capPill verde">Activadas</span></div>
 <div class="capCard"><div class="capFila"><b>EquIA · Chat del equipo</b><span class="capMut">ahora</span></div><div>Sofía: Ya quedó la presentación de ventas.</div></div>
 <div class="capCard"><div class="capFila"><b>EquIA · Tarea para hoy</b><span class="capMut">9:00</span></div><div>Definir precios de enero vence hoy.</div></div>
@@ -595,6 +626,7 @@ const FEATURES=[
 ['chat','Chat del equipo','Habla con tu equipo en tiempo real, con aviso de mensajes nuevos y palomitas de entregado y visto.'],
 ['documentos','Drive del equipo','Sube PDF, ZIP y documentos para que tu sala los descargue cuando los necesite.'],
 ['notas','Notas y recordatorios','Crea notas por prioridad: las de prioridad Alta aparecen en tu Inicio como post-it; las normales y bajas viven solo en Notas.'],
+['tarjetas','Tarjetas para tu equipo y clientas','Tarjetas prediseñadas de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo y San Valentín. Personalízalas con tu nombre, negocio, logo o foto; elige contactos, programa la fecha y envía por WhatsApp o correo en una cola uno por uno, con historial.'],
 ['notificaciones','Notificaciones','Avisos del chat, documentos, tu equipo y tus tareas vencidas o para hoy.'],
 ['nube','Respaldo en la nube','Tus tableros se guardan en tu cuenta y te acompañan en tus dispositivos.']];
 $('#features').replaceChildren(...FEATURES.map(([i,t,d])=>{
@@ -622,7 +654,7 @@ $('#temaBtn').onclick=()=>{const d=$('#dlgTema');d.replaceChildren(el('h3',{text
 const LEGAL={
 privacidad:['Aviso de Privacidad',[
 ['1. Responsable','AppIA es responsable del tratamiento de tus datos personales en EquIA. Para cualquier asunto de privacidad escríbenos con el botón de Soporte dentro de la app o en esta página.'],
-['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, tus notas personales y tus tableros personales (solo tú los ves; nunca se comparten con tu sala), tu nombre, tu correo, tu foto de perfil si decides subirla y los datos de perfil que decidas compartir (puesto, fecha de cumpleaños, hobbies, bebida y snacks favoritos, libro y película favoritos, mascotas y bio corta), visibles para las integrantes de tu sala, los mensajes que escribes en el chat de tu equipo y si fueron entregados o vistos por tu sala, los comentarios que escribes en las tareas y en los proyectos (en proyectos y tableros compartidos los ve tu sala; en tus tableros personales solo tú), los proyectos de tu equipo (nombre, descripción, estado, fechas y tableros vinculados), los eventos públicos de la agenda de tu equipo (título, descripción, fecha, hora, lugar, enlace de reunión de Meet, Zoom o Teams, invitadas de tu equipo y minuta con transcripción y acuerdos si los capturas, visibles para tu sala; el audio y video de la videollamada dentro de EquIA viajan directo entre dispositivos y no se graban en EquIA, salvo la transcripción que tú guardes con consentimiento; si invitas clientes con enlace, la invitada entra sin cuenta solo a esa videollamada con el nombre que escriba, el enlace vence en la fecha que elijas y puedes revocarlo, y no accede a tu equipo, tu chat, tus documentos ni tus datos), el reporte de ventas de tu equipo (ventas por app, plan, monto, fecha, quién la vendió, clienta y canal si los capturas, objetivos mensuales y acciones del plan de trabajo con responsables y fechas, visibles y editables para tu sala) y tus eventos privados (el detalle solo lo ves tú y se guarda en tu cuenta; con tu sala solo se comparte un bloque “Ocupado” con tu nombre, la fecha y la hora, sin título, descripción, lugar, enlace de reunión ni invitadas), los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo, las fechas en que marcas tus tareas como hechas y tu uso de la app (días activa, sesiones y minutos, visible para tu sala en tu calificación de productividad)); si una administradora conecta integraciones, los resúmenes de ventas, proyectos, reuniones, documentos o minutas que elija se enviarán al webhook de Slack, Zapier, Make o servicio que configure, y los tokens de API se guardan solo como huella cifrada; si activas la sincronización con el calendario de tu teléfono, un enlace privado de suscripción iCal (guardamos solo su huella cifrada, no el enlace) para mostrar en tu calendario los eventos, reuniones y tareas que elijas; quien tenga ese enlace podrá ver ese calendario hasta que lo revoques o regeneres; tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
+['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, tus notas personales y tus tableros personales (solo tú los ves; nunca se comparten con tu sala), tu nombre, tu correo, tu foto de perfil si decides subirla y los datos de perfil que decidas compartir (puesto, fecha de cumpleaños, hobbies, bebida y snacks favoritos, libro y película favoritos, mascotas y bio corta), visibles para las integrantes de tu sala, los mensajes que escribes en el chat de tu equipo y si fueron entregados o vistos por tu sala, los comentarios que escribes en las tareas y en los proyectos (en proyectos y tableros compartidos los ve tu sala; en tus tableros personales solo tú), los proyectos de tu equipo (nombre, descripción, estado, fechas y tableros vinculados), los eventos públicos de la agenda de tu equipo (título, descripción, fecha, hora, lugar, enlace de reunión de Meet, Zoom o Teams, invitadas de tu equipo y minuta con transcripción y acuerdos si los capturas, visibles para tu sala; el audio y video de la videollamada dentro de EquIA viajan directo entre dispositivos y no se graban en EquIA, salvo la transcripción que tú guardes con consentimiento; si invitas clientes con enlace, la invitada entra sin cuenta solo a esa videollamada con el nombre que escriba, el enlace vence en la fecha que elijas y puedes revocarlo, y no accede a tu equipo, tu chat, tus documentos ni tus datos), el reporte de ventas de tu equipo (ventas por app, plan, monto, fecha, quién la vendió, clienta y canal si los capturas, objetivos mensuales y acciones del plan de trabajo con responsables y fechas, visibles y editables para tu sala) y tus eventos privados (el detalle solo lo ves tú y se guarda en tu cuenta; con tu sala solo se comparte un bloque “Ocupado” con tu nombre, la fecha y la hora, sin título, descripción, lugar, enlace de reunión ni invitadas), los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo, las fechas en que marcas tus tareas como hechas y tu uso de la app (días activa, sesiones y minutos, visible para tu sala en tu calificación de productividad)); si una administradora conecta integraciones, los resúmenes de ventas, proyectos, reuniones, documentos o minutas que elija se enviarán al webhook de Slack, Zapier, Make o servicio que configure, y los tokens de API se guardan solo como huella cifrada; si activas la sincronización con el calendario de tu teléfono, un enlace privado de suscripción iCal (guardamos solo su huella cifrada, no el enlace) para mostrar en tu calendario los eventos, reuniones y tareas que elijas; quien tenga ese enlace podrá ver ese calendario hasta que lo revoques o regeneres; tus contactos, tarjetas, envíos programados e historial de tarjetas que captures en tu cuenta; tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
 ['3. Para qué los usamos','Para crear y proteger tu cuenta, guardar y sincronizar tus tableros en la nube, mostrarte tu información en tus dispositivos, darte soporte, enviarte los avisos que actives en tu Perfil (chat, documentos, equipo y tareas), calcular la calificación de productividad tuya y de tu sala con tus tareas hechas en tiempo y forma y tu uso de la app, y mejorar EquIA. EquIA es libre de publicidad: no vendemos tus datos ni los usamos para anuncios. Tratamos tu correo y el plan contratado para activar tu acceso.'],
 ['4. Proveedores','Usamos proveedores de infraestructura y autenticación que tratan los datos solo para prestarnos el servicio, con medidas de seguridad razonables.'],
 ['5. Tu información es tuya','Puedes descargar tu respaldo desde tu Perfil cuando quieras.'],
@@ -630,7 +662,7 @@ privacidad:['Aviso de Privacidad',[
 ['7. Cambios','Si este aviso cambia, lo publicaremos en esta misma página.']]],
 terminos:['Términos y Condiciones',[
 ['1. El servicio','EquIA es una aplicación de AppIA para organizar proyectos y equipos con tableros y tareas. Al crear tu cuenta aceptas estos términos y el Aviso de Privacidad.'],
-['2. Planes, prueba y pagos','EquIA ofrece 7 días de prueba gratuita para equipos nuevos. Freelance cuesta $99 MXN al mes, para una sala de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes, para una sala de hasta 10 usuarias. El precio es mensual por equipo, no por usuaria. El pago se realiza mediante Mercado Pago con el correo de la cuenta que contrata; la activación se refleja en esa cuenta y en su sala. Si el plan vence, el acceso del equipo puede pausarse hasta renovar, sin borrar su información. EquIA no muestra publicidad.'],
+['2. Planes, prueba y pagos','EquIA ofrece 7 días de prueba gratuita para equipos nuevos. Freelance cuesta $99 MXN al mes, para una sala de hasta 3 usuarias. Emprendedora cuesta $299 MXN al mes, para una sala de hasta 10 usuarias. El precio es mensual por equipo, no por usuaria. El pago se realiza mediante Mercado Pago con el correo de la cuenta que contrata; la activación se refleja en esa cuenta y en su sala. Si el plan vence, el acceso del equipo puede pausarse hasta renovar, sin borrar su información. EquIA no muestra publicidad. Las tarjetas y mensajes masivos se preparan en cola uno por uno para WhatsApp o correo; tú confirmas cada envío y eres responsable de tener permiso para contactar a cada persona.'],
 ['3. Tu cuenta','Eres responsable de tu contraseña y de la actividad en tu cuenta. Avísanos a Soporte si detectas un acceso no autorizado.'],
 ['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu rol en la sala (administradora, editora o lectora) determina si puedes gestionar roles e integraciones, editar o solo ver. Tu nombre, tu correo, tu foto de perfil si la subes y los datos de perfil que compartas (puesto, fecha de cumpleaños, hobbies, favoritos, mascotas y bio corta), los mensajes del chat, los comentarios en proyectos y en tareas de tableros compartidos, los proyectos del equipo y las tareas de sus tableros vinculados, los eventos públicos de la agenda, el reporte de ventas con sus objetivos y el plan de trabajo, los tableros compartidos, los documentos del Drive y tu calificación de productividad (con tu uso de la app) los pueden ver las integrantes de tu sala, y los proyectos y los tableros compartidos también los pueden editar. Tus tableros personales y tus notas son privados y no se comparten, y de tus eventos privados tu sala solo ve un bloque “Ocupado” con tu nombre, la fecha y la hora, nunca el título, la descripción, el lugar, el enlace de reunión ni las invitadas: comparte el código de la sala solo con tu equipo; el enlace para clientes solo abre esa videollamada, vence y se puede revocar, y quien lo tenga puede entrar a esa reunión hasta que venza o lo revoques, así que compártelo solo con quien invitas, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo. Si creas tu enlace privado de suscripción iCal, guárdalo como una contraseña: quien lo tenga verá los eventos, reuniones y tareas que elegiste hasta que lo revoques o regeneres; Apple y Google deciden cada cuánto actualizan ese calendario, por lo que un cambio puede tardar horas en verse en tu teléfono.'],
 ['5. Uso correcto','No uses EquIA para actividades ilícitas, para dañar a terceros ni para intentar vulnerar la seguridad del servicio.'],
@@ -1252,7 +1284,7 @@ function tarjetaProductividad(nombre,uid,enModal){const p=calcularProductividad(
       ' minutos en EquIA esta semana. Hecha tarde vale la mitad.'}))}
 
 /* Vistas */
-const NAV=[['inicio','Inicio'],['proyectos','Proyectos'],['ventas','Ventas'],['tableros','Tableros'],['calendario','Calendario'],['reuniones','Reuniones'],['notas','Notas'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
+const NAV=[['inicio','Inicio'],['proyectos','Proyectos'],['ventas','Ventas'],['tableros','Tableros'],['calendario','Calendario'],['reuniones','Reuniones'],['notas','Notas'],['tarjetas','Tarjetas'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
 function renderNav(){$('#nav').replaceChildren(...NAV.map(([v,n])=>{
   const b=btn('',()=>{view=v;render()});const i=el('span',{className:'ico'});i.innerHTML=ico[v==='calendario'?'fechas':v];
   b.append(i,el('span',{textContent:n}));
@@ -1272,6 +1304,7 @@ function render(){renderNav();const c=$('#vista');
   if(view==='calendario')return vistaCalendario(c);
   if(view==='reuniones')return vistaReuniones(c);
   if(view==='notas')return vistaNotas(c);
+  if(view==='tarjetas')return vistaTarjetas(c);
   if(view==='chat')return vistaChat(c);
   if(view==='documentos')return vistaDocumentos(c);
   if(view==='equipo')return vistaEquipo(c);
@@ -1307,8 +1340,8 @@ function vistaInicio(c){const ts=todas(),hechas=ts.filter(t=>t.e===3).length;
     tarjetaProductividad(db.perfil.nombre||sessionUser?.email,sessionUser?.id),
     ...seccionProyectosInicio(),
     ...seccionVentasInicio(),
-    ...seccionAgendaInicio(),
-    el('div',{className:'row'},btn('Proyectos',()=>{view='proyectos';render()},'pri'),btn('Ventas',()=>{view='ventas';render()}),btn('+ Venta',()=>editarVenta()),btn('Ir a mis tableros',()=>{view='tableros';render()}),btn('+ Tarea',()=>editarTarea(),'pri'),btn('+ Nota',()=>editarNota()),btn('Calendario',()=>{view='calendario';render()}),btn('Reuniones',()=>{view='reuniones';render()}),btn('+ Evento',()=>editarEvento(null,hoy())),btn('+ Reunión',()=>editarEvento(null,hoy(),{reunion:true,volver:'reuniones'})),btn('Drive del equipo',()=>{view='documentos';render()})),
+    ...seccionAgendaInicio(),...seccionTarjetasInicio(),
+    el('div',{className:'row'},btn('Proyectos',()=>{view='proyectos';render()},'pri'),btn('Ventas',()=>{view='ventas';render()}),btn('+ Venta',()=>editarVenta()),btn('Ir a mis tableros',()=>{view='tableros';render()}),btn('+ Tarea',()=>editarTarea(),'pri'),btn('+ Nota',()=>editarNota()),btn('Calendario',()=>{view='calendario';render()}),btn('Reuniones',()=>{view='reuniones';render()}),btn('+ Evento',()=>editarEvento(null,hoy())),btn('+ Reunión',()=>editarEvento(null,hoy(),{reunion:true,volver:'reuniones'})),btn('Tarjetas',()=>{view='tarjetas';render()}),btn('Drive del equipo',()=>{view='documentos';render()})),
     ...(inicioFiltro!==null
       ?[el('div',{className:'row',id:'inicioFiltro'},
           el('h3',{textContent:'Tareas '+nombreFiltro.toLowerCase()+' ('+filtradas.length+')'}),
@@ -1385,6 +1418,436 @@ function editarNota(nota){const x=nota||{titulo:'',texto:'',color:'amarillo',pri
     el('div',{className:'acts'},btn(nota?'Guardar cambios':'Guardar nota',guardar,'pri'),
       btn('Cancelar',()=>d.close())));
   d.showModal();(nota?texto:titulo).focus()}
+
+/* Tarjetas: diseños prediseñados, contactos, cola de envío uno por
+   uno por WhatsApp/correo, programación e historial. Viven en el
+   respaldo de la cuenta (nube), sin SQL nuevo. WhatsApp y el correo
+   no permiten envío masivo silencioso desde una web: EquIA prepara
+   cada mensaje personalizado y la usuaria confirma cada envío. */
+const MOTIVOS_TARJETA={
+ cumpleanos:'<svg viewBox="0 0 100 100"><path d="M24 78h52M28 78V58h44v20M28 66c6 5 10-5 16 0s10-5 16 0 8 3 12 0"/><path class="suave" d="M38 58V44M50 58V40M62 58V44"/><path d="M38 36c-5-6 5-8 0-14M50 32c-5-6 5-8 0-14M62 36c-5-6 5-8 0-14"/></svg>',
+ aniversario:'<svg viewBox="0 0 100 100"><circle cx="39" cy="58" r="22"/><circle cx="62" cy="58" r="22" class="suave"/><path d="M50 18l7 10-7 8-7-8zM43 28h14M50 18v18"/></svg>',
+ bienvenida:'<svg viewBox="0 0 100 100"><path d="M18 82V42l32-24 32 24v40"/><path class="suave" d="M36 82V58h28v24"/><path d="M50 48c6-7 16-2 16 5 0 8-9 11-16 17-7-6-16-9-16-17 0-7 10-12 16-5z"/></svg>',
+ navidad:'<svg viewBox="0 0 100 100"><path d="M50 12l18 24H59l20 25H21l20-25h-9z"/><path class="suave" d="M50 61v18M38 86h24"/><path d="M50 5v10M44 10h12"/><circle cx="42" cy="48" r="3"/><circle cx="59" cy="55" r="3"/></svg>',
+ anonuevo:'<svg viewBox="0 0 100 100"><path d="M34 16h22l-3 28a8 8 0 0 1-16 0zM45 52v26M34 84h22"/><path class="suave" d="M58 22h22l-3 24a7 7 0 0 1-14 0zM70 53v25M60 84h20"/><path d="M50 8v8M28 14l6 6M82 8l-5 7"/></svg>',
+ valentin:'<svg viewBox="0 0 100 100"><path d="M50 84C28 68 16 54 16 39c0-12 10-20 20-20 7 0 12 4 14 9 2-5 7-9 14-9 10 0 20 8 20 20 0 15-12 29-34 45z"/><path class="suave" d="M28 38c5-7 13-8 18-2M72 38c-5-7-13-8-18-2"/></svg>'};
+const DISENOS_TARJETA=[
+ {id:'cumpleanos-1',categoria:'cumpleanos',nombre:'Cumpleaños rosa',titulo:'Feliz cumpleaños, {nombre}',mensaje:'Que este nuevo año te abrace con salud, amor y proyectos hermosos. Hoy celebramos tu vida.',c:['#fff7f2','#ffd9e2','#c94f72','#839958']},
+ {id:'cumpleanos-2',categoria:'cumpleanos',nombre:'Cumpleaños pistacho',titulo:'Hoy es tu día, {nombre}',mensaje:'Te deseamos un año luminoso, con calma para disfrutar y fuerza para cumplir cada sueño.',c:['#fbf8dc','#dcefa8','#5f7d35','#f98093']},
+ {id:'aniversario-1',categoria:'aniversario',nombre:'Aniversario dorado',titulo:'Feliz aniversario, {nombre}',mensaje:'Gracias por caminar con nosotras. Que sigan los años de confianza, crecimiento y logros compartidos.',c:['#fffaf0','#f4dfae','#a87924','#839958']},
+ {id:'aniversario-2',categoria:'aniversario',nombre:'Aniversario lila',titulo:'Un año más contigo, {nombre}',mensaje:'Celebramos tu constancia y todo lo que hemos construido juntas. Que venga un año todavía mejor.',c:['#fbf6ff','#e4d2ff','#7b5aa6','#f98093']},
+ {id:'bienvenida-1',categoria:'bienvenida',nombre:'Bienvenida loto',titulo:'Bienvenida, {nombre}',mensaje:'Nos encanta tenerte aquí. Desde hoy cuentas con un equipo que te acompaña, te escucha y celebra tus avances.',c:['#fff7f8','#ffdce5','#c94f72','#839958']},
+ {id:'bienvenida-2',categoria:'bienvenida',nombre:'Bienvenida bosque',titulo:'Qué bueno que llegaste, {nombre}',mensaje:'Tu llegada suma talento, ideas y energía. Bienvenida a una comunidad hecha para crecer juntas.',c:['#f4f8e8','#cfe3b8','#46652d','#f98093']},
+ {id:'navidad-1',categoria:'navidad',nombre:'Navidad bosque',titulo:'Feliz Navidad, {nombre}',mensaje:'Que tu casa se llene de paz, amor y momentos que se queden para siempre. Gracias por ser parte de este año.',c:['#f5f8ec','#cfe0bd','#315c3d','#b28a2e']},
+ {id:'navidad-2',categoria:'navidad',nombre:'Navidad vino',titulo:'Una Navidad hermosa para ti, {nombre}',mensaje:'Te deseamos calma en el corazón, risa en la mesa y amor en cada rincón de tu hogar.',c:['#fff6f1','#efc9c9','#7d2942','#839958']},
+ {id:'anonuevo-1',categoria:'anonuevo',nombre:'Año Nuevo dorado',titulo:'Feliz Año Nuevo, {nombre}',mensaje:'Brindamos por tu salud, tus sueños y todo lo bueno que viene. Que este año te encuentre creciendo.',c:['#fffaf0','#f2dda6','#9a741f','#5f7d35']},
+ {id:'anonuevo-2',categoria:'anonuevo',nombre:'Año Nuevo lila',titulo:'Un año nuevo para florecer, {nombre}',mensaje:'Que cada mes traiga una razón para sonreír y un paso más hacia la vida que estás construyendo.',c:['#fbf6ff','#ddc9ff','#74509e','#f98093']},
+ {id:'valentin-1',categoria:'valentin',nombre:'San Valentín rosa',titulo:'Feliz San Valentín, {nombre}',mensaje:'Hoy celebramos el cariño, la amistad y a las personas que hacen la vida más bonita. Gracias por estar.',c:['#fff7f9','#ffc9d8','#bd3f68','#839958']},
+ {id:'valentin-2',categoria:'valentin',nombre:'San Valentín crema',titulo:'Con cariño para ti, {nombre}',mensaje:'Que nunca te falte amor del bueno: el que acompaña, respeta, impulsa y celebra contigo.',c:['#fffaf2','#f6d7c3','#a65335','#c94f72']}];
+const CATEGORIAS_TARJETA={cumpleanos:'Cumpleaños',aniversario:'Aniversario',bienvenida:'Bienvenida',navidad:'Navidad',anonuevo:'Año Nuevo',valentin:'San Valentín'};
+const disenoTarjeta=id=>DISENOS_TARJETA.find(d=>d.id===id)||DISENOS_TARJETA[0];
+const configTarjetas=()=>{ensure();return db.tarjetas.config};
+const contactosTarjetas=()=>{ensure();return db.tarjetas.contactos};
+const campanasTarjetas=()=>{ensure();return db.tarjetas.campanas};
+const primerNombre=n=>String(n||'').trim().split(/\s+/)[0]||'';
+function textoTarjeta(plantilla,contacto,config){const cfg=config||configTarjetas();
+ return String(plantilla||'').replaceAll('{nombre}',primerNombre(contacto?.nombre)||'hermosa')
+  .replaceAll('{nombreCompleto}',contacto?.nombre||'')
+  .replaceAll('{negocio}',cfg.negocio||'nuestro equipo')
+  .replaceAll('{remitente}',cfg.remitente||db.perfil.nombre||'Tu equipo')}
+function vistaPreviaTarjeta(diseno,contacto,titulo,mensaje,config,grande=false){
+ const cfg=config||configTarjetas(),d=disenoTarjeta(diseno?.id||diseno);
+ const caja=el('article',{className:'tarjetaVista'+(grande?' tarjetaGrande':''),
+  'aria-label':'Vista previa de tarjeta '+d.nombre});
+ caja.style.setProperty('--t1',d.c[0]);caja.style.setProperty('--t2',d.c[1]);
+ caja.style.setProperty('--t3',d.c[2]);caja.style.setProperty('--t4',d.c[3]);
+ const motivo=el('div',{className:'tarjetaMotivo','aria-hidden':'true'});motivo.innerHTML=MOTIVOS_TARJETA[d.categoria];
+ caja.append(motivo);
+ if(cfg.logo)caja.append(el('img',{className:'tarjetaLogo',src:cfg.logo,alt:'Logo'}));
+ if(cfg.foto)caja.append(el('img',{className:'tarjetaImagen',src:cfg.foto,alt:'Foto de quien envía'}));
+ caja.append(el('h3',{textContent:textoTarjeta(titulo||d.titulo,contacto,cfg)}),
+  el('p',{textContent:textoTarjeta(mensaje||d.mensaje,contacto,cfg)}));
+ const firma=cfg.firma||cfg.remitente||db.perfil.nombre;
+ if(firma)caja.append(el('div',{className:'tarjetaFirma',textContent:'Con cariño, '+firma}));
+ if(cfg.negocio)caja.append(el('div',{className:'tarjetaNegocio',textContent:cfg.negocio}));
+ return caja}
+function mensajeCompletoTarjeta(campana,dest){
+ const titulo=textoTarjeta(campana.titulo,dest,campana.config);
+ const mensaje=textoTarjeta(campana.mensaje,dest,campana.config);
+ const firma=campana.config.firma||campana.config.remitente;
+ return titulo+'\n\n'+mensaje+(firma?'\n\nCon cariño, '+firma:'')+
+  (campana.config.negocio?'\n'+campana.config.negocio:'')}
+const telefonoTarjeta=t=>{let n=String(t||'').replace(/\D/g,'');
+ if(n.length===10)n='52'+n;return n};
+const correoValidoTarjeta=c=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c||'').trim());
+function proximaFechaAnual(fecha){if(!fechaSegura(fecha))return null;
+ const[,m,d]=fecha.split('-').map(Number),hoyD=new Date();hoyD.setHours(12,0,0,0);
+ let f=new Date(hoyD.getFullYear(),m-1,d,12);
+ if(f<hoyD)f=new Date(hoyD.getFullYear()+1,m-1,d,12);return f}
+const diasHastaFecha=f=>Math.round((new Date(f.getFullYear(),f.getMonth(),f.getDate(),12)-new Date(new Date().toLocaleDateString('sv')+'T12:00'))/864e5);
+function fechasProximasTarjetas(){
+ const lista=[];
+ for(const ct of contactosTarjetas()){
+  for(const[k,tipo,diseno]of[['cumpleanos','Cumpleaños','cumpleanos-1'],['aniversario','Aniversario','aniversario-1']]){
+   const f=proximaFechaAnual(ct[k]);if(f)lista.push({fecha:f,tipo,diseno,contacto:ct})}}
+ const anio=new Date().getFullYear();
+ for(const[m,d,tipo,diseno]of[[2,14,'San Valentín','valentin-1'],[12,24,'Navidad','navidad-1'],[12,31,'Año Nuevo','anonuevo-1']]){
+  let f=new Date(anio,m-1,d,12);if(diasHastaFecha(f)<0)f=new Date(anio+1,m-1,d,12);
+  lista.push({fecha:f,tipo,diseno,contacto:null})}
+ return lista.sort((a,b)=>a.fecha-b.fecha).slice(0,12)}
+function campanaListaTarjetas(cp){return !cp.programada||new Date(cp.programada)<=new Date()}
+function resumenCampanaTarjetas(cp){const total=cp.destinatarias.length,
+ enviadas=cp.destinatarias.filter(d=>d.estado==='enviada').length,
+ omitidas=cp.destinatarias.filter(d=>d.estado==='omitida').length,
+ pendientes=total-enviadas-omitidas;
+ return{total,enviadas,omitidas,pendientes,pc:total?Math.round((enviadas+omitidas)*100/total):0}}
+function seccionTarjetasInicio(){ensure();
+ const listas=campanasTarjetas().filter(cp=>campanaListaTarjetas(cp)&&resumenCampanaTarjetas(cp).pendientes>0);
+ const proximas=fechasProximasTarjetas().filter(x=>diasHastaFecha(x.fecha)<=7);
+ if(!listas.length&&!proximas.length)return[];
+ return[el('div',{className:'card colaTarjeta'},
+  el('h3',{textContent:'Tarjetas por enviar'}),
+  listas.length?el('p',{textContent:listas.length+(listas.length===1?' envío listo':' envíos listos')+' en tu cola de tarjetas.'}):null,
+  ...proximas.slice(0,3).map(x=>el('p',{},el('span',{className:'etiquetaFecha',textContent:diasHastaFecha(x.fecha)===0?'Hoy':diasHastaFecha(x.fecha)===1?'Mañana':'En '+diasHastaFecha(x.fecha)+' días'}),
+   ' '+x.tipo+(x.contacto?' de '+x.contacto.nombre:'')+' · '+x.fecha.toLocaleDateString('es-MX',{day:'numeric',month:'short'}))),
+  el('div',{className:'acts'},btn('Abrir Tarjetas',()=>{view='tarjetas';render()},'pri')))]}
+async function imagenTarjetaBlob(campana,dest){
+ const d=disenoTarjeta(campana.diseno),W=1080,H=1350;
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const x=canvas.getContext('2d');
+ const grad=x.createLinearGradient(0,0,W,H);grad.addColorStop(0,d.c[0]);grad.addColorStop(1,d.c[1]);
+ x.fillStyle=grad;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(122,78,48,.32)';x.lineWidth=3;
+ for(const[cx,cy]of[[-80,-80],[W+80,H+80]]){x.beginPath();x.arc(cx,cy,330,0,Math.PI*2);x.stroke();
+  x.beginPath();x.arc(cx,cy,260,0,Math.PI*2);x.stroke()}
+ x.strokeStyle=d.c[2];x.lineWidth=7;x.lineCap='round';x.lineJoin='round';
+ const cx=W/2;let y=190;
+ if(d.categoria==='valentin'||d.categoria==='bienvenida'){
+  x.beginPath();x.moveTo(cx,330);x.bezierCurveTo(cx-170,230,cx-120,120,cx,190);
+  x.bezierCurveTo(cx+120,120,cx+170,230,cx,330);x.stroke()}
+ else if(d.categoria==='navidad'){
+  x.beginPath();x.moveTo(cx,90);x.lineTo(cx+120,230);x.lineTo(cx+55,230);x.lineTo(cx+165,350);
+  x.lineTo(cx-165,350);x.lineTo(cx-55,230);x.lineTo(cx-120,230);x.closePath();x.stroke();
+  x.beginPath();x.moveTo(cx,350);x.lineTo(cx,410);x.stroke()}
+ else if(d.categoria==='anonuevo'){
+  x.beginPath();x.moveTo(cx-130,110);x.lineTo(cx-30,110);x.lineTo(cx-48,245);x.quadraticCurveTo(cx-80,285,cx-112,245);x.closePath();x.stroke();
+  x.beginPath();x.moveTo(cx+35,130);x.lineTo(cx+135,130);x.lineTo(cx+118,255);x.quadraticCurveTo(cx+85,290,cx+52,255);x.closePath();x.stroke();
+  x.beginPath();x.moveTo(cx-80,280);x.lineTo(cx-80,380);x.moveTo(cx+85,290);x.lineTo(cx+85,380);x.stroke()}
+ else if(d.categoria==='aniversario'){
+  x.beginPath();x.arc(cx-65,255,88,0,Math.PI*2);x.stroke();
+  x.beginPath();x.arc(cx+65,255,88,0,Math.PI*2);x.stroke();
+  x.beginPath();x.moveTo(cx,95);x.lineTo(cx+42,150);x.lineTo(cx,195);x.lineTo(cx-42,150);x.closePath();x.stroke()}
+ else{
+  x.strokeRect(cx-150,245,300,130);x.beginPath();x.moveTo(cx-80,245);x.lineTo(cx-80,180);
+  x.moveTo(cx,245);x.lineTo(cx,165);x.moveTo(cx+80,245);x.lineTo(cx+80,180);x.stroke();
+  for(const fx of[cx-80,cx,cx+80]){x.beginPath();x.moveTo(fx,160);x.bezierCurveTo(fx-28,130,fx+28,115,fx,82);x.stroke()}}
+ y=470;
+ const cargar=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();
+  im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
+ const logo=await cargar(campana.config.logo),foto=await cargar(campana.config.foto);
+ if(logo){const esc=Math.min(300/logo.width,150/logo.height,1);
+  x.drawImage(logo,cx-logo.width*esc/2,y,logo.width*esc,logo.height*esc);y+=logo.height*esc+28}
+ if(foto){x.save();x.beginPath();x.arc(cx,y+85,85,0,Math.PI*2);x.clip();
+  const esc=Math.max(170/foto.width,170/foto.height);
+  x.drawImage(foto,cx-foto.width*esc/2,y+85-foto.height*esc/2,foto.width*esc,foto.height*esc);
+  x.restore();x.beginPath();x.arc(cx,y+85,85,0,Math.PI*2);
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=8;x.stroke();y+=205}
+ const envolver=(texto,max)=>{const palabras=String(texto).split(/\s+/),lineas=[];let linea='';
+  for(const palabra of palabras){const prueba=linea?linea+' '+palabra:palabra;
+   if(x.measureText(prueba).width>max&&linea){lineas.push(linea);linea=palabra}else linea=prueba}
+  if(linea)lineas.push(linea);return lineas};
+ x.fillStyle='#33251f';x.textAlign='center';
+ x.font='700 74px Fraunces, Georgia, serif';
+ for(const linea of envolver(textoTarjeta(campana.titulo,dest,campana.config),880)){x.fillText(linea,cx,y);y+=86}
+ y+=18;x.font='400 42px Manrope, Arial, sans-serif';x.fillStyle='#513d35';
+ for(const linea of envolver(textoTarjeta(campana.mensaje,dest,campana.config),820)){x.fillText(linea,cx,y);y+=58}
+ const firma=campana.config.firma||campana.config.remitente;
+ if(firma){y+=38;x.font='700 58px Caveat, cursive';x.fillStyle=d.c[2];
+  x.fillText('Con cariño, '+firma,cx,y);y+=66}
+ if(campana.config.negocio){x.font='800 30px Manrope, Arial, sans-serif';x.fillStyle='#6b554b';
+  x.fillText(campana.config.negocio.toUpperCase(),cx,H-72)}
+ return new Promise(res=>canvas.toBlob(res,'image/png'))}
+async function descargarTarjeta(campana,dest){
+ const blob=await imagenTarjetaBlob(campana,dest);if(!blob)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='tarjeta-'+campana.categoria+'-'+primerNombre(dest.nombre).toLowerCase()+'.png';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function compartirTarjeta(campana,dest){
+ const blob=await imagenTarjetaBlob(campana,dest);if(!blob)return;
+ const archivo=new File([blob],'tarjeta-equia.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[archivo]})){
+  try{await navigator.share({files:[archivo],title:textoTarjeta(campana.titulo,dest,campana.config),
+   text:mensajeCompletoTarjeta(campana,dest)});return}catch(e){if(e?.name==='AbortError')return}}
+ await descargarTarjeta(campana,dest);
+ alert('Descargué la tarjeta como imagen. Adjúntala en WhatsApp o en tu correo.')}
+function editarContactoTarjeta(ct){
+ const x=ct||{nombre:'',tipo:'clienta',telefono:'',correo:'',cumpleanos:'',aniversario:'',nota:''};
+ const nombre=el('input',{value:x.nombre||'',required:true,maxLength:120,placeholder:'Nombre completo',autocomplete:'name'});
+ const tipo=sel([['clienta','Clienta'],['equipo','Equipo'],['otra','Otra']],x.tipo||'clienta');
+ const telefono=el('input',{value:x.telefono||'',type:'tel',maxLength:20,placeholder:'WhatsApp con lada, ej. 52 999 123 4567',autocomplete:'tel'});
+ const correo=el('input',{value:x.correo||'',type:'email',maxLength:160,placeholder:'correo@ejemplo.com',autocomplete:'email'});
+ const cumpleanos=el('input',{value:x.cumpleanos||'',type:'date'});
+ const aniversario=el('input',{value:x.aniversario||'',type:'date'});
+ const nota=el('textarea',{value:x.nota||'',rows:3,maxLength:240,placeholder:'Nota opcional: empresa, cómo llegó, gustos…'});
+ ask(ct?'Editar contacto':'Nuevo contacto',[['Nombre',nombre],['Tipo',tipo],['WhatsApp',telefono],
+  ['Correo',correo],['Cumpleaños',cumpleanos],['Aniversario',aniversario],['Nota',nota]],()=>{
+  if(!nombre.value.trim()){alert('Escribe el nombre.');return}
+  const datos={nombre:nombre.value.trim(),tipo:tipo.value,telefono:telefono.value.trim(),
+   correo:correo.value.trim().toLowerCase(),cumpleanos:cumpleanos.value,
+   aniversario:aniversario.value,nota:nota.value.trim()};
+  if(ct)Object.assign(ct,datos);
+  else{const nuevo={id:nuevoId(),...datos,foto:'',origen:'manual'};
+   contactosTarjetas().unshift(nuevo);tarjetasSeleccion.add(nuevo.id)}})}
+function importarContactosTarjetas(origen){
+ ensure();let agregados=0,actualizados=0;
+ const agregar=datos=>{const clave=claveNombre(datos.nombre);
+  const existente=contactosTarjetas().find(c=>claveNombre(c.nombre)===clave||
+   (datos.correo&&c.correo===datos.correo));
+  if(existente){let cambio=false;
+   for(const k of['tipo','telefono','correo','cumpleanos','aniversario','foto'])
+    if(datos[k]&&!existente[k]){existente[k]=datos[k];cambio=true}
+   if(cambio)actualizados++;tarjetasSeleccion.add(existente.id);return}
+  const nuevo={id:nuevoId(),telefono:'',correo:'',cumpleanos:'',aniversario:'',nota:'',foto:'',...datos};
+  contactosTarjetas().unshift(nuevo);tarjetasSeleccion.add(nuevo.id);agregados++};
+ if(origen==='equipo'){
+  if(db.chatSala&&miembrosSalaCodigo!==db.chatSala&&!miembrosEstado.startsWith('Cargando'))
+   cargarMiembros(db.chatSala).then(()=>{if(view==='tarjetas')render()});
+  for(const m of miembrosSala||[]){const nombre=nombreVisibleMiembro(m,m.user_id===sessionUser?.id);
+   if(nombre)agregar({nombre,tipo:'equipo',correo:(m.correo||'').toLowerCase(),
+    cumpleanos:fechaSegura(m.cumpleanos),foto:fotoValida(m.foto),origen:'equipo'})}
+  for(const nombre of nombresEquipo([],false))
+   agregar({nombre,tipo:'equipo',origen:'equipo'});
+ }else{
+  if(db.chatSala&&ventasSala!==db.chatSala)cargarVentas(db.chatSala).then(()=>{if(view==='tarjetas')render()});
+  for(const v of ventas||[]){const cliente=String(v.cliente||'').trim();if(!cliente)continue;
+   const esCorreo=correoValidoTarjeta(cliente);
+   agregar({nombre:esCorreo?cliente.split('@')[0].replace(/[._-]+/g,' '):cliente,
+    tipo:'clienta',correo:esCorreo?cliente.toLowerCase():'',origen:'ventas'})}}
+ save();render();
+ alert(agregados||actualizados?('Contactos listos: '+agregados+' nuevos y '+actualizados+' actualizados. Revisa WhatsApp y correo antes de enviar.')
+  :'No encontré contactos nuevos para importar.')}
+function leerImagenTarjeta(archivo,clave){
+ if(!archivo)return;
+ const img=new Image(),url=URL.createObjectURL(archivo);
+ img.onload=()=>{const max=clave==='logo'?520:420,esc=Math.min(1,max/Math.max(img.width,img.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.width*esc));canvas.height=Math.max(1,Math.round(img.height*esc));
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  configTarjetas()[clave]=canvas.toDataURL(archivo.type==='image/png'&&clave==='logo'?'image/png':'image/jpeg',.86);
+  URL.revokeObjectURL(url);save();render()};
+ img.onerror=()=>{URL.revokeObjectURL(url);alert('No se pudo leer esa imagen.')};
+ img.src=url}
+function crearCampanaTarjetas(programada){
+ const d=disenoTarjeta(tarjetasDiseno);
+ const elegidas=contactosTarjetas().filter(c=>tarjetasSeleccion.has(c.id));
+ if(!elegidas.length){alert('Elige al menos un contacto.');return}
+ const validas=elegidas.filter(c=>tarjetasCanal==='whatsapp'?telefonoTarjeta(c.telefono).length>=10:correoValidoTarjeta(c.correo));
+ const faltantes=elegidas.length-validas.length;
+ if(!validas.length){alert(tarjetasCanal==='whatsapp'
+  ?'Ningún contacto elegido tiene WhatsApp válido. Edita sus datos o elige correo.'
+  :'Ningún contacto elegido tiene correo válido. Edita sus datos o elige WhatsApp.');return}
+ if(faltantes&&!confirm(faltantes+' contacto(s) no tienen '+(tarjetasCanal==='whatsapp'?'WhatsApp':'correo')+' válido y quedarán fuera. ¿Crear el envío con '+validas.length+'?'))return;
+ const cfg={...configTarjetas()};
+ if(!cfg.remitente)cfg.remitente=db.perfil.nombre||'';
+ const cp={id:nuevoId(),diseno:d.id,categoria:d.categoria,
+  titulo:(tarjetasTitulo||d.titulo).trim(),mensaje:(tarjetasMensaje||d.mensaje).trim(),
+  canal:tarjetasCanal,programada:programada||'',creada:new Date().toISOString(),config:cfg,
+  destinatarias:validas.map(c=>({id:nuevoId(),contactoId:c.id,nombre:c.nombre,tipo:c.tipo,
+   telefono:c.telefono,correo:c.correo,estado:'pendiente',enviadaEn:''}))};
+ campanasTarjetas().unshift(cp);tarjetasCampanaId=cp.id;save();render();
+ requestAnimationFrame(()=>document.getElementById('colaTarjetas')?.scrollIntoView({behavior:'smooth',block:'start'}))}
+function abrirEnvioTarjeta(cp,dest){
+ const texto=mensajeCompletoTarjeta(cp,dest);let url='';
+ if(cp.canal==='whatsapp'){
+  const tel=telefonoTarjeta(dest.telefono);
+  if(tel.length<10){alert('Este contacto no tiene WhatsApp válido.');return}
+  url='https://wa.me/'+tel+'?text='+encodeURIComponent(texto);
+ }else{
+  if(!correoValidoTarjeta(dest.correo)){alert('Este contacto no tiene correo válido.');return}
+  url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(dest.correo)+
+   '&su='+encodeURIComponent(textoTarjeta(cp.titulo,dest,cp.config))+'&body='+encodeURIComponent(texto)}
+ window.open(url,'_blank','noopener');
+ if(dest.estado==='pendiente')dest.estado='abierta';
+ save();render()}
+function vistaTarjetas(c){
+ ensure();
+ if(db.chatSala&&miembrosSalaCodigo!==db.chatSala&&!miembrosEstado.startsWith('Cargando'))
+  cargarMiembros(db.chatSala).then(()=>{if(view==='tarjetas')render()});
+ if(db.chatSala&&ventasSala!==db.chatSala)
+  cargarVentas(db.chatSala).then(()=>{if(view==='tarjetas')render()});
+ const cfg=configTarjetas(),d=disenoTarjeta(tarjetasDiseno);
+ if(!tarjetasTitulo)tarjetasTitulo=d.titulo;
+ if(!tarjetasMensaje)tarjetasMensaje=d.mensaje;
+ const contactos=contactosTarjetas();
+ const q=claveNombre(tarjetasBusqueda);
+ const visibles=contactos.filter(ct=>!q||claveNombre(ct.nombre+' '+ct.correo+' '+ct.telefono+' '+ct.tipo).includes(q));
+ const elegidas=contactos.filter(ct=>tarjetasSeleccion.has(ct.id));
+ const ejemplo=elegidas[0]||contactos[0]||{nombre:'Sofía'};
+ const campana=campanasTarjetas().find(cp=>cp.id===tarjetasCampanaId)||campanasTarjetas()[0];
+ if(campana)tarjetasCampanaId=campana.id;
+ const remitente=el('input',{value:cfg.remitente||db.perfil.nombre||'',maxLength:100,placeholder:'Tu nombre'});
+ const negocio=el('input',{value:cfg.negocio||'',maxLength:100,placeholder:'Nombre de tu negocio o equipo'});
+ const firma=el('input',{value:cfg.firma||'',maxLength:140,placeholder:'Firma, ej. Erika y el equipo AppIA'});
+ const guardarConfig=()=>{cfg.remitente=remitente.value.trim();cfg.negocio=negocio.value.trim();
+  cfg.firma=firma.value.trim();save();render()};
+ const logoInput=el('input',{type:'file',accept:'image/*'});
+ logoInput.onchange=()=>leerImagenTarjeta(logoInput.files[0],'logo');
+ const fotoInput=el('input',{type:'file',accept:'image/*'});
+ fotoInput.onchange=()=>leerImagenTarjeta(fotoInput.files[0],'foto');
+ const titulo=el('input',{value:tarjetasTitulo,maxLength:180});
+ titulo.oninput=()=>{tarjetasTitulo=titulo.value};
+ titulo.onchange=()=>render();
+ const mensaje=el('textarea',{value:tarjetasMensaje,rows:5,maxLength:1600});
+ mensaje.oninput=()=>{tarjetasMensaje=mensaje.value};
+ mensaje.onchange=()=>render();
+ const canal=sel([['whatsapp','WhatsApp, uno por uno'],['correo','Correo, uno por uno']],tarjetasCanal);
+ canal.onchange=()=>{tarjetasCanal=canal.value;render()};
+ const fecha=el('input',{type:'datetime-local'});
+ const buscar=el('input',{value:tarjetasBusqueda,placeholder:'Buscar contacto…',type:'search'});
+ buscar.oninput=()=>{tarjetasBusqueda=buscar.value;
+  clearTimeout(buscar._t);buscar._t=setTimeout(()=>{render();
+   const nuevo=document.getElementById('buscarTarjetas');nuevo?.focus();
+   nuevo?.setSelectionRange(nuevo.value.length,nuevo.value.length)},220)};
+ buscar.id='buscarTarjetas';
+ const proximas=fechasProximasTarjetas();
+ const nodos=[
+  el('h2',{textContent:'Tarjetas'}),
+  el('p',{className:'mut',textContent:'Tarjetas prediseñadas para tu equipo y tus clientas. Personaliza, elige contactos, programa la fecha y envía por WhatsApp o correo en una cola uno por uno. EquIA prepara cada mensaje con su nombre; tú confirmas cada envío.'}),
+  el('div',{className:'kpis'},
+   el('div',{className:'card kpiVentas'},el('b',{textContent:DISENOS_TARJETA.length}),el('span',{textContent:'Diseños'})),
+   el('div',{className:'card kpiVentas'},el('b',{textContent:contactos.length}),el('span',{textContent:'Contactos'})),
+   el('div',{className:'card kpiVentas'},el('b',{textContent:elegidas.length}),el('span',{textContent:'Elegidas'})),
+   el('div',{className:'card kpiVentas'},el('b',{textContent:campanasTarjetas().length}),el('span',{textContent:'Envíos en historial'}))),
+  el('h3',{textContent:'1. Elige un diseño'}),
+  el('div',{className:'tarjetasGrid'},...DISENOS_TARJETA.map(dis=>{
+   const b=btn('',()=>{tarjetasDiseno=dis.id;tarjetasTitulo=dis.titulo;tarjetasMensaje=dis.mensaje;render()},'card tarjetaDiseno');
+   b.setAttribute('aria-pressed',String(dis.id===d.id));
+   b.append(vistaPreviaTarjeta(dis,ejemplo,dis.titulo,dis.mensaje,cfg),
+    el('b',{textContent:dis.nombre}),el('div',{className:'mut',textContent:CATEGORIAS_TARJETA[dis.categoria]}));
+   return b})),
+  el('div',{className:'card'},
+   el('h3',{textContent:'2. Personaliza tu tarjeta'}),
+   el('div',{className:'dosColumnas'},
+    el('div',{},el('label',{},'Tu nombre',remitente),el('label',{},'Negocio o equipo',negocio),
+     el('label',{},'Firma',firma),
+     el('label',{},'Logo',logoInput),cfg.logo?btn('Quitar logo',()=>{cfg.logo='';save();render()}):null,
+     el('label',{},'Tu foto',fotoInput),cfg.foto?btn('Quitar foto',()=>{cfg.foto='';save();render()}):null,
+     el('label',{},'Título · usa {nombre}',titulo),
+     el('label',{},'Mensaje · usa {nombre}, {negocio} o {remitente}',mensaje),
+     el('div',{className:'acts'},btn('Guardar personalización',guardarConfig,'pri'),
+      btn('Restablecer texto del diseño',()=>{tarjetasTitulo=d.titulo;tarjetasMensaje=d.mensaje;render()}))),
+    el('div',{},vistaPreviaTarjeta(d,ejemplo,tarjetasTitulo,tarjetasMensaje,
+      {...cfg,remitente:remitente.value,negocio:negocio.value,firma:firma.value},true),
+     el('div',{className:'acts'},
+      btn('Descargar imagen',()=>descargarTarjeta({diseno:d.id,categoria:d.categoria,titulo:tarjetasTitulo,mensaje:tarjetasMensaje,config:{...cfg,remitente:remitente.value,negocio:negocio.value,firma:firma.value}},ejemplo)),
+      btn('Compartir imagen',()=>compartirTarjeta({diseno:d.id,categoria:d.categoria,titulo:tarjetasTitulo,mensaje:tarjetasMensaje,config:{...cfg,remitente:remitente.value,negocio:negocio.value,firma:firma.value}},ejemplo)))))),
+  el('div',{className:'card'},
+   el('h3',{textContent:'Próximas fechas'}),
+   proximas.length?el('div',{},...proximas.map(x=>el('div',{className:'row'},
+     el('span',{className:'etiquetaFecha',textContent:diasHastaFecha(x.fecha)===0?'Hoy':diasHastaFecha(x.fecha)===1?'Mañana':'En '+diasHastaFecha(x.fecha)+' días'}),
+     el('span',{textContent:x.tipo+(x.contacto?' de '+x.contacto.nombre:'')+' · '+x.fecha.toLocaleDateString('es-MX',{day:'numeric',month:'long'})}),
+     btn('Preparar',()=>{tarjetasDiseno=x.diseno;const nd=disenoTarjeta(x.diseno);
+       tarjetasTitulo=nd.titulo;tarjetasMensaje=nd.mensaje;
+       if(x.contacto)tarjetasSeleccion=new Set([x.contacto.id]);render();
+       scrollTo({top:0,behavior:'smooth'})}))))
+    :el('p',{className:'mut',textContent:'Agrega cumpleaños y aniversarios a tus contactos para verlos aquí.'})),
+  el('div',{className:'row'},el('h3',{textContent:'3. Elige contactos'}),
+   btn('+ Contacto',()=>editarContactoTarjeta(),'pri'),
+   btn('Importar mi equipo',()=>importarContactosTarjetas('equipo')),
+   btn('Importar clientas de Ventas',()=>importarContactosTarjetas('ventas'))),
+  el('p',{className:'mut',textContent:'Tu equipo se importa con correo y cumpleaños si lo compartió. Las clientas de Ventas se importan por nombre o correo; agrega su WhatsApp tocando Editar.'}),
+  buscar,
+  el('div',{className:'row'},
+   btn('Elegir visibles',()=>{visibles.forEach(ct=>tarjetasSeleccion.add(ct.id));render()}),
+   btn('Solo equipo',()=>{tarjetasSeleccion=new Set(contactos.filter(ct=>ct.tipo==='equipo').map(ct=>ct.id));render()}),
+   btn('Solo clientas',()=>{tarjetasSeleccion=new Set(contactos.filter(ct=>ct.tipo==='clienta').map(ct=>ct.id));render()}),
+   btn('Limpiar selección',()=>{tarjetasSeleccion.clear();render()})),
+  visibles.length?el('div',{},...visibles.map(ct=>{
+   const check=el('input',{type:'checkbox',checked:tarjetasSeleccion.has(ct.id),
+    'aria-label':'Elegir a '+ct.nombre});
+   check.onchange=()=>{if(check.checked)tarjetasSeleccion.add(ct.id);else tarjetasSeleccion.delete(ct.id);render()};
+   return el('div',{className:'card contactoTarjeta'},check,avatarEl(ct.nombre,ct.foto),
+    el('div',{className:'info'},el('b',{textContent:ct.nombre}),
+     el('div',{className:'mut',textContent:(ct.tipo==='equipo'?'Equipo':ct.tipo==='clienta'?'Clienta':'Contacto')+
+      (ct.telefono?' · WhatsApp '+ct.telefono:' · Sin WhatsApp')+
+      (ct.correo?' · '+ct.correo:' · Sin correo')}),
+     ct.cumpleanos?el('div',{className:'mut',textContent:'Cumpleaños: '+fechaTxt(ct.cumpleanos)}):null,
+     ct.aniversario?el('div',{className:'mut',textContent:'Aniversario: '+fechaTxt(ct.aniversario)}):null,
+     ct.nota?el('div',{className:'mut',textContent:ct.nota}):null,
+     el('div',{className:'acts'},btn('Editar',()=>editarContactoTarjeta(ct)),
+      btn('Borrar',()=>{if(confirm('¿Borrar a '+ct.nombre+' de tus contactos de tarjetas?')){
+       db.tarjetas.contactos=contactos.filter(x=>x.id!==ct.id);
+       tarjetasSeleccion.delete(ct.id);save();render()}}))))}))
+   :el('div',{className:'card mut',textContent:contactos.length?'Ningún contacto coincide con tu búsqueda.':'Todavía no tienes contactos. Importa tu equipo, importa clientas de Ventas o agrega la primera.'}),
+  el('div',{className:'card'},
+   el('h3',{textContent:'4. Envía ahora o programa'}),
+   el('label',{},'Canal',canal),
+   el('label',{},'Fecha y hora programada (opcional)',fecha),
+   el('p',{className:'mut',textContent:'Si programas, el envío queda guardado y al llegar la fecha aparece listo en Inicio y aquí. WhatsApp y Gmail piden tu toque para enviar cada mensaje; EquIA no manda nada a escondidas.'}),
+   el('div',{className:'acts'},
+    btn('Crear cola para enviar ahora',()=>{guardarConfigSilenciosoTarjetas(remitente,negocio,firma);crearCampanaTarjetas('')},'pri'),
+    btn('Programar envío',()=>{if(!fecha.value){alert('Elige fecha y hora.');return}
+      guardarConfigSilenciosoTarjetas(remitente,negocio,firma);crearCampanaTarjetas(fecha.value)})))];
+ if(campana){
+  const r=resumenCampanaTarjetas(campana),lista=campanaListaTarjetas(campana);
+  const siguiente=campana.destinatarias.find(x=>x.estado==='pendiente'||x.estado==='abierta');
+  const barra=el('i');barra.style.width=r.pc+'%';
+  nodos.push(el('div',{className:'card colaTarjeta',id:'colaTarjetas'},
+   el('h3',{textContent:'Cola de envío · '+CATEGORIAS_TARJETA[campana.categoria]}),
+   el('p',{className:'mut',textContent:(campana.canal==='whatsapp'?'WhatsApp':'Correo')+' · '+
+    r.enviadas+' enviadas · '+r.pendientes+' pendientes · '+r.omitidas+' omitidas de '+r.total+
+    (campana.programada?' · Programada para '+new Date(campana.programada).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')}),
+   el('div',{className:'progresoTarjetas'},barra),
+   !lista?el('p',{textContent:'Todavía no llega su fecha. Puedes esperar o empezar ahora.'}):null,
+   siguiente?el('div',{},
+     el('h4',{textContent:'Siguiente: '+siguiente.nombre}),
+     vistaPreviaTarjeta(campana.diseno,siguiente,campana.titulo,campana.mensaje,campana.config,true),
+     el('div',{className:'acts'},
+      btn(campana.canal==='whatsapp'?'Abrir WhatsApp de '+primerNombre(siguiente.nombre):'Abrir correo de '+primerNombre(siguiente.nombre),
+       ()=>abrirEnvioTarjeta(campana,siguiente),'pri'),
+      campana.canal==='correo'?btn('Abrir con mi correo',()=>{
+        const url='mailto:'+encodeURIComponent(siguiente.correo)+'?subject='+
+         encodeURIComponent(textoTarjeta(campana.titulo,siguiente,campana.config))+
+         '&body='+encodeURIComponent(mensajeCompletoTarjeta(campana,siguiente));
+        location.href=url;if(siguiente.estado==='pendiente')siguiente.estado='abierta';save();render()}):null,
+      btn('Compartir imagen',()=>compartirTarjeta(campana,siguiente)),
+      btn('Descargar imagen',()=>descargarTarjeta(campana,siguiente)),
+      btn('Ya la envié',()=>{siguiente.estado='enviada';siguiente.enviadaEn=new Date().toISOString();save();render()},'pri'),
+      btn('Omitir',()=>{siguiente.estado='omitida';save();render()})),
+     el('p',{className:'mut',textContent:campana.canal==='whatsapp'
+       ?'WhatsApp se abre con el mensaje personalizado listo para enviar. Si quieres mandar también la imagen, toca Compartir imagen y elige WhatsApp.'
+       :'Gmail se abre con el correo personalizado listo. Si quieres adjuntar la imagen, descárgala y adjúntala antes de enviar.'}))
+    :el('p',{textContent:'Cola terminada. Quedó guardada en tu historial.'}),
+   el('details',{},el('summary',{textContent:'Ver destinatarias ('+r.total+')'}),
+    ...campana.destinatarias.map(dest=>el('div',{className:'row'},
+      el('span',{textContent:dest.nombre+' · '+(dest.estado==='enviada'?'Enviada':dest.estado==='omitida'?'Omitida':dest.estado==='abierta'?'Abierta, falta confirmar':'Pendiente')}),
+      dest.estado!=='enviada'?btn('Enviar a ella',()=>abrirEnvioTarjeta(campana,dest)):null,
+      dest.estado!=='enviada'?btn('Marcar enviada',()=>{dest.estado='enviada';dest.enviadaEn=new Date().toISOString();save();render()}):null)))));
+ }
+ nodos.push(el('h3',{textContent:'Historial de envíos'}),
+  campanasTarjetas().length?el('div',{},...campanasTarjetas().map(cp=>{
+   const r=resumenCampanaTarjetas(cp);
+   return el('div',{className:'card'},
+    el('b',{textContent:CATEGORIAS_TARJETA[cp.categoria]+' · '+(cp.canal==='whatsapp'?'WhatsApp':'Correo')}),
+    el('div',{className:'mut',textContent:(cp.programada?'Programada '+new Date(cp.programada).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Creada '+(cp.creada?new Date(cp.creada).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):''))+
+     ' · '+r.enviadas+'/'+r.total+' enviadas · '+r.pendientes+' pendientes'}),
+    el('div',{className:'acts'},
+     btn(cp.id===tarjetasCampanaId?'Viendo esta cola':'Continuar cola',()=>{tarjetasCampanaId=cp.id;render();
+       requestAnimationFrame(()=>document.getElementById('colaTarjetas')?.scrollIntoView({behavior:'smooth'}))}),
+     btn('Duplicar',()=>{const copia=JSON.parse(JSON.stringify(cp));copia.id=nuevoId();
+       copia.creada=new Date().toISOString();copia.programada='';
+       copia.destinatarias.forEach(x=>{x.id=nuevoId();x.estado='pendiente';x.enviadaEn=''});
+       campanasTarjetas().unshift(copia);tarjetasCampanaId=copia.id;save();render()}),
+     btn('Borrar',()=>{if(confirm('¿Borrar este envío del historial?')){
+       db.tarjetas.campanas=campanasTarjetas().filter(x=>x.id!==cp.id);
+       if(tarjetasCampanaId===cp.id)tarjetasCampanaId='';save();render()}})))}))
+   :el('div',{className:'card mut',textContent:'Todavía no hay envíos. Crea tu primera cola arriba.'}));
+ c.replaceChildren(...nodos)}
+function guardarConfigSilenciosoTarjetas(remitente,negocio,firma){
+ const cfg=configTarjetas();cfg.remitente=remitente.value.trim();
+ cfg.negocio=negocio.value.trim();cfg.firma=firma.value.trim();save()}
+
+
 /* Proyectos del equipo: viven en equia_proyectos (sala), no en el
    respaldo personal. Todo el equipo de la sala los ve y los edita en
    tiempo real, con el avance y las tareas de sus tableros compartidos
@@ -5242,7 +5705,7 @@ function ubicarAsistente(){const ancho=Math.min(380,innerWidth-28);
 function abrirAsistente(){const p=asistentePanel;
   if(!p.hidden){cerrarAsistente();return}
   const irA=v=>()=>{cerrarAsistente();view=v;if(v==='chat')chatNoLeidos=0;render();scrollTo({top:0,behavior:'smooth'})};
-  const buscar=el('input',{type:'search',placeholder:'Busca reunión, minuta, venta, objetivo, acción, proyecto, evento, tarea, tablero, nota, documento o integrante…',autocomplete:'off',enterkeyhint:'search','aria-label':'Buscar en EquIA'});
+  const buscar=el('input',{type:'search',placeholder:'Busca tarjeta, contacto, reunión, minuta, venta, objetivo, acción, proyecto, evento, tarea, tablero, nota, documento o integrante…',autocomplete:'off',enterkeyhint:'search','aria-label':'Buscar en EquIA'});
   const resultados=el('div',{'aria-live':'polite'});
   const norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   let primeraAccion=null;
@@ -5257,8 +5720,10 @@ function abrirAsistente(){const p=asistentePanel;
     const ventasQ=ventas.filter(v=>norm(v.app+' '+v.plan+' '+v.cliente+' '+v.persona+' '+v.estado+' '+fechaTxt(v.fecha)).includes(q)).slice(0,4);
     const objetivosQ=objetivosVentas.filter(o=>norm((o.app||'todas las apps')+' '+(o.persona||'equipo')+' objetivo '+mesTxt(o.mes)).includes(q)).slice(0,4);
     const accionesQ=planTrabajo.filter(a=>norm(a.titulo+' '+a.descripcion+' '+a.app+' '+a.responsables+' '+a.estado).includes(q)).slice(0,4);
+    const tarjetasQ=(db.tarjetas?.contactos||[]).filter(ct=>norm('tarjeta contacto '+ct.nombre+' '+ct.correo+' '+ct.telefono+' '+ct.tipo).includes(q)).slice(0,4);
+    const campanasQ=(db.tarjetas?.campanas||[]).filter(cp=>norm('tarjeta envio '+cp.categoria+' '+cp.titulo+' '+cp.canal).includes(q)).slice(0,4);
     const gente=miembrosSala.filter(m=>norm((m.nombre||'')+' '+(m.correo||'')+' '+(m.puesto||'')).includes(q)).slice(0,4);
-    if(!tareas.length&&!tableros.length&&!proys.length&&!eventos.length&&!notas.length&&!docs.length&&!gente.length&&!ventasQ.length&&!objetivosQ.length&&!accionesQ.length){
+    if(!tareas.length&&!tableros.length&&!proys.length&&!eventos.length&&!notas.length&&!docs.length&&!gente.length&&!ventasQ.length&&!objetivosQ.length&&!accionesQ.length&&!tarjetasQ.length&&!campanasQ.length){
       resultados.append(el('p',{className:'mut',textContent:'No encontré eso. Prueba con otra palabra.'}));return}
     const resultado=(titulo,detalle,accion)=>{const b=btn('',accion,'resultado');
       b.append(el('b',{textContent:titulo}),el('div',{},el('small',{textContent:detalle})));
@@ -5279,6 +5744,8 @@ function abrirAsistente(){const p=asistentePanel;
       ...ventasQ.map(v=>resultado(v.app+(v.plan?' · '+v.plan:''),'Venta · '+dinero(v.monto*v.cantidad)+' · '+v.estado+' · '+fechaTxt(v.fecha)+(v.persona?' · '+v.persona:''),()=>{ventasMes=v.fecha.slice(0,7);cerrarAsistente();view='ventas';render();scrollTo({top:0,behavior:'smooth'})})),
       ...objetivosQ.map(o=>resultado('Objetivo · '+(o.app||'Todas las apps'),'Objetivo · '+(o.persona||'Todo el equipo')+' · '+mesTxt(o.mes)+(o.meta_ventas?' · '+o.meta_ventas+' ventas':'')+(o.meta_monto?' · '+dinero(o.meta_monto):''),()=>{ventasMes=o.mes;cerrarAsistente();view='ventas';render();scrollTo({top:0,behavior:'smooth'})})),
       ...accionesQ.map(a=>resultado(a.titulo,'Plan de trabajo · '+a.estado+(a.responsables?' · '+a.responsables:'')+(a.fecha_limite?' · '+fechaTxt(a.fecha_limite):''),()=>{cerrarAsistente();view='ventas';render();scrollTo({top:0,behavior:'smooth'})})),
+      ...tarjetasQ.map(ct=>resultado(ct.nombre,'Tarjetas · '+(ct.tipo==='equipo'?'Equipo':'Clienta')+(ct.telefono?' · WhatsApp':'')+(ct.correo?' · '+ct.correo:''),()=>{cerrarAsistente();view='tarjetas';tarjetasBusqueda=ct.nombre;render();scrollTo({top:0,behavior:'smooth'})})),
+      ...campanasQ.map(cp=>resultado('Tarjeta de '+(CATEGORIAS_TARJETA[cp.categoria]||cp.categoria),'Envío · '+(cp.canal==='whatsapp'?'WhatsApp':'Correo')+' · '+resumenCampanaTarjetas(cp).enviadas+'/'+resumenCampanaTarjetas(cp).total+' enviadas',()=>{cerrarAsistente();view='tarjetas';tarjetasCampanaId=cp.id;render();scrollTo({top:0,behavior:'smooth'})})),
       ...gente.map(m=>resultado(nombreVisibleMiembro(m,m.user_id===sessionUser?.id)||'Una integrante',
         'Equipo'+(m.puesto?' · '+m.puesto:''),()=>{cerrarAsistente();verPerfilMiembro(m)})))};
   buscar.oninput=pintar;
@@ -5292,7 +5759,7 @@ function abrirAsistente(){const p=asistentePanel;
       btn('+ Tablero',()=>{cerrarAsistente();view='tableros';render();nombreTablero()}),
       btn('Inicio',irA('inicio')),btn('Proyectos',irA('proyectos')),btn('+ Proyecto',()=>{cerrarAsistente();view='proyectos';render();editarProyecto()}),btn('Ventas',irA('ventas')),btn('+ Venta',()=>{cerrarAsistente();view='ventas';render();editarVenta()}),btn('+ Objetivo',()=>{cerrarAsistente();view='ventas';render();editarObjetivo()}),btn('+ Acción del plan',()=>{cerrarAsistente();view='ventas';render();editarAccion()}),btn('Tableros',irA('tableros')),
       btn('Chat del equipo',irA('chat')),btn('Calendario',irA('calendario')),btn('Reuniones',irA('reuniones')),btn('+ Evento',()=>{cerrarAsistente();view='calendario';render();editarEvento(null,calDia||hoy())}),btn('+ Reunión',()=>{cerrarAsistente();view='reuniones';render();editarEvento(null,calDia||hoy(),{reunion:true,volver:'reuniones'})}),btn('Calendario de mi teléfono',()=>{cerrarAsistente();view='calendario';render();requestAnimationFrame(()=>document.getElementById('sincronizarCalendario')?.scrollIntoView({behavior:'smooth',block:'start'}))}),btn('Notas',irA('notas')),btn('+ Nota',()=>{cerrarAsistente();view='notas';render();editarNota()}),
-      btn('Drive',irA('documentos')),btn('Mi equipo',irA('equipo')),btn('Mi perfil',irA('perfil'))),
+      btn('Drive',irA('documentos')),btn('Tarjetas',irA('tarjetas')),btn('+ Contacto tarjeta',()=>{cerrarAsistente();view='tarjetas';render();editarContactoTarjeta()}),btn('Mi equipo',irA('equipo')),btn('Mi perfil',irA('perfil'))),
     el('details',{className:'card'},el('summary',{textContent:'¿Qué ve mi equipo de mis proyectos y tareas?'}),el('p',{textContent:'Los proyectos son del equipo: todo tu equipo de la sala ve cada proyecto, su avance y las tareas de sus tableros vinculados, en tiempo real. Tu espacio personal sigue privado: tus tableros personales y tus notas solo los ves tú.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo llevo mis ventas y objetivos?'}),el('p',{textContent:'En Ventas toca + Venta para registrar app, plan, monto en pesos, fecha, quién la vendió y clienta. Con + Objetivo pones la meta mensual por app, por persona o de todo el equipo, y el avance se calcula solo con tus ventas Pagadas. Ahí mismo ves gráficas por día, por app y por persona, y tu plan de trabajo con acciones, responsables, fechas y avance. Todo tu equipo de la sala lo ve en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde se guardan mis tableros?'}),el('p',{textContent:'Los personales, en tu cuenta en la nube; verás “Guardado en la nube ✓” arriba. Los compartidos y los proyectos se guardan para tu sala y todo tu equipo los edita en tiempo real.'})),
@@ -5311,6 +5778,7 @@ function abrirAsistente(){const p=asistentePanel;
     el('details',{className:'card'},el('summary',{textContent:'¿Qué notas aparecen en Inicio?'}),el('p',{textContent:'Solo las de prioridad Alta: al crear o editar una nota elige Prioridad alta y aparecerá como post-it en tu Inicio. Las de prioridad Normal o Baja se quedan solo en el módulo Notas.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cuánto cuesta EquIA?'}),el('p',{textContent:'7 días gratis. Freelance $99 MXN al mes, hasta 3 usuarias. Emprendedora $299 MXN al mes, hasta 10 usuarias. Precio mensual por equipo, no por usuaria. En Perfil → Mi plan tocas la tarjeta para pagar.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Roles, integraciones y reportes?'}),el('p',{textContent:'En Equipo, una administradora asigna roles Administradora, Editora o Lectora y conecta Slack, Zapier, Make o webhook; también crea tokens API. En Ventas exportas reportes corporativos CSV, Excel, PDF o JSON y envías el resumen por Gmail.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo mando tarjetas masivas?'}),el('p',{textContent:'En Tarjetas elige diseño de cumpleaños, aniversario, bienvenida, Navidad, Año Nuevo o San Valentín; personaliza nombre, negocio, logo o foto; importa tu equipo o clientas de Ventas; elige WhatsApp o correo y crea la cola. EquIA abre cada mensaje personalizado uno por uno y tú confirmas el envío. Puedes programar la fecha y revisar el historial.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'Si estás en el navegador, EquIA te muestra arriba el aviso para instalarla en tu inicio: en iPhone toca Compartir y Agregar a pantalla de inicio, y ábrela desde el icono nuevo. Ya instalada, en Perfil, en Notificaciones, toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA.'})),
     el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'}),
