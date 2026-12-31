@@ -36,6 +36,13 @@ label{display:block;font-weight:700;margin:12px 0 4px}label input,label select{m
 .feat h3{margin:0 0 4px}.feat p{margin:0;color:var(--mut)}
 .auth{max-width:440px;margin:26px auto 0;padding:24px}.auth h3{margin-top:0}.msg{font-size:13.5px;color:var(--softink);min-height:20px;margin:12px 0 0}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px}
+.todoDia{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 4px;padding:13px 15px;border:1.5px solid var(--line);border-radius:16px;background:var(--soft);cursor:pointer;font-weight:800}
+.todoDia small{display:block;font-weight:400;color:var(--mut);margin-top:2px}
+.todoDia input{appearance:none;-webkit-appearance:none;width:56px;height:32px;min-height:32px;flex:none;margin:0;border:2px solid var(--line);border-radius:999px;background:var(--card);position:relative;cursor:pointer;transition:background .2s,border-color .2s}
+.todoDia input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:left .2s,background .2s}
+.todoDia input:checked{background:var(--or);border-color:var(--or)}
+.todoDia input:checked::after{left:27px;background:#fff}
+.todoDia input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 details.card summary{cursor:pointer;font-weight:800}details.card p{color:var(--mut);margin:8px 0 0}
 footer{text-align:center;color:var(--mut);padding:26px 16px calc(40px + env(safe-area-inset-bottom,0px));font-size:13.5px}
 nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:7px;padding:12px 0 4px}
@@ -141,6 +148,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
 .videoControles{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .videoControles .colgar{background:#c2183f;border-color:#c2183f;color:#fff;font-weight:800}
 .minutaTexto{width:100%;min-height:120px;resize:vertical}
+.reunionMinuta{margin-top:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}.reunionMinuta p{margin:5px 0 0;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere}.syncCal{border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}.syncCal h3{margin-top:0}.syncCal .opciones{display:grid;gap:2px;margin:8px 0}.syncCal .opciones label{margin:5px 0}.enlaceCal{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}.pasosCal{margin:8px 0;padding-left:22px;color:var(--mut)}.pasosCal li{margin:5px 0}
 .acuerdoFila{display:grid;grid-template-columns:1fr;gap:6px;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:var(--soft)}
 #dlgLegal{width:min(640px,94vw);max-height:86vh;overflow:auto}#dlgLegal h4{margin:18px 0 4px}#dlgLegal p{color:var(--mut);margin:4px 0}
 .tema-op{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:8px;min-height:44px}
@@ -211,7 +219,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿EquIA es gratis?</summary><p>Sí. EquIA es gratuita y libre de publicidad: creas tu cuenta y empiezas a organizar tus proyectos sin pagar.</p></details>
   <details class="card"><summary>¿Para quién es EquIA?</summary><p>Para mujeres que lideran proyectos y equipos y quieren ver de un vistazo qué falta, quién lo hace y para cuándo.</p></details>
   <details class="card"><summary>¿Mis tableros se guardan solos?</summary><p>Sí. Cada cambio se guarda en tu cuenta en la nube y verás el aviso “Guardado en la nube ✓”. También puedes descargar un respaldo en tu Perfil.</p></details>
-  <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. La agenda es pública para tu equipo: los eventos públicos los ven todas las integrantes de tu sala en tiempo real. Al crear o editar un evento también puedes marcarlo como privado: tú ves todo el detalle y tu equipo solo ve “Ocupado” con la fecha y la hora, sin título, descripción ni lugar. Con el filtro por integrante puedes ver la agenda de cada quien o la de todas. En cada reunión pública puedes unirte a la videollamada dentro de EquIA con cámara y micrófono, sin salir de la app y sin costo, o pegar tu enlace de Google Meet, Zoom o Microsoft Teams como alternativa. También puedes invitar clientes con un enlace seguro, sin cuenta: solo entran a esa videollamada con su nombre, el enlace vence cuando tú elijas y lo puedes revocar; no ven tu equipo, tu chat, tus documentos ni tus datos. También puedes llevar la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardada para tu equipo y exportable. La transcripción gratis depende del navegador (Chrome o Edge sí; Safari en iPhone puede no) y solo escucha el micrófono de ese dispositivo. En Calendario ves el mes completo, la agenda de cada día, tus próximas fechas, las vencidas y las tareas sin fecha.</p></details>
+  <details class="card"><summary>¿Tiene calendario con agenda?</summary><p>Sí. La agenda es pública para tu equipo: los eventos públicos los ven todas las integrantes de tu sala en tiempo real. Al crear o editar un evento también puedes marcarlo como privado: tú ves todo el detalle y tu equipo solo ve “Ocupado” con la fecha y la hora, sin título, descripción ni lugar. Con el filtro por integrante puedes ver la agenda de cada quien o la de todas. En cada reunión pública puedes unirte a la videollamada dentro de EquIA con cámara y micrófono, sin salir de la app y sin costo, o pegar tu enlace de Google Meet, Zoom o Microsoft Teams como alternativa. También puedes invitar clientes con un enlace seguro, sin cuenta: solo entran a esa videollamada con su nombre, el enlace vence cuando tú elijas y lo puedes revocar; no ven tu equipo, tu chat, tus documentos ni tus datos. También puedes llevar la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardada para tu equipo y exportable. La transcripción gratis depende del navegador (Chrome o Edge sí; Safari en iPhone puede no) y solo escucha el micrófono de ese dispositivo. En el módulo Reuniones creas y agendas tus videoconferencias, ves las próximas y las pasadas, invitas clientes y ahí mismo quedan las minutas; cada reunión se agrega en automático a tu Calendario. También puedes sincronizar EquIA con el calendario de tu teléfono con una suscripción iCal segura para iPhone o Google Calendar, o exportar un archivo .ics. En Calendario ves el mes completo, la agenda de cada día, tus próximas fechas, las vencidas y las tareas sin fecha.</p></details>
   <details class="card"><summary>¿Dónde quedan las tareas hechas?</summary><p>Al marcar una tarea como Hecha se archiva: sale de la lista de tu tablero y queda en la sección Tareas archivadas de ese tablero, donde puedes restaurarla cuando quieras. Las archivadas siguen contando para tu avance y tu calificación de productividad. En tableros compartidos, archivar y restaurar se refleja para todo tu equipo.</p></details>
   <details class="card"><summary>¿Puedo hablar con mi equipo dentro de EquIA?</summary><p>Sí. En Chat creas el código de tu sala y se lo compartes a tu equipo: quien entre con ese código verá los mensajes en tiempo real. El botón Chat muestra cuántos mensajes nuevos tienes y cada mensaje que envías marca entregado y visto con palomitas. Solo las integrantes de la sala pueden leerlos.</p></details>
   <details class="card"><summary>¿Puedo compartir tableros con mi equipo?</summary><p>Sí. Con el mismo código de sala, los tableros compartidos se ven y se editan en tiempo real entre todas las integrantes. Tus tableros personales siguen siendo solo tuyos.</p></details>
@@ -284,7 +292,7 @@ const vistaParam=new URLSearchParams(location.search).get('vista');
    no viaje en registros del servidor. Solo da acceso a una reunión. */
 const tokenInvitada=(()=>{try{const t=new URLSearchParams(location.hash.slice(1)).get('reunion')||'';
   return /^[a-f0-9]{32,64}$/.test(t)?t:''}catch{return''}})();
-let sessionUser=null,authMode='registro',view=['inicio','proyectos','ventas','tableros','calendario','notas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
+let sessionUser=null,authMode='registro',view=['inicio','proyectos','ventas','tableros','calendario','reuniones','notas','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
 let chatLecturas={},chatLecturasSala='';
 let equipoAviso='';
@@ -300,12 +308,14 @@ let comentariosSala=[],comentariosSalaCodigo='',comentariosCargados=false,coment
 let proyectos=[],proyectosSala='',proyectosCargados=false,proyectosEstado='';
 let proyectoComentarios=[],proyectoComentariosSala='',proyectoComentariosCargados=false,proyectoComentariosEstado='',comentarioProyectoAbierto=null;
 let eventosEquipo=[],eventosSala='',eventosCargados=false,eventosEstado='';
+let minutasEquipo=[],minutasSala='',minutasCargadas=false,minutasEstado='';
+let calSync=null,calSyncSala='',calSyncCargada=false,calSyncEstado='',calSyncEnlace='';
 let ventas=[],objetivosVentas=[],planTrabajo=[],ventasSala='',ventasCargadas=false,ventasEstado='',ventasMes='',ventasFiltroApp='Todas',ventasFiltroPersona='Todas';
 const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
 const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},notificaciones:{chat:true,equipo:true,documentos:true,fechas:true},notas:[],eventosPrivados:[],tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
 let db=semilla();
 const valid=o=>o&&Array.isArray(o.tableros)&&o.tableros.length>0&&o.tableros.every(b=>b&&Array.isArray(b.tareas));
-function ensure(){if(!Array.isArray(db.equipo))db.equipo=[];db.equipo=[...new Map(db.equipo.flatMap(n=>String(n||'').split(/\s*(?:·|,|;|\/|&|\+|\s+-\s+|\s+y\s+)\s*/i)).map(n=>n.trim().replace(/\s+/g,' ')).filter(n=>n&&!/^(null|undefined)$/i.test(n)).map(n=>[n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),n])).values()];if(!db.perfil||typeof db.perfil!=='object')db.perfil={nombre:'',ciudad:''};if(db.perfil.foto!==undefined&&typeof db.perfil.foto!=='string')delete db.perfil.foto;if(typeof db.perfil.foto==='string'&&db.perfil.foto&&!db.perfil.foto.startsWith('data:image/'))delete db.perfil.foto;for(const[k,max]of[['puesto',80],['cumpleanos',10],['hobbies',160],['bebida',80],['snacks',160],['libro',120],['pelicula',120],['mascotas',160],['bio',240]]){if(db.perfil[k]!==undefined){if(typeof db.perfil[k]!=='string')delete db.perfil[k];else db.perfil[k]=db.perfil[k].trim().replace(/\s+/g,' ').slice(0,max)}}if(!db.uso||typeof db.uso!=='object'||!db.uso.dias||typeof db.uso.dias!=='object')db.uso={dias:{}};for(const[f,v]of Object.entries(db.uso.dias)){if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!v||typeof v!=='object')delete db.uso.dias[f];else{v.minutos=Math.max(0,Math.min(1440,+v.minutos||0));v.sesiones=Math.max(0,+v.sesiones||0)}}const corteUso=new Date(Date.now()-60*864e5).toISOString().slice(0,10);for(const f of Object.keys(db.uso.dias))if(f<corteUso)delete db.uso.dias[f];db.perfil.nombre=txtSeguro(db.perfil.nombre);db.perfil.ciudad=txtSeguro(db.perfil.ciudad);if(typeof db.tema!=='string')db.tema='';for(const b of db.tableros||[]){b.id=txtSeguro(b.id)||('b'+Math.random().toString(36).slice(2,10));b.nombre=txtSeguro(b.nombre,'Tablero sin nombre');b.tareas=(Array.isArray(b.tareas)?b.tareas:[]).map(sanearTarea).filter(Boolean)}for(const b of db.tableros||[])for(const t of b.tareas||[]){if(t.comentarios!==undefined){if(!Array.isArray(t.comentarios))delete t.comentarios;else{t.comentarios=t.comentarios.filter(c=>c&&typeof c.texto==='string'&&c.texto.trim()).map(c=>({id:String(c.id||''),user_id:typeof c.user_id==='string'?c.user_id:'',autor:String(c.autor||'').slice(0,120),texto:c.texto.trim().slice(0,1000),creada_en:typeof c.creada_en==='string'?c.creada_en:''})).slice(-200);if(!t.comentarios.length)delete t.comentarios}}}db.eventosPrivados=(Array.isArray(db.eventosPrivados)?db.eventosPrivados:[]).filter(e=>e&&typeof e==='object'&&txtSeguro(e.titulo)&&fechaSegura(e.fecha)).map(e=>({id:txtSeguro(e.id)||('ev'+Math.random().toString(36).slice(2,10)),titulo:txtSeguro(e.titulo).slice(0,120),descripcion:txtSeguro(e.descripcion).slice(0,600),fecha:fechaSegura(e.fecha),horaInicio:horaSegura(e.horaInicio),horaFin:horaSegura(e.horaFin),lugar:txtSeguro(e.lugar).slice(0,160),enlaceReunion:enlaceReunionSeguro(e.enlaceReunion),videoSala:tokenVideoSeguro(e.videoSala),invitadas:sanearInvitadas(e.invitadas),creada:typeof e.creada==='string'?e.creada:'',actualizada:typeof e.actualizada==='string'?e.actualizada:'',privado:true})).slice(0,1000);db.notas=(Array.isArray(db.notas)?db.notas:[]).filter(n=>n&&typeof n==='object'&&(txtSeguro(n.titulo)||txtSeguro(n.texto))).map(n=>({id:txtSeguro(n.id)||('n'+Math.random().toString(36).slice(2,10)),titulo:txtSeguro(n.titulo).slice(0,80),texto:txtSeguro(n.texto).slice(0,2000),color:['amarillo','rosa','pistacho','lila','durazno','celeste'].includes(n.color)?n.color:'amarillo',prioridad:['Alta','Normal','Baja'].includes(n.prioridad)?n.prioridad:(n.pegada===true?'Alta':'Normal'),creada:typeof n.creada==='string'?n.creada:'',actualizada:typeof n.actualizada==='string'?n.actualizada:''})).slice(0,500);if(typeof db.chatSala!=='string')db.chatSala='';if(!db.notificaciones||typeof db.notificaciones!=='object')db.notificaciones={chat:true,equipo:true,documentos:true,fechas:true};for(const k of['chat','equipo','documentos','fechas'])if(typeof db.notificaciones[k]!=='boolean')db.notificaciones[k]=true;if(!['personal','compartido'].includes(db.modoTablero))db.modoTablero='personal';if(typeof db.actCompartido!=='string')db.actCompartido='';if(!db.tableros.some(b=>b.id===db.act))db.act=db.tableros[0].id}
+function ensure(){if(!Array.isArray(db.equipo))db.equipo=[];db.equipo=[...new Map(db.equipo.flatMap(n=>String(n||'').split(/\s*(?:·|,|;|\/|&|\+|\s+-\s+|\s+y\s+)\s*/i)).map(n=>n.trim().replace(/\s+/g,' ')).filter(n=>n&&!/^(null|undefined)$/i.test(n)).map(n=>[n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),n])).values()];if(!db.perfil||typeof db.perfil!=='object')db.perfil={nombre:'',ciudad:''};if(db.perfil.foto!==undefined&&typeof db.perfil.foto!=='string')delete db.perfil.foto;if(typeof db.perfil.foto==='string'&&db.perfil.foto&&!db.perfil.foto.startsWith('data:image/'))delete db.perfil.foto;for(const[k,max]of[['puesto',80],['cumpleanos',10],['hobbies',160],['bebida',80],['snacks',160],['libro',120],['pelicula',120],['mascotas',160],['bio',240]]){if(db.perfil[k]!==undefined){if(typeof db.perfil[k]!=='string')delete db.perfil[k];else db.perfil[k]=db.perfil[k].trim().replace(/\s+/g,' ').slice(0,max)}}if(!db.uso||typeof db.uso!=='object'||!db.uso.dias||typeof db.uso.dias!=='object')db.uso={dias:{}};for(const[f,v]of Object.entries(db.uso.dias)){if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!v||typeof v!=='object')delete db.uso.dias[f];else{v.minutos=Math.max(0,Math.min(1440,+v.minutos||0));v.sesiones=Math.max(0,+v.sesiones||0)}}const corteUso=new Date(Date.now()-60*864e5).toISOString().slice(0,10);for(const f of Object.keys(db.uso.dias))if(f<corteUso)delete db.uso.dias[f];db.perfil.nombre=txtSeguro(db.perfil.nombre);db.perfil.ciudad=txtSeguro(db.perfil.ciudad);if(typeof db.tema!=='string')db.tema='';for(const b of db.tableros||[]){b.id=txtSeguro(b.id)||('b'+Math.random().toString(36).slice(2,10));b.nombre=txtSeguro(b.nombre,'Tablero sin nombre');b.tareas=(Array.isArray(b.tareas)?b.tareas:[]).map(sanearTarea).filter(Boolean)}for(const b of db.tableros||[])for(const t of b.tareas||[]){if(t.comentarios!==undefined){if(!Array.isArray(t.comentarios))delete t.comentarios;else{t.comentarios=t.comentarios.filter(c=>c&&typeof c.texto==='string'&&c.texto.trim()).map(c=>({id:String(c.id||''),user_id:typeof c.user_id==='string'?c.user_id:'',autor:String(c.autor||'').slice(0,120),texto:c.texto.trim().slice(0,1000),creada_en:typeof c.creada_en==='string'?c.creada_en:''})).slice(-200);if(!t.comentarios.length)delete t.comentarios}}}db.eventosPrivados=(Array.isArray(db.eventosPrivados)?db.eventosPrivados:[]).filter(e=>e&&typeof e==='object'&&txtSeguro(e.titulo)&&fechaSegura(e.fecha)).map(e=>({id:txtSeguro(e.id)||('ev'+Math.random().toString(36).slice(2,10)),titulo:txtSeguro(e.titulo).slice(0,120),descripcion:txtSeguro(e.descripcion).slice(0,600),fecha:fechaSegura(e.fecha),horaInicio:horaSegura(e.horaInicio),horaFin:horaSegura(e.horaFin),lugar:txtSeguro(e.lugar).slice(0,160),enlaceReunion:enlaceReunionSeguro(e.enlaceReunion),videoSala:tokenVideoSeguro(e.videoSala),invitadas:sanearInvitadas(e.invitadas),esReunion:e.esReunion===true,creada:typeof e.creada==='string'?e.creada:'',actualizada:typeof e.actualizada==='string'?e.actualizada:'',privado:true})).slice(0,1000);db.notas=(Array.isArray(db.notas)?db.notas:[]).filter(n=>n&&typeof n==='object'&&(txtSeguro(n.titulo)||txtSeguro(n.texto))).map(n=>({id:txtSeguro(n.id)||('n'+Math.random().toString(36).slice(2,10)),titulo:txtSeguro(n.titulo).slice(0,80),texto:txtSeguro(n.texto).slice(0,2000),color:['amarillo','rosa','pistacho','lila','durazno','celeste'].includes(n.color)?n.color:'amarillo',prioridad:['Alta','Normal','Baja'].includes(n.prioridad)?n.prioridad:(n.pegada===true?'Alta':'Normal'),creada:typeof n.creada==='string'?n.creada:'',actualizada:typeof n.actualizada==='string'?n.actualizada:''})).slice(0,500);if(typeof db.chatSala!=='string')db.chatSala='';if(!db.notificaciones||typeof db.notificaciones!=='object')db.notificaciones={chat:true,equipo:true,documentos:true,fechas:true};for(const k of['chat','equipo','documentos','fechas'])if(typeof db.notificaciones[k]!=='boolean')db.notificaciones[k]=true;if(!['personal','compartido'].includes(db.modoTablero))db.modoTablero='personal';if(typeof db.actCompartido!=='string')db.actCompartido='';if(!db.tableros.some(b=>b.id===db.act))db.act=db.tableros[0].id}
 const todosTableros=()=>[...db.tableros,...compartidos];
 const board=()=>db.modoTablero==='compartido'?(compartidos.find(b=>b.id===db.actCompartido)||db.tableros.find(b=>b.id===db.act)||db.tableros[0]):(db.tableros.find(b=>b.id===db.act)||db.tableros[0]);
 const todas=()=>todosTableros().flatMap(b=>b.tareas.map(t=>({...t,tablero:b.nombre,tableroId:b.id,compartido:!!b.compartido})));
@@ -372,6 +382,7 @@ chat:'<svg viewBox="0 0 64 64"><path d="M10 12h44v30H30L16 54v-12h-6z"/><path d=
 documentos:'<svg viewBox="0 0 64 64"><path d="M8 18a4 4 0 0 1 4-4h13l6 7h21a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/><path d="M8 28h48" class="pi"/><path d="M32 46V34M26 40l6-6 6 6" class="bl"/></svg>',
 proyectos:'<svg viewBox="0 0 64 64"><path d="M10 54V12"/><path d="M10 14h30l-7 9 7 9H10" class="bl"/><path d="M22 44h32M22 52h22" class="pi"/></svg>',
 ventas:'<svg viewBox="0 0 64 64"><path d="M10 54h44"/><path d="M14 44l10-12 8 7 14-20" class="bl"/><path d="M38 19h8v8" class="bl"/><path d="M18 54V40M30 54V34M42 54V27" class="pi"/></svg>',
+reuniones:'<svg viewBox="0 0 64 64"><rect x="8" y="18" width="34" height="28" rx="7"/><path d="M42 28l14-8v24l-14-8" class="bl"/><circle cx="25" cy="32" r="6" class="pi"/></svg>',
 notas:'<svg viewBox="0 0 64 64"><path d="M14 8h36v30L36 52H14z" class="pif"/><path d="M50 38H36v14"/><path d="M22 22h20M22 31h14" class="bl"/></svg>',
 notificaciones:'<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4c8 2 12 8 12 18l3 12H13l3-12c0-10 4-16 12-18a4 4 0 0 1 4-4z"/><path d="M26 50a6 6 0 0 0 12 0" class="bl"/></svg>'};
 const FEATURES=[
@@ -379,7 +390,8 @@ const FEATURES=[
 ['ventas','Reporte de ventas','Registra ventas por app y por persona, pon objetivos mensuales, mira tu avance en gráficas y lleva tu plan de trabajo con responsables y fechas.'],
 ['tableros','Tableros y tareas','Tableros personales solo para ti y tableros compartidos que tu equipo ve y edita en tiempo real, con comentarios en cada tarea.'],
 ['equipo','Tu equipo','Quienes entren con tu código aparecen en tu equipo con su nombre, su foto y su perfil: puesto, cumpleaños, hobbies, favoritos, mascotas y una bio corta. Asigna cada tarea a una o varias integrantes y mira quién lleva qué.'],
-['fechas','Calendario y agenda','Agenda de todo tu equipo, con filtro por integrante: eventos y reuniones con invitadas, videollamada dentro de EquIA (también invitas clientes con enlace, sin cuenta y solo a esa reunión), minuta con transcripción y acuerdos, o enlace externo de Meet, Zoom o Teams. Los privados solo se ven como “Ocupado” con fecha y hora.'],
+['reuniones','Reuniones','Crea y agenda videoconferencias dentro de EquIA, invita a tu equipo y a clientes con enlace sin cuenta, y deja la minuta con transcripción y acuerdos en el mismo módulo. Cada reunión se agrega en automático a tu Calendario.'],
+['fechas','Calendario y agenda','Agenda de todo tu equipo, con filtro por integrante y sincronización segura con el calendario de tu teléfono (iPhone o Google Calendar) o exportación .ics. Los eventos privados solo se ven como “Ocupado” con fecha y hora.'],
 ['progreso','Avance y productividad','Toca las tarjetas de Inicio para ver tus tareas por estado. Tu calificación de productividad se calcula con tus tareas hechas en tiempo y forma y tu uso de la app.'],
 ['chat','Chat del equipo','Habla con tu equipo en tiempo real, con aviso de mensajes nuevos y palomitas de entregado y visto.'],
 ['documentos','Drive del equipo','Sube PDF, ZIP y documentos para que tu sala los descargue cuando los necesite.'],
@@ -411,7 +423,7 @@ $('#temaBtn').onclick=()=>{const d=$('#dlgTema');d.replaceChildren(el('h3',{text
 const LEGAL={
 privacidad:['Aviso de Privacidad',[
 ['1. Responsable','AppIA es responsable del tratamiento de tus datos personales en EquIA. Para cualquier asunto de privacidad usa el botón de Soporte dentro de la app o en esta página.'],
-['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, tus notas personales y tus tableros personales (solo tú los ves; nunca se comparten con tu sala), tu nombre, tu correo, tu foto de perfil si decides subirla y los datos de perfil que decidas compartir (puesto, fecha de cumpleaños, hobbies, bebida y snacks favoritos, libro y película favoritos, mascotas y bio corta), visibles para las integrantes de tu sala, los mensajes que escribes en el chat de tu equipo y si fueron entregados o vistos por tu sala, los comentarios que escribes en las tareas y en los proyectos (en proyectos y tableros compartidos los ve tu sala; en tus tableros personales solo tú), los proyectos de tu equipo (nombre, descripción, estado, fechas y tableros vinculados), los eventos públicos de la agenda de tu equipo (título, descripción, fecha, hora, lugar, enlace de reunión de Meet, Zoom o Teams, invitadas de tu equipo y minuta con transcripción y acuerdos si los capturas, visibles para tu sala; el audio y video de la videollamada dentro de EquIA viajan directo entre dispositivos y no se graban en EquIA, salvo la transcripción que tú guardes con consentimiento; si invitas clientes con enlace, la invitada entra sin cuenta solo a esa videollamada con el nombre que escriba, el enlace vence en la fecha que elijas y puedes revocarlo, y no accede a tu equipo, tu chat, tus documentos ni tus datos), el reporte de ventas de tu equipo (ventas por app, plan, monto, fecha, quién la vendió, clienta y canal si los capturas, objetivos mensuales y acciones del plan de trabajo con responsables y fechas, visibles y editables para tu sala) y tus eventos privados (el detalle solo lo ves tú y se guarda en tu cuenta; con tu sala solo se comparte un bloque “Ocupado” con tu nombre, la fecha y la hora, sin título, descripción, lugar, enlace de reunión ni invitadas), los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo, las fechas en que marcas tus tareas como hechas y tu uso de la app (días activa, sesiones y minutos, visible para tu sala en tu calificación de productividad)); tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
+['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, tus notas personales y tus tableros personales (solo tú los ves; nunca se comparten con tu sala), tu nombre, tu correo, tu foto de perfil si decides subirla y los datos de perfil que decidas compartir (puesto, fecha de cumpleaños, hobbies, bebida y snacks favoritos, libro y película favoritos, mascotas y bio corta), visibles para las integrantes de tu sala, los mensajes que escribes en el chat de tu equipo y si fueron entregados o vistos por tu sala, los comentarios que escribes en las tareas y en los proyectos (en proyectos y tableros compartidos los ve tu sala; en tus tableros personales solo tú), los proyectos de tu equipo (nombre, descripción, estado, fechas y tableros vinculados), los eventos públicos de la agenda de tu equipo (título, descripción, fecha, hora, lugar, enlace de reunión de Meet, Zoom o Teams, invitadas de tu equipo y minuta con transcripción y acuerdos si los capturas, visibles para tu sala; el audio y video de la videollamada dentro de EquIA viajan directo entre dispositivos y no se graban en EquIA, salvo la transcripción que tú guardes con consentimiento; si invitas clientes con enlace, la invitada entra sin cuenta solo a esa videollamada con el nombre que escriba, el enlace vence en la fecha que elijas y puedes revocarlo, y no accede a tu equipo, tu chat, tus documentos ni tus datos), el reporte de ventas de tu equipo (ventas por app, plan, monto, fecha, quién la vendió, clienta y canal si los capturas, objetivos mensuales y acciones del plan de trabajo con responsables y fechas, visibles y editables para tu sala) y tus eventos privados (el detalle solo lo ves tú y se guarda en tu cuenta; con tu sala solo se comparte un bloque “Ocupado” con tu nombre, la fecha y la hora, sin título, descripción, lugar, enlace de reunión ni invitadas), los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo, las fechas en que marcas tus tareas como hechas y tu uso de la app (días activa, sesiones y minutos, visible para tu sala en tu calificación de productividad)); si activas la sincronización con el calendario de tu teléfono, un enlace privado de suscripción iCal (guardamos solo su huella cifrada, no el enlace) para mostrar en tu calendario los eventos, reuniones y tareas que elijas; quien tenga ese enlace podrá ver ese calendario hasta que lo revoques o regeneres; tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
 ['3. Para qué los usamos','Para crear y proteger tu cuenta, guardar y sincronizar tus tableros en la nube, mostrarte tu información en tus dispositivos, darte soporte, enviarte los avisos que actives en tu Perfil (chat, documentos, equipo y tareas), calcular la calificación de productividad tuya y de tu sala con tus tareas hechas en tiempo y forma y tu uso de la app, y mejorar EquIA. EquIA es gratuita y libre de publicidad: no vendemos tus datos ni los usamos para anuncios.'],
 ['4. Proveedores','Usamos proveedores de infraestructura y autenticación que tratan los datos solo para prestarnos el servicio, con medidas de seguridad razonables.'],
 ['5. Tu información es tuya','Puedes descargar tu respaldo desde tu Perfil cuando quieras.'],
@@ -421,7 +433,7 @@ terminos:['Términos y Condiciones',[
 ['1. El servicio','EquIA es una aplicación de AppIA para organizar proyectos y equipos con tableros y tareas. Al crear tu cuenta aceptas estos términos y el Aviso de Privacidad.'],
 ['2. Gratuita y libre de publicidad','EquIA es gratuita: no hay precio, suscripción ni cargos por usarla, y no muestra publicidad. Si eso cambiara en el futuro, te lo avisaremos antes en esta página y dentro de la app.'],
 ['3. Tu cuenta','Eres responsable de tu contraseña y de la actividad en tu cuenta. Avísanos a Soporte si detectas un acceso no autorizado.'],
-['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu nombre, tu correo, tu foto de perfil si la subes y los datos de perfil que compartas (puesto, fecha de cumpleaños, hobbies, favoritos, mascotas y bio corta), los mensajes del chat, los comentarios en proyectos y en tareas de tableros compartidos, los proyectos del equipo y las tareas de sus tableros vinculados, los eventos públicos de la agenda, el reporte de ventas con sus objetivos y el plan de trabajo, los tableros compartidos, los documentos del Drive y tu calificación de productividad (con tu uso de la app) los pueden ver las integrantes de tu sala, y los proyectos y los tableros compartidos también los pueden editar. Tus tableros personales y tus notas son privados y no se comparten, y de tus eventos privados tu sala solo ve un bloque “Ocupado” con tu nombre, la fecha y la hora, nunca el título, la descripción, el lugar, el enlace de reunión ni las invitadas: comparte el código de la sala solo con tu equipo; el enlace para clientes solo abre esa videollamada, vence y se puede revocar, y quien lo tenga puede entrar a esa reunión hasta que venza o lo revoques, así que compártelo solo con quien invitas, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo.'],
+['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Tu nombre, tu correo, tu foto de perfil si la subes y los datos de perfil que compartas (puesto, fecha de cumpleaños, hobbies, favoritos, mascotas y bio corta), los mensajes del chat, los comentarios en proyectos y en tareas de tableros compartidos, los proyectos del equipo y las tareas de sus tableros vinculados, los eventos públicos de la agenda, el reporte de ventas con sus objetivos y el plan de trabajo, los tableros compartidos, los documentos del Drive y tu calificación de productividad (con tu uso de la app) los pueden ver las integrantes de tu sala, y los proyectos y los tableros compartidos también los pueden editar. Tus tableros personales y tus notas son privados y no se comparten, y de tus eventos privados tu sala solo ve un bloque “Ocupado” con tu nombre, la fecha y la hora, nunca el título, la descripción, el lugar, el enlace de reunión ni las invitadas: comparte el código de la sala solo con tu equipo; el enlace para clientes solo abre esa videollamada, vence y se puede revocar, y quien lo tenga puede entrar a esa reunión hasta que venza o lo revoques, así que compártelo solo con quien invitas, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo. Si creas tu enlace privado de suscripción iCal, guárdalo como una contraseña: quien lo tenga verá los eventos, reuniones y tareas que elegiste hasta que lo revoques o regeneres; Apple y Google deciden cada cuánto actualizan ese calendario, por lo que un cambio puede tardar horas en verse en tu teléfono.'],
 ['5. Uso correcto','No uses EquIA para actividades ilícitas, para dañar a terceros ni para intentar vulnerar la seguridad del servicio.'],
 ['6. Disponibilidad','Trabajamos para que EquIA esté disponible y tus datos respaldados, pero el servicio se ofrece tal cual; descarga tu respaldo desde tu Perfil como copia adicional.'],
 ['7. Cambios y ley aplicable','Podemos actualizar estos términos y lo publicaremos aquí. Se rigen por las leyes de México. Para cualquier duda, usa el botón de Soporte.']]]};
@@ -536,7 +548,7 @@ $('#authRecuperar').onclick=async()=>{const msg=$('#authMsg'),correo=$('#authCor
   msg.textContent=error?errTxt(error):'Te enviamos un correo para crear una contraseña nueva.'};
 $('#salirBtn').onclick=async()=>{await borrarPushDispositivo();if(sb)await sb.auth.signOut();sessionUser=null;mostrarLanding()};
 
-function mostrarLanding(){pintarAvisoInstalar();desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;chatLecturas={};chatLecturasSala='';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';usoSala={};usoSalaCodigo='';usoCargadoEn=0;usoSesionRegistrada=false;comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';comentarioAbierto=null;proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';clearInterval(usoTimer);usoTimer=null;$('#landing').hidden=false;$('#app').hidden=true;$('#invitada').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
+function mostrarLanding(){pintarAvisoInstalar();desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;chatLecturas={};chatLecturasSala='';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';usoSala={};usoSalaCodigo='';usoCargadoEn=0;usoSesionRegistrada=false;comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';comentarioAbierto=null;proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';minutasEquipo=[];minutasSala='';minutasCargadas=false;minutasEstado='';calSync=null;calSyncSala='';calSyncCargada=false;calSyncEstado='';calSyncEnlace='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';clearInterval(usoTimer);usoTimer=null;$('#landing').hidden=false;$('#app').hidden=true;$('#invitada').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
 async function mostrarApp(user){sessionUser=user;$('#landing').hidden=true;$('#invitada').hidden=true;$('#app').hidden=false;$('#salirBtn').hidden=false;$('#asistenteBtn').hidden=false;
   loadLocal(user.id);renderNav();render();
   await pullCloud();
@@ -920,7 +932,7 @@ function tarjetaProductividad(nombre,uid,enModal){const p=calcularProductividad(
       ' minutos en EquIA esta semana. Hecha tarde vale la mitad.'}))}
 
 /* Vistas */
-const NAV=[['inicio','Inicio'],['proyectos','Proyectos'],['ventas','Ventas'],['tableros','Tableros'],['calendario','Calendario'],['notas','Notas'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
+const NAV=[['inicio','Inicio'],['proyectos','Proyectos'],['ventas','Ventas'],['tableros','Tableros'],['calendario','Calendario'],['reuniones','Reuniones'],['notas','Notas'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
 function renderNav(){$('#nav').replaceChildren(...NAV.map(([v,n])=>{
   const b=btn('',()=>{view=v;render()});const i=el('span',{className:'ico'});i.innerHTML=ico[v==='calendario'?'fechas':v];
   b.append(i,el('span',{textContent:n}));
@@ -936,6 +948,7 @@ function render(){renderNav();const c=$('#vista');
   if(view==='ventas')return vistaVentas(c);
   if(view==='tableros')return vistaTableros(c);
   if(view==='calendario')return vistaCalendario(c);
+  if(view==='reuniones')return vistaReuniones(c);
   if(view==='notas')return vistaNotas(c);
   if(view==='chat')return vistaChat(c);
   if(view==='documentos')return vistaDocumentos(c);
@@ -973,7 +986,7 @@ function vistaInicio(c){const ts=todas(),hechas=ts.filter(t=>t.e===3).length;
     ...seccionProyectosInicio(),
     ...seccionVentasInicio(),
     ...seccionAgendaInicio(),
-    el('div',{className:'row'},btn('Proyectos',()=>{view='proyectos';render()},'pri'),btn('Ventas',()=>{view='ventas';render()}),btn('+ Venta',()=>editarVenta()),btn('Ir a mis tableros',()=>{view='tableros';render()}),btn('+ Tarea',()=>editarTarea(),'pri'),btn('+ Nota',()=>editarNota()),btn('Calendario',()=>{view='calendario';render()}),btn('+ Evento',()=>editarEvento(null,hoy())),btn('+ Reunión',()=>editarEvento(null,hoy(),{reunion:true})),btn('Drive del equipo',()=>{view='documentos';render()})),
+    el('div',{className:'row'},btn('Proyectos',()=>{view='proyectos';render()},'pri'),btn('Ventas',()=>{view='ventas';render()}),btn('+ Venta',()=>editarVenta()),btn('Ir a mis tableros',()=>{view='tableros';render()}),btn('+ Tarea',()=>editarTarea(),'pri'),btn('+ Nota',()=>editarNota()),btn('Calendario',()=>{view='calendario';render()}),btn('Reuniones',()=>{view='reuniones';render()}),btn('+ Evento',()=>editarEvento(null,hoy())),btn('+ Reunión',()=>editarEvento(null,hoy(),{reunion:true,volver:'reuniones'})),btn('Drive del equipo',()=>{view='documentos';render()})),
     ...(inicioFiltro!==null
       ?[el('div',{className:'row',id:'inicioFiltro'},
           el('h3',{textContent:'Tareas '+nombreFiltro.toLowerCase()+' ('+filtradas.length+')'}),
@@ -2009,7 +2022,7 @@ const nombreInvitada=i=>{const m=i.user_id?miembroDe(i.user_id):null;
 const eventosTodos=()=>{const propios=new Set((db.eventosPrivados||[]).map(e=>e.id));
   return [...eventosEquipo.filter(e=>!(e.ocupado&&e.creado_por===sessionUser?.id&&propios.has(e.evento_id))),
     ...(db.eventosPrivados||[])].sort(ordenEventos)};
-const COLS_EVENTO='id,sala,titulo,descripcion,fecha,hora_inicio,hora_fin,lugar,enlace_reunion,video_sala,invitadas,creado_por,autor,actualizada_por,creada_en,actualizada_en';
+const COLS_EVENTO='id,sala,titulo,descripcion,fecha,hora_inicio,hora_fin,lugar,enlace_reunion,video_sala,invitadas,es_reunion,creado_por,autor,actualizada_por,creada_en,actualizada_en';
 function normalizarEvento(r){return{id:r.id,sala:r.sala,privado:false,
   titulo:txtSeguro(r.titulo,'Evento sin nombre').slice(0,120),
   descripcion:txtSeguro(r.descripcion).slice(0,600),fecha:fechaSegura(r.fecha),
@@ -2018,10 +2031,11 @@ function normalizarEvento(r){return{id:r.id,sala:r.sala,privado:false,
   enlaceReunion:enlaceReunionSeguro(r.enlace_reunion),
   videoSala:tokenVideoSeguro(r.video_sala),
   invitadas:sanearInvitadas(r.invitadas),
+  esReunion:r.es_reunion===true||!!tokenVideoSeguro(r.video_sala)||!!enlaceReunionSeguro(r.enlace_reunion),
   creado_por:r.creado_por,autor:txtSeguro(r.autor),
   actualizada_por:r.actualizada_por,creada_en:r.creada_en,actualizada_en:r.actualizada_en}}
 function normalizarOcupado(r){return{id:'ocupado:'+r.user_id+':'+r.evento_id,evento_id:r.evento_id,
-  sala:r.sala,privado:false,ocupado:true,titulo:'Ocupado',descripcion:'',lugar:'',enlaceReunion:'',videoSala:'',invitadas:[],
+  sala:r.sala,privado:false,ocupado:true,titulo:'Ocupado',descripcion:'',lugar:'',enlaceReunion:'',videoSala:'',invitadas:[],esReunion:false,
   fecha:fechaSegura(r.fecha),horaInicio:horaSegura(r.hora_inicio),horaFin:horaSegura(r.hora_fin),
   creado_por:r.user_id,autor:txtSeguro(r.autor),actualizada_por:r.user_id,
   creada_en:r.creada_en,actualizada_en:r.actualizada_en}}
@@ -2085,10 +2099,10 @@ function aplicarEventoRemoto(r,nuevo){if(!r||r.sala!==db.chatSala)return;
   if(i>=0)eventosEquipo[i]=e;else eventosEquipo.push(e);
   eventosEquipo.sort(ordenEventos);eventosSala=r.sala;eventosCargados=true;eventosEstado='';
   if(r.actualizada_por!==sessionUser?.id&&notifPrefs().equipo
-     &&!(view==='calendario'&&document.visibilityState==='visible'))
-    mostrarNotificacion(nuevo?'Nuevo evento del equipo':'Evento actualizado',
+     &&!((view==='calendario'||view==='reuniones')&&document.visibilityState==='visible'))
+    mostrarNotificacion(e.esReunion?(nuevo?'Nueva reunión del equipo':'Reunión actualizada'):(nuevo?'Nuevo evento del equipo':'Evento actualizado'),
       e.titulo+' · '+fechaTxt(e.fecha)+' · '+horarioEvento(e),
-      'equia-evento-'+e.id+'-'+Date.now(),'calendario');
+      'equia-evento-'+e.id+'-'+Date.now(),e.esReunion?'reuniones':'calendario');
   pintarSiAplica()}
 function aplicarOcupadoRemoto(r){if(!r||r.sala!==db.chatSala)return;
   const e=normalizarOcupado(r),i=eventosEquipo.findIndex(x=>x.id===e.id);
@@ -2105,7 +2119,7 @@ function quitarEventoRemoto(viejo){if(!viejo||viejo.sala!==db.chatSala)return;
     mostrarNotificacion('Evento del equipo borrado',existia.titulo,
       'equia-evento-borrado-'+viejo.id,'calendario');
   pintarSiAplica()}
-function tarjetaEvento(e){const mio=!e.ocupado&&(e.privado||e.creado_por===sessionUser?.id);
+function tarjetaEvento(e,origen){const mio=!e.ocupado&&(e.privado||e.creado_por===sessionUser?.id);
   const miembro=!e.privado&&e.creado_por?miembroDe(e.creado_por):null;
   const nombre=(miembro?.nombre||'').trim()||e.autor||'una integrante';
   const autor=e.ocupado
@@ -2120,15 +2134,17 @@ function tarjetaEvento(e){const mio=!e.ocupado&&(e.privado||e.creado_por===sessi
     ...(video?[btn('Videollamada en EquIA',()=>abrirVideollamada(e),'pri')]:[]),
     ...(enlace?[btn('Unirse por '+plataformaReunion(enlace),
       ()=>window.open(enlace,'_blank','noopener'),video?'':'pri')]:[]),
-    ...(video?[btn('Invitar clientes',()=>abrirInvitarClientes(e))]:[]),
-    ...(!e.privado?[btn('Minuta',()=>abrirMinuta(e))]:[]),
+    ...(video?[btn('Invitar clientes',()=>abrirInvitarClientes(e))]
+      :(e.esReunion||pareceReunionPrivada(e)?[btn('Invitar clientes',()=>convertirEventoAReunion(e))]:[])),
+    ...(!e.privado?[btn(minutaDeEvento(e)?'Ver minuta':'Minuta',()=>abrirMinuta(e))]:[]),
     btn('Crear en Google Calendar',()=>abrirGoogleCalendar(e)),
-    ...(mio?[btn('Editar evento',()=>editarEvento(e)),
-      btn('Borrar evento',()=>borrarEvento(e))]:[]));
+    ...(mio?[btn(e.esReunion?'Editar reunión':'Editar evento',()=>editarEvento(e,null,{reunion:!!e.esReunion,volver:origen||(e.esReunion?'reuniones':'calendario')})),
+      btn(e.esReunion?'Borrar reunión':'Borrar evento',()=>borrarEvento(e))]:[]));
   return el('article',{className:'card evento'+(e.privado?' privado':e.ocupado?' ocupado':'')},
     el('div',{},el('span',{className:'eventoHora',textContent:horarioEvento(e)}),
       el('span',{className:'tag '+(e.privado||e.ocupado?'pillBaja':'pillNormal'),
         textContent:e.ocupado?'Ocupado':e.privado?'Privado · solo tú ves el detalle':'Público · equipo'}),
+      e.esReunion?el('span',{className:'tag pillAlta',textContent:'Reunión'}):null,
       video?el('span',{className:'tag pillAlta',textContent:'Videollamada en EquIA'}):null,
       enlace?el('span',{className:'tag pillAlta',textContent:'Reunión · '+plataformaReunion(enlace)}):null,
       estoyInvitada&&!mio?el('span',{className:'tag pillNormal',textContent:'Estás invitada'}):null),
@@ -2137,6 +2153,8 @@ function tarjetaEvento(e){const mio=!e.ocupado&&(e.privado||e.creado_por===sessi
     el('div',{},el('small',{textContent:[fechaTxt(e.fecha),e.ocupado?'':e.lugar,autor].filter(Boolean).join(' · ')})),
     invitadas.length?el('div',{},el('small',{textContent:'Invitadas: '
       +invitadas.map(nombreInvitada).join(', ')})):null,
+    avisoReunionSinVideo(e),
+    resumenMinutaEvento(e),
     acciones)}
 function seccionAgendaInicio(){const h=hoy(),limite=new Date(h+'T12:00:00');
   limite.setDate(limite.getDate()+7);
@@ -2148,16 +2166,30 @@ function seccionAgendaInicio(){const h=hoy(),limite=new Date(h+'T12:00:00');
         if(view==='inicio')render()})}
   if(!proximos.length&&!eventosEstado)return[];
   return[el('div',{className:'row'},el('h3',{textContent:'Agenda próxima'}),
-      btn('+ Evento',()=>editarEvento(null,h)),btn('+ Reunión',()=>editarEvento(null,h,{reunion:true})),btn('Ver calendario',()=>{view='calendario';render()})),
+      btn('+ Evento',()=>editarEvento(null,h)),btn('+ Reunión',()=>editarEvento(null,h,{reunion:true,volver:'reuniones'})),btn('Ver reuniones',()=>{view='reuniones';render()}),btn('Ver calendario',()=>{view='calendario';render()})),
     ...(eventosEstado?[el('p',{className:'msg',textContent:eventosEstado})]:[]),
     ...proximos.map(tarjetaEvento)]}
 function editarEvento(evento,fechaPreset,opciones={}){
-  const x=evento||{titulo:'',descripcion:'',fecha:fechaPreset||hoy(),horaInicio:'',horaFin:'',lugar:'',enlaceReunion:'',videoSala:'',invitadas:[],privado:!db.chatSala};
-  const titulo=el('input',{value:x.titulo,maxLength:120,placeholder:'Nombre del evento'});
-  const descripcion=el('textarea',{value:x.descripcion||'',rows:3,maxLength:600,placeholder:'Detalles del evento (opcional)'});
+  const esReunion=!!opciones.reunion||!!evento?.esReunion;
+  const x=evento||{titulo:'',descripcion:'',fecha:fechaPreset||hoy(),horaInicio:'',horaFin:'',lugar:'',enlaceReunion:'',videoSala:'',invitadas:[],esReunion,privado:esReunion?false:!db.chatSala};
+  const titulo=el('input',{value:x.titulo,maxLength:120,placeholder:esReunion?'Nombre de la reunión':'Nombre del evento'});
+  const descripcion=el('textarea',{value:x.descripcion||'',rows:3,maxLength:600,placeholder:esReunion?'Objetivo o detalles de la reunión (opcional)':'Detalles del evento (opcional)'});
   const fecha=el('input',{type:'date',value:x.fecha||hoy()});
   const inicio=el('input',{type:'time',value:x.horaInicio||''});
   const fin=el('input',{type:'time',value:x.horaFin||''});
+  /* Todo el día: interruptor claro. Activado oculta las horas y el
+     evento se guarda sin hora (null); desactivado pide hora de inicio. */
+  const todoDia=el('input',{type:'checkbox',role:'switch',
+    'aria-label':'Todo el día'});
+  todoDia.checked=!!evento&&!x.horaInicio;
+  const horas=el('div',{className:'dosColumnas'},
+    el('label',{},'Hora de inicio',inicio),
+    el('label',{},'Hora de término (opcional)',fin));
+  const pintarTodoDia=()=>{horas.style.display=todoDia.checked?'none':'';
+    todoDia.setAttribute('aria-checked',todoDia.checked)};
+  todoDia.onchange=()=>{pintarTodoDia();
+    if(!todoDia.checked&&!inicio.value)inicio.focus()};
+  pintarTodoDia();
   const lugar=el('input',{value:x.lugar||'',maxLength:160,placeholder:'Lugar (opcional)'});
   const enlace=el('input',{type:'url',value:x.enlaceReunion||'',maxLength:500,
     placeholder:'Enlace de Meet, Zoom o Teams (opcional)',inputMode:'url',
@@ -2176,7 +2208,8 @@ function editarEvento(evento,fechaPreset,opciones={}){
     const clave=i.user_id||i.correo||i.nombre.toLowerCase();
     if(!candidatas.has(clave))candidatas.set(clave,i)}
   const videoCheck=el('input',{type:'checkbox'});
-  videoCheck.checked=!!tokenVideoSeguro(x.videoSala)||!!opciones.reunion;
+  videoCheck.checked=esReunion||!!tokenVideoSeguro(x.videoSala);
+  videoCheck.disabled=esReunion;
   const chipsInvitadas=el('div',{className:'chips'});
   const pintarInvitadas=()=>{chipsInvitadas.replaceChildren(
     ...(candidatas.size?[...candidatas.entries()].map(([clave,i])=>{
@@ -2193,13 +2226,15 @@ function editarEvento(evento,fechaPreset,opciones={}){
   pintarInvitadas();
   const datosFormulario=()=>({titulo:titulo.value.trim(),
     descripcion:descripcion.value.trim(),fecha:fecha.value,
-    horaInicio:inicio.value,horaFin:fin.value,lugar:lugar.value.trim(),
+    horaInicio:todoDia.checked?'':inicio.value,
+    horaFin:todoDia.checked?'':fin.value,lugar:lugar.value.trim(),
     enlaceReunion:enlaceReunionSeguro(enlace.value),
     videoSala:videoCheck.checked?(tokenVideoSeguro(x.videoSala)||generarTokenVideo()):'',
-    invitadas:[...elegidas.values()]});
+    invitadas:[...elegidas.values()],esReunion});
   const crearEnGoogle=()=>{const datos=datosFormulario();
     if(!datos.titulo){aviso.textContent='Escribe el nombre de la reunión primero.';titulo.focus();return}
     if(!fechaSegura(datos.fecha)){aviso.textContent='Elige la fecha de la reunión.';fecha.focus();return}
+    if(!todoDia.checked&&!datos.horaInicio){aviso.textContent='Pon la hora de inicio, o activa “Todo el día”.';inicio.focus();return}
     if(enlace.value.trim()&&!datos.enlaceReunion){
       aviso.textContent='Pega un enlace válido de Google Meet, Zoom o Microsoft Teams (https://…).';
       enlace.focus();return}
@@ -2207,21 +2242,22 @@ function editarEvento(evento,fechaPreset,opciones={}){
     abrirGoogleCalendar(datos)};
   const publico=el('input',{type:'radio',name:'visibilidadEvento',value:'publico'});
   const privado=el('input',{type:'radio',name:'visibilidadEvento',value:'privado'});
-  publico.checked=!x.privado&&!!db.chatSala;privado.checked=!publico.checked;
-  publico.disabled=!db.chatSala;
+  publico.checked=esReunion?!!db.chatSala:(!x.privado&&!!db.chatSala);privado.checked=!publico.checked;
+  publico.disabled=!db.chatSala;privado.disabled=esReunion;
   const aviso=el('p',{className:'msg','aria-live':'polite'});
   const d=$('#dlg');if(d.open)d.close();
   const guardar=async()=>{const datos=datosFormulario();
     if(!datos.titulo){aviso.textContent='Escribe el nombre del evento primero.';titulo.focus();return}
     if(!fechaSegura(datos.fecha)){aviso.textContent='Elige la fecha del evento.';fecha.focus();return}
-    if(datos.horaFin&&!datos.horaInicio){aviso.textContent='Pon también la hora de inicio, o deja ambas vacías para todo el día.';inicio.focus();return}
+    if(!todoDia.checked&&!datos.horaInicio){aviso.textContent='Pon la hora de inicio, o activa “Todo el día”.';inicio.focus();return}
     if(datos.horaInicio&&datos.horaFin&&datos.horaFin<=datos.horaInicio){
       aviso.textContent='La hora de término debe ser después de la de inicio.';fin.focus();return}
     if(enlace.value.trim()&&!datos.enlaceReunion){
       aviso.textContent='Pega un enlace válido de Google Meet, Zoom o Microsoft Teams (https://…).';
       enlace.focus();return}
     const quierePrivado=privado.checked;
-    aviso.textContent='Guardando evento…';
+    if(esReunion&&!db.chatSala){aviso.textContent='Entra primero a tu sala con el código de tu equipo para agendar la reunión.';return}
+    aviso.textContent=esReunion?'Guardando reunión y agregándola a tu Calendario…':'Guardando evento…';
     try{
       if(quierePrivado){
         const ahora=new Date().toISOString();
@@ -2253,7 +2289,7 @@ function editarEvento(evento,fechaPreset,opciones={}){
         const fila={sala:db.chatSala,titulo:datos.titulo,descripcion:datos.descripcion,
           fecha:datos.fecha,hora_inicio:datos.horaInicio||null,
           hora_fin:datos.horaFin||null,lugar:datos.lugar,
-          enlace_reunion:datos.enlaceReunion,video_sala:datos.videoSala,invitadas:datos.invitadas,
+          enlace_reunion:datos.enlaceReunion,video_sala:datos.videoSala,invitadas:datos.invitadas,es_reunion:esReunion,
           actualizada_por:sessionUser.id,actualizada_en:new Date().toISOString()};
         let data,error;
         if(evento&&!evento.privado){
@@ -2277,21 +2313,23 @@ function editarEvento(evento,fechaPreset,opciones={}){
       }
       calDia=datos.fecha;const f=new Date(datos.fecha+'T12:00:00');
       calMes=new Date(f.getFullYear(),f.getMonth(),1);
-      d.close();view='calendario';render();
+      d.close();view=opciones.volver||(esReunion?'reuniones':'calendario');render();
     }catch(err){console.warn('Evento:',err?.message||err);
       aviso.textContent=err?.mensajeUsuario||'No se pudo guardar el evento. Revisa tu conexión e inténtalo otra vez.'}};
-  d.replaceChildren(el('h3',{textContent:evento?'Editar evento':opciones.reunion?'Nueva reunión':'Nuevo evento'}),
-    el('label',{},'Evento',titulo),
+  d.replaceChildren(el('h3',{textContent:evento?(esReunion?'Editar reunión':'Editar evento'):esReunion?'Nueva reunión':'Nuevo evento'}),
+    ...(esReunion?[el('p',{className:'mut',textContent:'Se agenda en Reuniones y se agrega en automático a tu Calendario. La videollamada, las invitadas, las clientes y la minuta quedan en esta reunión.'})]:[]),
+    el('label',{},esReunion?'Reunión':'Evento',titulo),
     el('label',{},'Descripción',descripcion),
     el('label',{},'Fecha',fecha),
-    el('div',{className:'dosColumnas'},
-      el('label',{},'Hora de inicio (opcional)',inicio),
-      el('label',{},'Hora de término (opcional)',fin)),
-    el('p',{className:'mut',textContent:'Sin hora, el evento queda para todo el día.'}),
+    el('label',{className:'todoDia'},
+      el('span',{},'Todo el día',
+        el('small',{textContent:'Actívalo y el evento no lleva hora.'})),
+      todoDia),
+    horas,
     el('label',{},'Lugar',lugar),
     el('label',{className:'check'},videoCheck,
       el('span',{},el('b',{textContent:'Videollamada dentro de EquIA'}),
-        el('div',{className:'mut',textContent:'Tu equipo se une con cámara y micrófono sin salir de EquIA, sin costo. Solo funciona en eventos públicos de tu sala; en privado tu equipo solo ve “Ocupado”. Ya guardada la reunión, con “Invitar clientes” creas un enlace seguro para que entren sin cuenta, solo a esa videollamada.'}))),
+        el('div',{className:'mut',textContent:esReunion?'Incluida en toda reunión: se guarda pública para tu equipo, aparece en Calendario y al guardarla verás “Invitar clientes” para crear el enlace sin cuenta. Tu equipo se une con cámara y micrófono sin salir de EquIA, sin costo.':'Tu equipo se une con cámara y micrófono sin salir de EquIA, sin costo. Solo funciona en eventos públicos de tu sala; en privado tu equipo solo ve “Ocupado”. Ya guardada la reunión, con “Invitar clientes” creas un enlace seguro para que entren sin cuenta, solo a esa videollamada.'}))),
     el('label',{},'O reunión externa (opcional)',enlace),
     el('p',{className:'mut',textContent:'Si prefieres Meet, Zoom o Teams, pega tu enlace y tu equipo tocará “Unirse por …”. Ese enlace se crea con tu cuenta. Con “Crear en Google Calendar” se abre tu calendario con la reunión e invitadas y ahí agregas Google Meet; o crea el enlace en Meet y cópialo aquí.'}),
     el('div',{className:'acts'},
@@ -2301,7 +2339,7 @@ function editarEvento(evento,fechaPreset,opciones={}){
     el('span',{className:'responsablesAyuda',textContent:'Toca a quién invitas. Si el evento es público verán el detalle y el enlace; también van como invitadas en Google Calendar.'}),
     chipsInvitadas,
     el('label',{textContent:'¿Quién puede verlo?'}),
-    el('div',{className:'visibilidadEvento'},
+    el('div',{className:'visibilidadEvento',hidden:esReunion},
       el('label',{className:'check'},publico,
         el('span',{},el('b',{textContent:'Público para mi equipo'}),
           el('div',{className:'mut',textContent:db.chatSala
@@ -2311,17 +2349,17 @@ function editarEvento(evento,fechaPreset,opciones={}){
         el('span',{},el('b',{textContent:'Privado, solo para mí'}),
           el('div',{className:'mut',textContent:db.chatSala?'Tú ves todo el detalle. Tu equipo solo verá “Ocupado” con la fecha y la hora, sin título, descripción, lugar, enlace ni invitadas.':'Tú ves todo el detalle. Al entrar a tu sala, tu equipo solo verá “Ocupado” con la fecha y la hora.'})))),
     aviso,
-    el('div',{className:'acts'},btn(evento?'Guardar cambios':'Crear evento',guardar,'pri'),
+    el('div',{className:'acts'},btn(evento?'Guardar cambios':esReunion?'Agendar reunión':'Crear evento',guardar,'pri'),
       btn('Cancelar',()=>d.close())));
   d.showModal();titulo.focus()}
 async function borrarEvento(e){
-  if(!confirm('¿Borrar el evento “'+e.titulo+'”'+(e.privado?' de tu calendario personal?':' para todo tu equipo?')))return;
+  if(!confirm('¿Borrar '+(e.esReunion?'la reunión':'el evento')+' “'+e.titulo+'”'+(e.privado?' de tu calendario personal?':' para todo tu equipo? También saldrá de tu Calendario y se borrará su minuta.')))return;
   try{
     if(e.privado){db.eventosPrivados=db.eventosPrivados.filter(x=>x.id!==e.id);save();
       await borrarOcupado(e.id).catch(err=>console.warn('Ocupado:',err?.message||err))}
     else{const{error}=await sb.from('equia_eventos').delete().eq('sala',db.chatSala).eq('id',e.id);
       if(error)throw error;
-      eventosEquipo=eventosEquipo.filter(x=>x.id!==e.id)}
+      eventosEquipo=eventosEquipo.filter(x=>x.id!==e.id);minutasEquipo=minutasEquipo.filter(m=>m.evento_id!==e.id)}
     render();
   }catch(err){console.warn('Evento:',err?.message||err);
     alert('No se pudo borrar el evento. Revisa tu conexión e inténtalo otra vez.')}}
@@ -2462,6 +2500,43 @@ const sanearAcuerdos=v=>{if(!Array.isArray(v))return[];
     texto:txtSeguro(a.texto).slice(0,300),
     responsable:txtSeguro(a.responsable).slice(0,120),
     fecha:fechaSegura(a.fecha)})).slice(0,100)};
+
+function normalizarMinuta(r){return{id:r.id,sala:r.sala,evento_id:r.evento_id,
+  proyecto_id:r.proyecto_id||null,titulo:txtSeguro(r.titulo).slice(0,120),
+  transcripcion:txtSeguro(r.transcripcion).slice(0,50000),
+  acuerdos:sanearAcuerdos(r.acuerdos),creado_por:r.creado_por,
+  autor:txtSeguro(r.autor),actualizada_por:r.actualizada_por,
+  creada_en:r.creada_en,actualizada_en:r.actualizada_en}}
+const minutaDeEvento=e=>e&&!e.privado&&!e.ocupado
+  ?minutasEquipo.find(m=>m.evento_id===e.id)||null:null;
+const minutaTieneContenido=m=>!!m&&(!!String(m.transcripcion||'').trim()||sanearAcuerdos(m.acuerdos).length>0);
+function resumenMinutaEvento(e){const m=minutaDeEvento(e);
+  if(!e?.esReunion||e.privado||e.ocupado)return null;
+  if(!minutaTieneContenido(m))return el('div',{className:'reunionMinuta'},
+    el('b',{textContent:'Minuta'}),
+    el('p',{textContent:'Todavía sin minuta. Ábrela durante o después de la reunión para transcribir y dejar acuerdos.'}));
+  const acuerdos=sanearAcuerdos(m.acuerdos);
+  const extracto=String(m.transcripcion||'').trim().replace(/\s+/g,' ').slice(0,220);
+  return el('div',{className:'reunionMinuta'},
+    el('b',{textContent:'Minuta guardada'}),
+    el('p',{textContent:[acuerdos.length?acuerdos.length+(acuerdos.length===1?' acuerdo':' acuerdos'):'',
+      m.autor?'por '+m.autor:'',m.actualizada_en?'actualizada '+fechaHoraTxt(m.actualizada_en):'']
+      .filter(Boolean).join(' · ')}),
+    extracto?el('p',{textContent:extracto+(String(m.transcripcion).trim().length>220?'…':'')}):null,
+    acuerdos.length?el('p',{textContent:acuerdos.slice(0,3).map(a=>'• '+a.texto+(a.responsable?' · '+a.responsable:'')).join('\n')}):null)}
+async function cargarMinutas(sala){if(!sb||!sessionUser||!sala)return;
+  const{data,error}=await sb.from('equia_minutas').select(COLS_MINUTA)
+    .eq('sala',sala).order('actualizada_en',{ascending:false}).limit(1000);
+  if(error)throw error;
+  minutasEquipo=(data||[]).map(normalizarMinuta);minutasSala=sala;
+  minutasCargadas=true;minutasEstado=''}
+function aplicarMinutaRemota(r){if(!r||r.sala!==db.chatSala)return;
+  const m=normalizarMinuta(r),i=minutasEquipo.findIndex(x=>x.evento_id===m.evento_id);
+  if(i>=0)minutasEquipo[i]=m;else minutasEquipo.unshift(m);
+  minutasSala=r.sala;minutasCargadas=true;minutasEstado='';pintarSiAplica()}
+function quitarMinutaRemota(viejo){if(!viejo||viejo.sala!==db.chatSala)return;
+  minutasEquipo=minutasEquipo.filter(m=>m.id!==viejo.id&&m.evento_id!==viejo.evento_id);
+  pintarSiAplica()}
 function textoMinuta(e,minuta){
   const lineas=['Minuta · '+(e.titulo||'Reunión'),
     fechaTxt(e.fecha)+' · '+horarioEvento(e),''];
@@ -2547,16 +2622,17 @@ function crearMinuta(e,opciones={}){
     if(!sb||!sessionUser||!db.chatSala){estado.textContent='Entra a tu sala para guardar la minuta con tu equipo.';return}
     const m=datos();
     estado.textContent='Guardando minuta…';
-    const{error}=await sb.from('equia_minutas').upsert({
+    const{data,error}=await sb.from('equia_minutas').upsert({
       sala:db.chatSala,evento_id:e.id,proyecto_id:m.proyecto_id,
       titulo:(e.titulo||'Reunión').slice(0,120),
       transcripcion:m.transcripcion,acuerdos:m.acuerdos,
       creado_por:sessionUser.id,autor:autorVisible().slice(0,120),
       actualizada_por:sessionUser.id,actualizada_en:new Date().toISOString()},
-      {onConflict:'sala,evento_id'});
+      {onConflict:'sala,evento_id'}).select(COLS_MINUTA).single();
+    if(!error&&data)aplicarMinutaRemota(data);
     estado.textContent=error
       ?'No se pudo guardar la minuta. Revisa tu conexión e inténtalo otra vez.'
-      :'Minuta guardada para tu equipo ✓'},'pri');
+      :'Minuta guardada en Reuniones para tu equipo ✓'},'pri');
   const exportar=btn('Exportar minuta',()=>{
     const texto=textoMinuta(e,datos());
     const a=el('a',{href:URL.createObjectURL(new Blob([texto],{type:'text/plain;charset=utf-8'})),
@@ -2601,7 +2677,7 @@ function abrirMinuta(e){
   d.replaceChildren(el('h3',{textContent:'Minuta · '+e.titulo}),
     el('p',{className:'mut',textContent:fechaTxt(e.fecha)+' · '+horarioEvento(e)}),
     minuta.elemento,
-    el('div',{className:'acts'},btn('Cerrar',()=>d.close())));
+    el('div',{className:'acts'},btn('Cerrar',()=>{d.close();render()})));
   d.showModal()}
 
 
@@ -2774,6 +2850,316 @@ async function iniciarInvitada(){
   nombre.focus()}
 iniciarInvitada();
 
+/* Módulo Reuniones: las reuniones son eventos públicos de la sala
+   (equia_eventos.es_reunion), por eso aparecen en automático en
+   Calendario. Aquí se crean/agendan, se entra a la videollamada, se
+   invita a clientes y quedan las minutas (equia_minutas). */
+const pareceReunionPrivada=e=>!!e?.privado&&(e.esReunion||tokenVideoSeguro(e.videoSala)
+  ||enlaceReunionSeguro(e.enlaceReunion)||sanearInvitadas(e.invitadas).length
+  ||/\b(reuni[oó]n|videollamada|videoconferencia|meet|zoom|teams)\b/i.test(e.titulo||''));
+const esReunionVisible=e=>!e.ocupado&&((!e.privado&&e.esReunion)||pareceReunionPrivada(e));
+async function convertirEventoAReunion(e){
+  if(!e||e.ocupado)return;
+  if(!db.chatSala){alert('Entra primero a tu sala con el código de tu equipo.');return}
+  if(e.privado&&!confirm('¿Convertir “'+e.titulo+'” en reunión pública con videollamada? Tu equipo verá el título, la fecha, la descripción, el lugar y las invitadas. Al convertirla podrás invitar clientes con enlace.'))return;
+  if(!e.privado&&e.creado_por!==sessionUser?.id){
+    alert('Esta reunión todavía no tiene videollamada en EquIA. Solo quien la creó puede activarla; pídele que la edite o toque “Activar videollamada”.');return}
+  try{
+    if(e.privado){
+      const fila={sala:db.chatSala,titulo:e.titulo,descripcion:e.descripcion||'',
+        fecha:e.fecha,hora_inicio:e.horaInicio||null,hora_fin:e.horaFin||null,
+        lugar:e.lugar||'',enlace_reunion:enlaceReunionSeguro(e.enlaceReunion),
+        video_sala:tokenVideoSeguro(e.videoSala)||generarTokenVideo(),
+        invitadas:sanearInvitadas(e.invitadas),es_reunion:true,
+        creado_por:sessionUser.id,autor:autorVisible().slice(0,120),
+        actualizada_por:sessionUser.id,actualizada_en:new Date().toISOString()};
+      const{data,error}=await sb.from('equia_eventos').insert(fila)
+        .select(COLS_EVENTO).single();
+      if(error)throw error;
+      const publica=normalizarEvento(data);
+      try{await borrarOcupado(e.id)}
+      catch(err){await sb.from('equia_eventos').delete()
+          .eq('sala',db.chatSala).eq('id',publica.id).catch(()=>{});
+        throw err}
+      db.eventosPrivados=db.eventosPrivados.filter(x=>x.id!==e.id);save();
+      eventosEquipo.push(publica);eventosEquipo.sort(ordenEventos);
+      view='reuniones';render();
+      alert('Listo: ya es reunión pública con videollamada y está en tu Calendario. Ahora toca “Invitar clientes” para crear el enlace.');
+      return publica;
+    }
+    const videoSala=tokenVideoSeguro(e.videoSala)||generarTokenVideo();
+    const{data,error}=await sb.from('equia_eventos')
+      .update({video_sala:videoSala,es_reunion:true,
+        actualizada_por:sessionUser.id,actualizada_en:new Date().toISOString()})
+      .eq('sala',db.chatSala).eq('id',e.id).select(COLS_EVENTO).single();
+    if(error)throw error;
+    const actualizada=normalizarEvento(data),
+      i=eventosEquipo.findIndex(x=>x.id===actualizada.id);
+    if(i>=0)eventosEquipo[i]=actualizada;else eventosEquipo.push(actualizada);
+    eventosEquipo.sort(ordenEventos);render();
+    abrirInvitarClientes(actualizada);
+    return actualizada;
+  }catch(err){console.warn('Convertir reunión:',err?.message||err);
+    alert('No se pudo convertir. Revisa tu conexión e inténtalo otra vez.');return null}}
+function avisoReunionSinVideo(e){
+  if(e.ocupado)return null;
+  if(e.privado&&pareceReunionPrivada(e))return el('div',{className:'reunionMinuta'},
+    el('b',{textContent:'Es privada: por eso no tiene videollamada ni enlace para clientes'}),
+    el('p',{textContent:'En privado tu equipo solo ve “Ocupado”. Conviértela en reunión pública con videollamada y aparecerá en Reuniones y en Calendario, con botón “Invitar clientes”.'}),
+    el('div',{className:'acts'},btn('Convertir en reunión pública con videollamada',
+      ()=>convertirEventoAReunion(e),'pri')));
+  if(!e.privado&&e.esReunion&&!tokenVideoSeguro(e.videoSala))
+    return el('div',{className:'reunionMinuta'},
+      el('b',{textContent:'Falta activar la videollamada'}),
+      el('p',{textContent:e.creado_por===sessionUser?.id
+        ?'Actívala en un toque para entrar desde EquIA e invitar clientes con enlace sin cuenta.'
+        :'Solo quien creó la reunión puede activar la videollamada e invitar clientes.'}),
+      e.creado_por===sessionUser?.id?el('div',{className:'acts'},
+        btn('Activar videollamada e invitar clientes',
+          ()=>convertirEventoAReunion(e),'pri')):null);
+  return null}
+function vistaReuniones(c){
+  const sala=db.chatSala;
+  if(sala&&eventosSala!==sala){eventosSala=sala;
+    cargarEventos(sala).then(()=>{if(view==='reuniones')render()})
+      .catch(e=>{console.warn('Reuniones:',e?.message||e);
+        eventosEstado='No se pudieron cargar las reuniones de tu equipo.';
+        if(view==='reuniones')render()})}
+  if(sala&&minutasSala!==sala){minutasSala=sala;
+    cargarMinutas(sala).then(()=>{if(view==='reuniones')render()})
+      .catch(e=>{console.warn('Minutas:',e?.message||e);
+        minutasEstado='No se pudieron cargar las minutas.';
+        if(view==='reuniones')render()})}
+  if(sala&&miembrosSalaCodigo!==sala){miembrosSalaCodigo=sala;
+    cargarMiembros(sala).then(()=>{if(view==='reuniones')render()})
+      .catch(e=>{console.warn('Equipo:',e?.message||e);
+        if(view==='reuniones')render()})}
+  const salaCard=sala?null:(()=>{const codigo=el('input',{
+      placeholder:'Código de la sala, por ejemplo EQUIA-ABC123',autocomplete:'off'});
+    codigo.style.textTransform='uppercase';
+    const msg=el('p',{className:'msg'});
+    return el('div',{className:'card'},el('b',{textContent:'Entra a tu sala'}),
+      el('p',{className:'mut',textContent:'Las reuniones son públicas para tu equipo: entra con el código de tu sala para crearlas, entrar a la videollamada, invitar clientes y guardar minutas.'}),
+      el('label',{},'Código de la sala',codigo),
+      el('div',{className:'acts'},btn('Entrar a la sala',()=>entrarSala(codigo.value,msg),'pri'),
+        btn('Crear código nuevo',()=>{codigo.value=generarCodigoSala();entrarSala(codigo.value,msg)})),msg)})();
+  const reuniones=eventosTodos().filter(esReunionVisible);
+  const ahora=new Date(),hoyIso=hoy();
+  const finReunion=e=>{const f=new Date(e.fecha+'T'+(e.horaFin||e.horaInicio||'23:59')+':00');
+    if(e.horaInicio&&!e.horaFin)f.setHours(f.getHours()+1);return f};
+  const proximas=reuniones.filter(e=>finReunion(e)>=ahora).sort(ordenEventos);
+  const pasadas=reuniones.filter(e=>finReunion(e)<ahora).sort((a,b)=>ordenEventos(b,a));
+  const conMinuta=reuniones.filter(e=>minutaTieneContenido(minutaDeEvento(e)));
+  const deHoy=proximas.filter(e=>e.fecha===hoyIso);
+  const tarjeta=e=>tarjetaEvento(e,'reuniones');
+  c.replaceChildren(
+    el('h2',{textContent:'Reuniones'}),
+    el('p',{className:'mut',textContent:'Aquí creas y agendas tus videoconferencias: nacen públicas para tu equipo, con videollamada dentro de EquIA, botón para invitar clientes sin cuenta y minuta en la misma reunión. Cada reunión se agrega en automático a tu Calendario.'}),
+    ...(salaCard?[salaCard]:[]),
+    el('div',{className:'row'},
+      btn('+ Nueva reunión',()=>editarEvento(null,hoyIso,{reunion:true,volver:'reuniones'}),'pri'),
+      btn('Ver Calendario',()=>{view='calendario';render()}),
+      btn('Sincronizar con mi teléfono',()=>{
+        document.getElementById('sincronizarCalendario')?.scrollIntoView({behavior:'smooth',block:'start'})})),
+    el('div',{className:'kpis'},
+      ...[['Próximas',proximas.length],['Hoy',deHoy.length],
+        ['Pasadas',pasadas.length],['Con minuta',conMinuta.length]]
+        .map(([n,v])=>el('div',{className:'card kpiVentas'},el('b',{textContent:v}),el('small',{textContent:n})))),
+    ...(eventosEstado?[el('p',{className:'msg',textContent:eventosEstado})]:[]),
+    ...(minutasEstado?[el('p',{className:'msg',textContent:minutasEstado})]:[]),
+    el('h3',{textContent:'Próximas reuniones'}),
+    ...(proximas.length?proximas.map(tarjeta)
+      :[el('div',{className:'card mut',textContent:sala
+        ?'Todavía no hay reuniones próximas. Toca + Nueva reunión y agéndala con tu equipo o tus clientes.'
+        :'Entra a tu sala para ver y crear reuniones.'})]),
+    el('h3',{textContent:'Reuniones pasadas y minutas'}),
+    el('p',{className:'mut',textContent:'Aquí quedan las reuniones que ya pasaron con su minuta: transcripción y acuerdos con responsable y fecha.'}),
+    ...(pasadas.length?pasadas.map(tarjeta)
+      :[el('div',{className:'card mut',textContent:'Todavía no hay reuniones pasadas.'})]),
+    tarjetaSincronizarCalendario('reuniones'))}
+
+/* Sincronización con el calendario del teléfono.
+   Suscripción iCal privada: el token solo se muestra al crearlo y en
+   la base se guarda su hash SHA-256. El Worker sirve el .ics con
+   eventos/reuniones/tareas elegidos. Apple/Google deciden cuándo
+   refrescar: puede tardar horas, no es instantáneo. Exportar .ics
+   es una foto del momento y no se actualiza solo. */
+const CAL_SYNC_BASE='https://equia-push.roderxidis.workers.dev/calendario/';
+const COLS_CAL_SYNC='id,sala,incluir_equipo,incluir_privados,incluir_tareas,incluir_tareas_equipo,zona_horaria,revocada_en,creada_en,actualizada_en,ultimo_acceso_en';
+async function cargarCalSync(sala){
+  if(!sb||!sessionUser)return;
+  let q=sb.from('equia_calendario_suscripciones').select(COLS_CAL_SYNC)
+    .eq('user_id',sessionUser.id).is('revocada_en',null)
+    .order('creada_en',{ascending:false}).limit(1);
+  q=sala?q.eq('sala',sala):q.is('sala',null);
+  const{data,error}=await q.maybeSingle();
+  if(error)throw error;
+  calSync=data||null;calSyncSala=sala||'';calSyncCargada=true;calSyncEstado=''}
+const escaparICS=v=>String(v||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n')
+  .replace(/;/g,'\\;').replace(/,/g,'\\,');
+function doblarICS(linea){const enc=new TextEncoder();let salida='',actual='';
+  for(const ch of linea){if(enc.encode(actual+ch).length>73){salida+=actual+'\r\n ';actual=ch}
+    else actual+=ch}
+  return salida+actual}
+const fechaICS=f=>String(f||'').replaceAll('-','');
+const diaSiguienteICS=f=>{const d=new Date(f+'T12:00:00');d.setDate(d.getDate()+1);return fechaICS(isoDia(d))};
+const selloICS=()=>new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+function veventoICS({uid,titulo,descripcion,lugar,fecha,horaInicio,horaFin,url,alarma}){
+  const lineas=['BEGIN:VEVENT','UID:'+uid+'@equia.appia','DTSTAMP:'+selloICS()];
+  if(horaInicio){lineas.push('DTSTART:'+fechaICS(fecha)+'T'+horaInicio.replace(':','')+'00');
+    let fin=horaFin;
+    if(!fin){const[h,m]=horaInicio.split(':').map(Number);
+      fin=String((h+1)%24).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+    lineas.push('DTEND:'+(fin<=horaInicio?diaSiguienteICS(fecha):fechaICS(fecha))
+      +'T'+fin.replace(':','')+'00')}
+  else lineas.push('DTSTART;VALUE=DATE:'+fechaICS(fecha),
+    'DTEND;VALUE=DATE:'+diaSiguienteICS(fecha));
+  lineas.push('SUMMARY:'+escaparICS(titulo));
+  if(descripcion)lineas.push('DESCRIPTION:'+escaparICS(descripcion));
+  if(lugar)lineas.push('LOCATION:'+escaparICS(lugar));
+  if(url)lineas.push('URL:'+url);
+  if(alarma)lineas.push('BEGIN:VALARM','ACTION:DISPLAY',
+    'DESCRIPTION:'+escaparICS(titulo),'TRIGGER:'+alarma,'END:VALARM');
+  lineas.push('END:VEVENT');return lineas}
+function generarICSLocal(opciones){
+  const items=[];
+  for(const e of eventosTodos()){
+    if(e.ocupado)continue;
+    if(e.privado&&!opciones.privados)continue;
+    if(!e.privado&&!opciones.equipo)continue;
+    const enlace=enlaceReunionSeguro(e.enlaceReunion);
+    items.push(veventoICS({uid:'evento-'+e.id,
+      titulo:(e.esReunion?'Reunión · ':'')+e.titulo,
+      descripcion:[e.descripcion||'',
+        tokenVideoSeguro(e.videoSala)?'Videollamada dentro de EquIA: abre la app y entra desde Reuniones.':'',
+        enlace?'Reunión externa: '+enlace:'',
+        sanearInvitadas(e.invitadas).length?'Invitadas: '+sanearInvitadas(e.invitadas).map(nombreInvitada).join(', '):'',
+        'Creado desde EquIA'].filter(Boolean).join('\n'),
+      lugar:e.lugar||enlace,fecha:e.fecha,horaInicio:e.horaInicio,horaFin:e.horaFin,
+      url:location.origin+location.pathname+'?vista='+(e.esReunion?'reuniones':'calendario'),
+      alarma:e.horaInicio?'-PT15M':null}))}
+  const agregarTarea=(t,tablero,compartido)=>{
+    if(!fechaSegura(t.f)||t.e>=3||t.archivada)return;
+    items.push(veventoICS({uid:'tarea-'+(compartido?'equipo-':'')+tablero.id+'-'+t.id,
+      titulo:'Tarea · '+t.t,
+      descripcion:['Tablero: '+tablero.nombre,t.r?'Responsable: '+t.r:'',
+        'Estado: '+E[t.e],'Prioridad: '+(t.p||'Normal'),'Creada desde EquIA']
+        .filter(Boolean).join('\n'),
+      fecha:t.f,url:location.origin+location.pathname+'?vista=tableros',
+      alarma:'-P1D'}))};
+  if(opciones.tareas)for(const b of db.tableros)for(const t of b.tareas)agregarTarea(t,b,false);
+  if(opciones.tareasEquipo)for(const b of compartidos)for(const t of b.tareas)
+    if(listaResponsables(t.r).some(r=>coincideNombre(r,miNombre())))agregarTarea(t,b,true);
+  const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{return''}})();
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AppIA//EquIA//ES',
+    'CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:EquIA',
+    ...(tz?['X-WR-TIMEZONE:'+tz]:[]),
+    ...items.flat(),'END:VCALENDAR'].map(doblarICS).join('\r\n')+'\r\n'}
+function tarjetaSincronizarCalendario(contexto){
+  const sala=db.chatSala||'';
+  if(sessionUser&&(!calSyncCargada||calSyncSala!==sala)){
+    if(calSyncSala!==sala){calSync=null;calSyncEnlace='';calSyncEstado=''}
+    calSyncSala=sala;
+    cargarCalSync(sala).then(()=>{if(view==='calendario'||view==='reuniones')render()})
+      .catch(e=>{console.warn('Calendario teléfono:',e?.message||e);
+        calSyncEstado='No se pudo revisar tu suscripción. Revisa tu conexión.';
+        calSyncCargada=true;
+        if(view==='calendario'||view==='reuniones')render()})}
+  const base=calSync||{incluir_equipo:true,incluir_privados:true,
+    incluir_tareas:true,incluir_tareas_equipo:true};
+  const mk=(id,txt,valor)=>{const input=el('input',{type:'checkbox',id:contexto+'-'+id});
+    input.checked=valor!==false;
+    return{input,fila:el('label',{className:'check'},input,el('span',{textContent:txt}))}};
+  const equipo=mk('equipo','Eventos y reuniones de mi equipo',base.incluir_equipo);
+  const privados=mk('privados','Mis eventos privados (solo en mi teléfono)',base.incluir_privados);
+  const tareas=mk('tareas','Mis tareas personales con fecha',base.incluir_tareas);
+  const tareasEquipo=mk('tareasEquipo','Tareas del equipo asignadas a mí',base.incluir_tareas_equipo);
+  const opciones=()=>({equipo:equipo.input.checked,privados:privados.input.checked,
+    tareas:tareas.input.checked,tareasEquipo:tareasEquipo.input.checked});
+  const aviso=el('p',{className:'msg','aria-live':'polite',textContent:calSyncEstado||''});
+  const resultado=el('div',{});
+  const pintarEnlace=enlace=>{
+    if(!enlace){resultado.replaceChildren();return}
+    const webcal=enlace.replace(/^https:/,'webcal:');
+    const campo=el('input',{value:enlace,readOnly:true,className:'enlaceCal',
+      'aria-label':'Enlace privado de suscripción iCal'});
+    campo.onclick=()=>campo.select();
+    resultado.replaceChildren(
+      el('label',{},'Tu enlace privado de suscripción',campo),
+      el('p',{className:'mut',textContent:'Guárdalo como una contraseña: quien lo tenga verá los eventos, reuniones y tareas que elegiste. Por seguridad no se puede volver a mostrar; si lo pierdes, regenera otro y el anterior dejará de servir.'}),
+      el('div',{className:'acts'},
+        el('a',{className:'btn pri',href:webcal,textContent:'Agregar en iPhone'}),
+        el('a',{className:'btn',target:'_blank',rel:'noopener',
+          href:'https://calendar.google.com/calendar/r?cid='+encodeURIComponent(webcal),
+          textContent:'Agregar en Google Calendar'}),
+        btn('Copiar enlace',async()=>{try{await navigator.clipboard.writeText(enlace);
+            aviso.textContent='Enlace copiado ✓'}catch{campo.select();
+            aviso.textContent='Toca el enlace y cópialo.'}}),
+        ...(navigator.share?[btn('Compartir',async()=>{
+          try{await navigator.share({title:'Calendario EquIA',url:enlace})}catch{}})] :[])),
+      el('ol',{className:'pasosCal'},
+        el('li',{textContent:'iPhone: toca Agregar en iPhone y acepta la suscripción. Si no abre, ve a Ajustes → Calendario → Cuentas → Agregar cuenta → Otra → Agregar calendario suscrito y pega el enlace.'}),
+        el('li',{textContent:'Google Calendar: toca Agregar en Google Calendar, inicia sesión y acepta agregar el calendario. En Android puede tardar en aparecer y debes activar su sincronización en la app Calendario.'})))};
+  pintarEnlace(calSyncEnlace);
+  const crear=btn(calSync?'Regenerar enlace seguro':'Crear enlace de suscripción',async()=>{
+    if(!sb||!sessionUser){aviso.textContent='Inicia sesión para crear tu suscripción.';return}
+    const o=opciones();
+    if(!o.equipo&&!o.privados&&!o.tareas&&!o.tareasEquipo){
+      aviso.textContent='Elige al menos una cosa para sincronizar.';return}
+    crear.disabled=true;aviso.textContent='Creando tu enlace seguro…';
+    try{
+      const token=generarTokenVideo();
+      const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Merida'}catch{return'America/Merida'}})();
+      if(calSync){const{error}=await sb.from('equia_calendario_suscripciones')
+          .update({revocada_en:new Date().toISOString(),actualizada_en:new Date().toISOString()})
+          .eq('id',calSync.id).eq('user_id',sessionUser.id);
+        if(error)throw error}
+      const{data,error}=await sb.from('equia_calendario_suscripciones').insert({
+        user_id:sessionUser.id,sala:sala||null,token_hash:await hashInvitada(token),
+        incluir_equipo:o.equipo,incluir_privados:o.privados,
+        incluir_tareas:o.tareas,incluir_tareas_equipo:o.tareasEquipo,
+        zona_horaria:tz}).select(COLS_CAL_SYNC).single();
+      if(error)throw error;
+      calSync=data;calSyncSala=sala;calSyncCargada=true;calSyncEstado='';
+      calSyncEnlace=CAL_SYNC_BASE+token+'.ics';
+      aviso.textContent='Suscripción lista ✓ Agrega el enlace en iPhone o Google Calendar.';
+      render();
+    }catch(err){console.warn('Suscripción calendario:',err?.message||err);
+      aviso.textContent='No se pudo crear la suscripción. Revisa tu conexión e inténtalo otra vez.';
+      crear.disabled=false}},'pri');
+  const revocar=calSync?btn('Revocar suscripción',async()=>{
+    if(!confirm('¿Revocar tu suscripción? El enlace dejará de actualizar tu calendario. Los eventos ya descargados pueden quedarse hasta que Apple o Google refresquen o quites el calendario suscrito.'))return;
+    revocar.disabled=true;aviso.textContent='Revocando…';
+    const{error}=await sb.from('equia_calendario_suscripciones')
+      .update({revocada_en:new Date().toISOString(),actualizada_en:new Date().toISOString()})
+      .eq('id',calSync.id).eq('user_id',sessionUser.id);
+    if(error){aviso.textContent='No se pudo revocar. Revisa tu conexión.';revocar.disabled=false;return}
+    calSync=null;calSyncEnlace='';calSyncEstado='Suscripción revocada. El enlace anterior ya no sirve.';
+    render()}):null;
+  const exportar=btn('Exportar .ics ahora',()=>{
+    const o=opciones();
+    if(!o.equipo&&!o.privados&&!o.tareas&&!o.tareasEquipo){
+      aviso.textContent='Elige al menos una cosa para exportar.';return}
+    const blob=new Blob([generarICSLocal(o)],{type:'text/calendar;charset=utf-8'});
+    const a=el('a',{href:URL.createObjectURL(blob),download:'equia-calendario.ics'});
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    aviso.textContent='Archivo .ics exportado. Es una foto de hoy: no se actualiza solo.'});
+  return el('section',{className:'card syncCal',id:'sincronizarCalendario'},
+    el('h3',{textContent:'Calendario de mi teléfono'}),
+    el('p',{className:'mut',textContent:'Sincroniza tus eventos, reuniones y tareas con iPhone o Google Calendar mediante una suscripción iCal privada. EquIA actualiza el enlace en cuanto cambian tus datos, pero Apple y Google deciden cada cuánto lo revisan: un cambio puede tardar horas en verse en tu teléfono, no es instantáneo.'}),
+    calSync?el('p',{},el('b',{textContent:'Suscripción activa'}),
+      el('span',{className:'mut',textContent:' · creada '+fechaHoraTxt(calSync.creada_en)
+        +(calSync.ultimo_acceso_en?' · última revisión de tu calendario '+fechaHoraTxt(calSync.ultimo_acceso_en):' · tu calendario aún no la revisa')
+        +' · zona '+(calSync.zona_horaria||'local')})):null,
+    el('div',{className:'opciones'},equipo.fila,privados.fila,tareas.fila,tareasEquipo.fila),
+    el('p',{className:'mut',textContent:calSync&&!calSyncEnlace
+      ?'Tu enlace no se vuelve a mostrar por seguridad. Si ya lo agregaste, sigue funcionando. Para verlo otra vez o cambiar qué se sincroniza, regenera el enlace: el anterior dejará de servir.'
+      :'Elige qué quieres ver en tu teléfono y crea tu enlace. Tus eventos privados solo van a tu calendario personal; tu equipo sigue viendo solo “Ocupado”.'}),
+    el('div',{className:'acts'},crear,exportar,...(revocar?[revocar]:[])),
+    resultado,aviso,
+    el('p',{className:'mut',textContent:'Exportar .ics sirve para importar una sola vez. Para que se actualice, usa la suscripción.'}))}
+
 function vistaCalendario(c){
   if(db.chatSala&&compartidosSala!==db.chatSala){compartidosSala=db.chatSala;
     cargarCompartidos(db.chatSala).then(()=>{if(view==='calendario')render()})
@@ -2896,7 +3282,7 @@ function vistaCalendario(c){
     ...(eventosSeleccionado.length||delSeleccionado.length
       ?[...eventosSeleccionado.map(tarjetaEvento),...delSeleccionado.map(t=>tarjeta(t,true))]
       :[el('div',{className:'card mut',textContent:'Sin eventos ni tareas para este día.'})]),
-    el('div',{className:'row'},btn('+ Evento para este día',()=>editarEvento(null,calDia),'pri'),btn('+ Reunión',()=>editarEvento(null,calDia,{reunion:true})),
+    el('div',{className:'row'},btn('+ Evento para este día',()=>editarEvento(null,calDia),'pri'),btn('+ Reunión',()=>editarEvento(null,calDia,{reunion:true,volver:'reuniones'})),btn('Reuniones',()=>{view='reuniones';render()}),
       btn('+ Tarea para este día',()=>editarTarea(null,null,calDia))),
     ...(vencidas.length?[el('h3',{textContent:'Vencidas ('+vencidas.length+')'}),...vencidas.map(t=>tarjeta(t,true))]:[]),
     el('h3',{textContent:'Próximas fechas'}),
@@ -2904,7 +3290,8 @@ function vistaCalendario(c){
       :[el('div',{className:'card mut',textContent:'Sin eventos ni tareas con fecha en los próximos 30 días.'})]),
     el('h3',{textContent:'Sin fecha ('+sinFecha.length+')'}),
     ...(sinFecha.length?sinFecha.map(t=>tarjeta(t,true))
-      :[el('div',{className:'card mut',textContent:'Todas tus tareas pendientes ya tienen fecha.'})]))}
+      :[el('div',{className:'card mut',textContent:'Todas tus tareas pendientes ya tienen fecha.'})]),
+    tarjetaSincronizarCalendario('calendario'))}
 
 /* Tableros compartidos en tiempo real (misma sala del chat) */
 function normalizarCompartido(r){return{id:txtSeguro(r.id),nombre:txtSeguro(r.nombre,'Tablero compartido'),tareas:(Array.isArray(r.tareas)?r.tareas:[]).map(sanearTarea).filter(Boolean),compartido:true,sala:r.sala,creado_por:r.creado_por,actualizada_en:r.actualizada_en}}
@@ -2916,7 +3303,7 @@ async function cargarCompartidos(sala){if(!sb||!sessionUser||!sala)return;
   compartidos=(data||[]).map(normalizarCompartido);compartidosSala=sala;compartidosCargados=true;
   compartidoEstado='En tiempo real ✓';
   if(db.modoTablero==='compartido'&&!compartidos.some(b=>b.id===db.actCompartido))db.modoTablero='personal'}
-function pintarSiAplica(){if(sessionUser&&!document.querySelector('dialog[open]')&&['inicio','proyectos','ventas','tableros','calendario','equipo'].includes(view))render()}
+function pintarSiAplica(){if(sessionUser&&!document.querySelector('dialog[open]')&&['inicio','proyectos','ventas','tableros','calendario','reuniones','equipo'].includes(view))render()}
 function aplicarCompartidoRemoto(r){if(!r||r.sala!==db.chatSala)return;
   const i=compartidos.findIndex(b=>b.id===r.id);
   if(i>=0&&compartidosSucios.has(r.id)&&r.actualizada_por===sessionUser?.id){compartidos[i].actualizada_en=r.actualizada_en;return}
@@ -3155,6 +3542,12 @@ function conectarChat(sala){if(!sb||!sessionUser||!sala)return;
       p=>aplicarOcupadoRemoto(p.new))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_eventos_ocupados',filter:'sala=eq.'+sala},
       p=>quitarOcupadoRemoto(p.old))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'equia_minutas',filter:'sala=eq.'+sala},
+      p=>aplicarMinutaRemota(p.new))
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'equia_minutas',filter:'sala=eq.'+sala},
+      p=>aplicarMinutaRemota(p.new))
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_minutas',filter:'sala=eq.'+sala},
+      p=>quitarMinutaRemota(p.old))
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'equia_ventas',filter:'sala=eq.'+sala},
       p=>aplicarRegistroVentas('venta',p.new,true))
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'equia_ventas',filter:'sala=eq.'+sala},
@@ -3201,7 +3594,7 @@ async function entrarSala(codigo,msg){const sala=normalizarSala(codigo);
     miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';
     comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';
     proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';
-    proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';
+    proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';minutasEquipo=[];minutasSala='';minutasCargadas=false;minutasEstado='';calSync=null;calSyncSala='';calSyncCargada=false;calSyncEstado='';calSyncEnlace='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';
     conectarChat(sala);await cargarMensajes(sala);
     await cargarMiembros(sala).catch(e=>{console.warn('Equipo:',e?.message||e);miembrosEstado='No se pudieron cargar las integrantes de tu sala.'});
     await cargarCompartidos(sala).catch(e=>{console.warn('Tableros compartidos:',e?.message||e);compartidoEstado='No se pudieron cargar los tableros compartidos.'});
@@ -3266,7 +3659,7 @@ function vistaChat(c){const sala=db.chatSala;
           if(!confirm('¿Salir de la sala '+sala+'? Dejarás de ver sus mensajes.'))return;
           if(sb&&sessionUser)await sb.from('equia_chat_miembros').delete()
             .eq('sala',sala).eq('user_id',sessionUser.id);
-          desconectarChat();db.chatSala='';db.modoTablero='personal';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';chatMensajes=[];chatCargadaSala='';chatLecturas={};chatLecturasSala='';chatNoLeidos=0;chatBorrador='';comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';save();render()}))));
+          desconectarChat();db.chatSala='';db.modoTablero='personal';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';chatMensajes=[];chatCargadaSala='';chatLecturas={};chatLecturasSala='';chatNoLeidos=0;chatBorrador='';comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';minutasEquipo=[];minutasSala='';minutasCargadas=false;minutasEstado='';calSync=null;calSyncSala='';calSyncCargada=false;calSyncEstado='';calSyncEnlace='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';save();render()}))));
   requestAnimationFrame(()=>{lista.scrollTop=lista.scrollHeight})}
 /* Drive del equipo: documentos compartidos solo con la sala */
 const DRIVE_BUCKET='equia-documentos',DRIVE_MAX=25*1024*1024;
@@ -3935,16 +4328,16 @@ function ubicarAsistente(){const ancho=Math.min(380,innerWidth-28);
 function abrirAsistente(){const p=asistentePanel;
   if(!p.hidden){cerrarAsistente();return}
   const irA=v=>()=>{cerrarAsistente();view=v;if(v==='chat')chatNoLeidos=0;render();scrollTo({top:0,behavior:'smooth'})};
-  const buscar=el('input',{type:'search',placeholder:'Busca venta, objetivo, acción, proyecto, evento, tarea, tablero, nota, documento o integrante…',autocomplete:'off',enterkeyhint:'search','aria-label':'Buscar en EquIA'});
+  const buscar=el('input',{type:'search',placeholder:'Busca reunión, minuta, venta, objetivo, acción, proyecto, evento, tarea, tablero, nota, documento o integrante…',autocomplete:'off',enterkeyhint:'search','aria-label':'Buscar en EquIA'});
   const resultados=el('div',{'aria-live':'polite'});
   const norm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   let primeraAccion=null;
   const pintar=()=>{const q=norm(buscar.value.trim());resultados.replaceChildren();primeraAccion=null;
-    if(!q){resultados.append(el('p',{className:'mut',textContent:'Escribe para buscar en tus ventas, objetivos, plan de trabajo, proyectos, eventos, tareas, tableros, notas, Drive y equipo.'}));return}
+    if(!q){resultados.append(el('p',{className:'mut',textContent:'Escribe para buscar en tus reuniones, minutas, ventas, objetivos, plan de trabajo, proyectos, eventos, tareas, tableros, notas, Drive y equipo.'}));return}
     const tareas=todas().filter(t=>norm(t.t+' '+t.r+' '+t.tablero+' '+E[t.e]).includes(q)).slice(0,8);
     const tableros=todosTableros().filter(b=>norm(b.nombre).includes(q)).slice(0,4);
     const proys=proyectos.filter(pr=>norm(pr.nombre+' '+pr.descripcion+' '+pr.estado).includes(q)).slice(0,4);
-    const eventos=eventosTodos().filter(e=>norm(e.titulo+' '+(e.ocupado?(e.autor||'')+' ocupado':e.descripcion+' '+e.lugar+' '+(e.enlaceReunion?'reunion '+plataformaReunion(e.enlaceReunion):'')+' '+sanearInvitadas(e.invitadas).map(nombreInvitada).join(' '))+' '+fechaTxt(e.fecha)).includes(q)).slice(0,4);
+    const eventos=eventosTodos().filter(e=>{const m=minutaDeEvento(e);return norm(e.titulo+' '+(e.ocupado?(e.autor||'')+' ocupado':e.descripcion+' '+e.lugar+' '+(e.esReunion?'reunion videoconferencia videollamada minuta ':'')+(e.enlaceReunion?plataformaReunion(e.enlaceReunion):'')+' '+sanearInvitadas(e.invitadas).map(nombreInvitada).join(' ')+' '+(m?m.transcripcion+' '+sanearAcuerdos(m.acuerdos).map(a=>a.texto+' '+a.responsable).join(' '):''))+' '+fechaTxt(e.fecha)).includes(q)}).slice(0,4);
     const notas=(db.notas||[]).filter(n=>norm(n.titulo+' '+n.texto).includes(q)).slice(0,4);
     const docs=documentos.filter(d=>norm(d.nombre+' '+(d.autor||'')).includes(q)).slice(0,4);
     const ventasQ=ventas.filter(v=>norm(v.app+' '+v.plan+' '+v.cliente+' '+v.persona+' '+v.estado+' '+fechaTxt(v.fecha)).includes(q)).slice(0,4);
@@ -3963,7 +4356,7 @@ function abrirAsistente(){const p=asistentePanel;
         cerrarAsistente();view='tableros';save();render();
         requestAnimationFrame(()=>document.getElementById(t.archivada?'archivadas':null)?.scrollIntoView({behavior:'smooth',block:'start'}))})),
       ...proys.map(pr=>{const a=avanceProyecto(pr);return resultado(pr.nombre,'Proyecto del equipo · '+pr.estado+' · '+a.hechas+' de '+a.total+' tareas hechas ('+a.pc+'%)',()=>{cerrarAsistente();view='proyectos';render();scrollTo({top:0,behavior:'smooth'})})}),
-      ...eventos.map(e=>resultado(e.ocupado?'Ocupado':e.titulo,(e.ocupado?'Espacio ocupado de '+(e.autor||'una integrante'):e.privado?'Evento privado · solo tú ves el detalle':'Evento público del equipo')+' · '+fechaTxt(e.fecha)+' · '+horarioEvento(e)+(!e.ocupado&&e.lugar?' · '+e.lugar:''),()=>{calDia=e.fecha;const f=new Date(e.fecha+'T12:00:00');calMes=new Date(f.getFullYear(),f.getMonth(),1);cerrarAsistente();view='calendario';render();scrollTo({top:0,behavior:'smooth'})})),
+      ...eventos.map(e=>resultado(e.ocupado?'Ocupado':e.titulo,(e.ocupado?'Espacio ocupado de '+(e.autor||'una integrante'):pareceReunionPrivada(e)?'Reunión privada · conviértela a pública para videollamada e invitadas':e.esReunion?'Reunión · '+(minutaTieneContenido(minutaDeEvento(e))?'con minuta':'sin minuta todavía'):e.privado?'Evento privado · solo tú ves el detalle':'Evento público del equipo')+' · '+fechaTxt(e.fecha)+' · '+horarioEvento(e)+(!e.ocupado&&e.lugar?' · '+e.lugar:''),()=>{calDia=e.fecha;const f=new Date(e.fecha+'T12:00:00');calMes=new Date(f.getFullYear(),f.getMonth(),1);cerrarAsistente();view=e.esReunion||pareceReunionPrivada(e)?'reuniones':'calendario';render();scrollTo({top:0,behavior:'smooth'})})),
       ...tableros.map(b=>resultado(b.nombre,'Tablero'+(b.compartido?' compartido':'')+' · '+b.tareas.filter(t=>!t.archivada).length+' tareas en la lista'+(b.tareas.some(t=>t.archivada)?' · '+b.tareas.filter(t=>t.archivada).length+' archivadas':''),()=>{
         seleccionarTablero(b);cerrarAsistente();view='tableros';save();render();scrollTo({top:0,behavior:'smooth'})})),
       ...notas.map(n=>resultado(n.titulo||'Nota sin título','Nota · prioridad '+(n.prioridad||'Normal').toLowerCase()+(n.prioridad==='Alta'?' · en Inicio':''),()=>{cerrarAsistente();view='notas';render();scrollTo({top:0,behavior:'smooth'})})),
@@ -3984,12 +4377,14 @@ function abrirAsistente(){const p=asistentePanel;
     el('div',{className:'row'},btn('+ Tarea',()=>{cerrarAsistente();view='tableros';render();editarTarea()},'pri'),
       btn('+ Tablero',()=>{cerrarAsistente();view='tableros';render();nombreTablero()}),
       btn('Inicio',irA('inicio')),btn('Proyectos',irA('proyectos')),btn('+ Proyecto',()=>{cerrarAsistente();view='proyectos';render();editarProyecto()}),btn('Ventas',irA('ventas')),btn('+ Venta',()=>{cerrarAsistente();view='ventas';render();editarVenta()}),btn('+ Objetivo',()=>{cerrarAsistente();view='ventas';render();editarObjetivo()}),btn('+ Acción del plan',()=>{cerrarAsistente();view='ventas';render();editarAccion()}),btn('Tableros',irA('tableros')),
-      btn('Chat del equipo',irA('chat')),btn('Calendario',irA('calendario')),btn('+ Evento',()=>{cerrarAsistente();view='calendario';render();editarEvento(null,calDia||hoy())}),btn('+ Reunión',()=>{cerrarAsistente();view='calendario';render();editarEvento(null,calDia||hoy(),{reunion:true})}),btn('Notas',irA('notas')),btn('+ Nota',()=>{cerrarAsistente();view='notas';render();editarNota()}),
+      btn('Chat del equipo',irA('chat')),btn('Calendario',irA('calendario')),btn('Reuniones',irA('reuniones')),btn('+ Evento',()=>{cerrarAsistente();view='calendario';render();editarEvento(null,calDia||hoy())}),btn('+ Reunión',()=>{cerrarAsistente();view='reuniones';render();editarEvento(null,calDia||hoy(),{reunion:true,volver:'reuniones'})}),btn('Calendario de mi teléfono',()=>{cerrarAsistente();view='calendario';render();requestAnimationFrame(()=>document.getElementById('sincronizarCalendario')?.scrollIntoView({behavior:'smooth',block:'start'}))}),btn('Notas',irA('notas')),btn('+ Nota',()=>{cerrarAsistente();view='notas';render();editarNota()}),
       btn('Drive',irA('documentos')),btn('Mi equipo',irA('equipo')),btn('Mi perfil',irA('perfil'))),
     el('details',{className:'card'},el('summary',{textContent:'¿Qué ve mi equipo de mis proyectos y tareas?'}),el('p',{textContent:'Los proyectos son del equipo: todo tu equipo de la sala ve cada proyecto, su avance y las tareas de sus tableros vinculados, en tiempo real. Tu espacio personal sigue privado: tus tableros personales y tus notas solo los ves tú.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo llevo mis ventas y objetivos?'}),el('p',{textContent:'En Ventas toca + Venta para registrar app, plan, monto en pesos, fecha, quién la vendió y clienta. Con + Objetivo pones la meta mensual por app, por persona o de todo el equipo, y el avance se calcula solo con tus ventas Pagadas. Ahí mismo ves gráficas por día, por app y por persona, y tu plan de trabajo con acciones, responsables, fechas y avance. Todo tu equipo de la sala lo ve en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde se guardan mis tableros?'}),el('p',{textContent:'Los personales, en tu cuenta en la nube; verás “Guardado en la nube ✓” arriba. Los compartidos y los proyectos se guardan para tu sala y todo tu equipo los edita en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde veo mi agenda?'}),el('p',{textContent:'En Calendario: la agenda es pública para tu equipo y los eventos públicos los ven todas las integrantes de tu sala. Al crear o editar un evento con + Evento puedes marcarlo Privado: tú ves todo el detalle en tu calendario personal y tu equipo solo ve “Ocupado” con la fecha y la hora. Filtra por integrante para ver la agenda de cada quien o la de todas. También ves el mes completo, la agenda de cada día, próximas fechas, vencidas y tareas sin fecha.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Dónde creo mis reuniones y minutas?'}),el('p',{textContent:'En el módulo Reuniones: toca + Nueva reunión, agenda fecha y hora e invita a tu equipo. Nace pública con videollamada dentro de EquIA, se agrega en automático a tu Calendario y ahí mismo ves próximas, pasadas, invitadas, clientes y la minuta. Si una reunión quedó privada, no tendrá videollamada ni enlace para clientes: en su tarjeta toca Convertir en reunión pública con videollamada.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo sincronizo EquIA con el calendario de mi teléfono?'}),el('p',{textContent:'En Calendario o Reuniones, en Calendario de mi teléfono, elige qué quieres ver y crea tu enlace privado de suscripción iCal. Toca Agregar en iPhone o Agregar en Google Calendar. EquIA actualiza el enlace al cambiar tus datos, pero Apple y Google deciden cada cuánto revisarlo: puede tardar horas en verse un cambio. Exportar .ics es solo una foto del momento. Guarda tu enlace como una contraseña y revócalo si se comparte por error.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Puedo hacer la videollamada dentro de EquIA?'}),el('p',{textContent:'Sí. En una reunión pública toca “Videollamada en EquIA”: se abre dentro de la app con tu cámara y micrófono, tu nombre y botón Colgar; tu equipo entra desde la misma reunión. Es sin costo y solo entra tu sala y las clientes que invites con enlace. Si una red cerrada no conecta, usa el enlace externo de Meet, Zoom o Teams de la reunión. En la misma pantalla llevas la minuta: transcripción con consentimiento de todas, acuerdos con responsable y fecha, guardar y exportar. La transcripción gratis depende del navegador (Chrome o Edge sí; Safari en iPhone puede no) y solo escucha el micrófono de ese dispositivo.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Puedo invitar clientes a la videollamada?'}),el('p',{textContent:'Sí, sin cuenta. En la reunión pública con videollamada toca “Invitar clientes”, elige cuánto dura el enlace y cópialo o mándalo por WhatsApp. Tu clienta solo escribe su nombre y entra a esa videollamada: no ve tu equipo, tu chat, tus documentos ni tus datos. El enlace vence cuando elegiste y lo puedes revocar en la misma pantalla; al revocarlo ya no sirve para entrar otra vez.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo asigno una tarea?'}),el('p',{textContent:'Al crear o editar la tarea toca una o varias integrantes de tu equipo. Quienes entren a tu sala con tu código aparecen solas en Equipo con su nombre; si falta alguien sin cuenta, agrégala ahí mismo.'})),
@@ -4008,7 +4403,7 @@ function abrirAsistente(){const p=asistentePanel;
   /* Carga lo compartido para que la búsqueda encuentre todo aunque
      todavía no haya entrado a Chat, Tableros, Drive o Equipo. */
   if(db.chatSala){const sala=db.chatSala;
-    Promise.allSettled([cargarCompartidos(sala),cargarProyectos(sala),cargarEventos(sala),cargarVentas(sala),cargarDocumentos(sala),cargarMiembros(sala)])
+    Promise.allSettled([cargarCompartidos(sala),cargarProyectos(sala),cargarEventos(sala),cargarMinutas(sala),cargarVentas(sala),cargarDocumentos(sala),cargarMiembros(sala)])
       .then(()=>{if(!p.hidden&&buscar.value.trim())pintar()})}
   if(matchMedia('(pointer:fine)').matches)buscar.focus()}
 
