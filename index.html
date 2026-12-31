@@ -1541,12 +1541,12 @@ async function imagenTarjetaBlob(campana,dest){
   x.strokeRect(cx-150,245,300,130);x.beginPath();x.moveTo(cx-80,245);x.lineTo(cx-80,180);
   x.moveTo(cx,245);x.lineTo(cx,165);x.moveTo(cx+80,245);x.lineTo(cx+80,180);x.stroke();
   for(const fx of[cx-80,cx,cx+80]){x.beginPath();x.moveTo(fx,160);x.bezierCurveTo(fx-28,130,fx+28,115,fx,82);x.stroke()}}
- y=470;
+ y=440;
  const cargar=src=>new Promise(res=>{if(!src)return res(null);const im=new Image();
   im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
  const logo=await cargar(campana.config.logo),foto=await cargar(campana.config.foto);
- if(logo){const esc=Math.min(300/logo.width,150/logo.height,1);
-  x.drawImage(logo,cx-logo.width*esc/2,y,logo.width*esc,logo.height*esc);y+=logo.height*esc+28}
+ if(logo){const esc=Math.min(280/logo.width,140/logo.height);
+  x.drawImage(logo,cx-logo.width*esc/2,y,logo.width*esc,logo.height*esc);y+=logo.height*esc+44}
  if(foto){x.save();x.beginPath();x.arc(cx,y+85,85,0,Math.PI*2);x.clip();
   const esc=Math.max(170/foto.width,170/foto.height);
   x.drawImage(foto,cx-foto.width*esc/2,y+85-foto.height*esc/2,foto.width*esc,foto.height*esc);
@@ -1557,6 +1557,10 @@ async function imagenTarjetaBlob(campana,dest){
    if(x.measureText(prueba).width>max&&linea){lineas.push(linea);linea=palabra}else linea=prueba}
   if(linea)lineas.push(linea);return lineas};
  x.fillStyle='#33251f';x.textAlign='center';
+ /* y marca el borde superior del título (como en la vista previa);
+    fillText dibuja desde la línea base, así que se baja el alto de la
+    letra para que el título no se pegue al logo ni a la foto. */
+ y+=68;
  x.font='700 74px Fraunces, Georgia, serif';
  for(const linea of envolver(textoTarjeta(campana.titulo,dest,campana.config),880)){x.fillText(linea,cx,y);y+=86}
  y+=18;x.font='400 42px Manrope, Arial, sans-serif';x.fillStyle='#513d35';
