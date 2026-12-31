@@ -42,9 +42,61 @@ label{display:block;font-weight:700;margin:12px 0 4px}label input,label select{m
 .opcionRegistro{white-space:normal;text-align:left;align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:4px;padding:14px;border-radius:16px}
 .opcionRegistro[aria-pressed=true]{outline:3px solid var(--ac);background:var(--soft)}
 .trialCard{border:2px solid var(--or)}@media(max-width:430px){.registroOpciones{grid-template-columns:1fr}}
-.feat .arte{height:120px;border-radius:14px;background:linear-gradient(140deg,var(--soft),var(--bg2));display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-.feat .arte svg{width:76px;height:76px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.feat .arte .bl{stroke:#F98093}.feat .arte .pi{stroke:#839958}.feat .arte .blf{fill:#F98093;stroke:none}.feat .arte .pif{fill:#839958;stroke:none}
+.feat{overflow:hidden}
+.feat .captura{height:274px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--bg1),var(--bg2));padding:11px;margin:-4px -4px 13px;overflow:hidden;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px var(--shadow);font-size:11.5px;line-height:1.35}
+.feat .captura:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(180deg,transparent,var(--bg2));pointer-events:none}
+.capCab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.capCab b{font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.1}
+.capBtn{flex:none;background:linear-gradient(135deg,var(--or2),var(--or));border:1px solid var(--or);color:var(--onpri);border-radius:9px;padding:3px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+.capBtn.sec{background:var(--card);border-color:var(--line);color:var(--ink)}
+.capCard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 10px;margin:7px 0;box-shadow:0 3px 10px var(--shadow)}
+.capCard>b{font-size:12.5px}
+.capMut{color:var(--mut)}
+.capFila{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.capPill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800;white-space:nowrap;background:var(--soft);color:var(--softink);border:1px solid var(--softline)}
+.capPill.rosa{background:#ffe0e6;color:#7c2438;border-color:#f3b7c4}
+.capPill.verde{background:#e6f0c8;color:#384704;border-color:#a9bf7a}
+.capPill.amarillo{background:#fff0bd;color:#5c4300;border-color:#e8cf7a}
+.capPill.lila{background:#eee4ff;color:#4a2b6b;border-color:#cdb2f2}
+.capPill.gris{background:#e9e9df;color:#333;border-color:#cfcfc2}
+.capBar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 3px}
+.capBar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac));border-radius:99px}
+.capBar i.rosa{background:linear-gradient(90deg,var(--or2),var(--or))}
+.capKpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:7px 0}
+.capKpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center;box-shadow:0 3px 10px var(--shadow)}
+.capKpi b{display:block;font-family:Fraunces,Georgia,serif;font-size:17px;line-height:1.1}
+.capKpi span{color:var(--mut);font-size:10.5px;font-weight:700}
+.capAvatar{width:29px;height:29px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;background:linear-gradient(135deg,var(--ac2),var(--ac));color:var(--onac);border:2px solid var(--card)}
+.capAvatar.rosa{background:linear-gradient(135deg,#f9a8b8,#F98093);color:#4a0f1c}
+.capAvatar.lila{background:linear-gradient(135deg,#dbc4ff,#b995ec);color:#38204f}
+.capPersona{display:flex;align-items:center;gap:8px;min-width:0}
+.capPersona b{display:block;font-size:12.5px;line-height:1.2}
+.capGraf{display:grid;grid-template-columns:74px 1fr 52px;gap:7px;align-items:center;margin:6px 0}
+.capGraf .capBar{margin:0}
+.capGraf span:last-child{text-align:right;color:var(--mut);font-weight:700}
+.capMsg{max-width:84%;background:var(--soft);border:1px solid var(--softline);border-radius:14px 14px 14px 4px;padding:7px 10px;margin:6px 0}
+.capMsg.mia{margin-left:auto;background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:var(--onpri);border-radius:14px 14px 4px 14px}
+.capMsg b{display:block;font-size:11px}
+.capMsg small{display:block;text-align:right;opacity:.75;font-size:10px}
+.capEntrada{display:flex;gap:6px;align-items:center;margin-top:8px}
+.capEntrada span:first-child{flex:1;background:var(--inputbg);border:1px solid var(--line);border-radius:11px;padding:7px 10px;color:var(--mut)}
+.capCal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;font-weight:700}
+.capCal span{padding:5px 0 3px;border-radius:9px;background:var(--card);border:1px solid var(--line)}
+.capCal .nom{background:none;border:0;color:var(--mut);font-size:10px;text-transform:uppercase}
+.capCal .hoy{border-color:var(--or);box-shadow:0 0 0 2px var(--or2)}
+.capCal .sel{background:linear-gradient(135deg,var(--ac2),var(--ac));color:var(--onac);border-color:var(--ac)}
+.capCal i{display:block;width:6px;height:6px;border-radius:50%;background:#F98093;margin:2px auto 0}
+.capCal i.verde{background:#839958}.capCal i.lila{background:#8b6cc9}
+.capNotas{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding-top:5px}
+.capNota{font-family:Caveat,"Segoe Print",cursive;font-size:20px;line-height:1.05;font-weight:700;color:#3a2f14;min-height:92px;padding:12px 11px;border-radius:3px 5px 18px 4px;background:linear-gradient(155deg,#fff7b2,#ffec7d 60%,#f4d84c);box-shadow:0 12px 20px -10px rgba(58,47,20,.5);transform:rotate(-1.6deg)}
+.capNota:nth-child(2){transform:rotate(1.4deg);background:linear-gradient(155deg,#ffe3eb,#ffc6d5 60%,#f49fba);color:#4a1f2d}
+.capNota:nth-child(3){transform:rotate(1deg);background:linear-gradient(155deg,#f2f9cf,#dff0a6 60%,#bcd977);color:#2d3d12}
+.capNota:nth-child(4){transform:rotate(-1.2deg);background:linear-gradient(155deg,#f0e4ff,#dbc4ff 60%,#b995ec);color:#38204f}
+.capNota small{display:block;font-family:Manrope,sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-top:7px;opacity:.75}
+.capDoc{display:flex;align-items:center;gap:9px}
+.capDocIcon{width:38px;height:38px;flex:none;border-radius:11px;background:var(--soft);border:1px solid var(--softline);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--softink)}
+.capCheck{display:inline-flex;width:19px;height:19px;flex:none;border-radius:50%;align-items:center;justify-content:center;background:#a9bf7a;color:#0A3323;font-weight:800;font-size:11px}
+.capChips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .feat h3{margin:0 0 4px}.feat p{margin:0;color:var(--mut)}
 .auth{max-width:440px;margin:26px auto 0;padding:24px}.auth h3{margin-top:0}.msg{font-size:13.5px;color:var(--softink);min-height:20px;margin:12px 0 0}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;min-height:22px;flex:none;margin-top:2px}
@@ -417,6 +469,71 @@ ventas:'<svg viewBox="0 0 64 64"><path d="M10 54h44"/><path d="M14 44l10-12 8 7 
 reuniones:'<svg viewBox="0 0 64 64"><rect x="8" y="18" width="34" height="28" rx="7"/><path d="M42 28l14-8v24l-14-8" class="bl"/><circle cx="25" cy="32" r="6" class="pi"/></svg>',
 notas:'<svg viewBox="0 0 64 64"><path d="M14 8h36v30L36 52H14z" class="pif"/><path d="M50 38H36v14"/><path d="M22 22h20M22 31h14" class="bl"/></svg>',
 notificaciones:'<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4c8 2 12 8 12 18l3 12H13l3-12c0-10 4-16 12-18a4 4 0 0 1 4-4z"/><path d="M26 50a6 6 0 0 0 12 0" class="bl"/></svg>'};
+
+/* Capturas de la app real en la landing: mini pantallas fieles a cada
+   módulo, con datos de ejemplo, hechas en HTML/CSS. Nada de iconos solos. */
+const CAPTURAS={
+proyectos:`<div class="capCab"><b>Proyectos del equipo</b><span class="capBtn">+ Proyecto</span></div>
+<div class="capCard"><div class="capFila"><b>Lanzamiento AppIA</b><span class="capPill verde">En marcha</span></div><div class="capMut">Meta: 100 usuarias el primer mes</div><div class="capBar"><i style="width:72%"></i></div><div class="capFila"><span>18 de 25 tareas hechas</span><b>72%</b></div><div class="capChips"><span class="capPill">Comentarios (6)</span><span class="capPill rosa">Prioridad Alta</span><span class="capPill">Vence vie 9 ene</span></div></div>
+<div class="capCard"><div class="capFila"><b>Campaña de enero</b><span class="capPill amarillo">En proceso</span></div><div class="capBar"><i class="rosa" style="width:45%"></i></div><div class="capFila"><span>9 de 20 tareas · 2 vencidas</span><b>45%</b></div><div class="capMut">Siguiente: grabar video de lanzamiento · Ana</div></div>`,
+ventas:`<div class="capCab"><b>Reporte de ventas</b><span class="capBtn">+ Venta</span></div>
+<div class="capKpis"><div class="capKpi"><b>$18,450</b><span>Este mes</span></div><div class="capKpi"><b>63</b><span>Ventas</span></div><div class="capKpi"><b>74%</b><span>Del objetivo</span></div></div>
+<div class="capCard"><b>Objetivo de enero · $25,000</b><div class="capBar"><i class="rosa" style="width:74%"></i></div>
+<div class="capGraf"><span>Mi Grimorio</span><div class="capBar"><i style="width:82%"></i></div><span>$8,970</span></div>
+<div class="capGraf"><span>BrokIA</span><div class="capBar"><i style="width:58%"></i></div><span>$5,970</span></div>
+<div class="capGraf"><span>SegurIA</span><div class="capBar"><i style="width:34%"></i></div><span>$3,510</span></div></div>
+<div class="capCard capFila"><span><b>EquIA Emprendedora</b><br><span class="capMut">Sofía · hoy · Pagada</span></span><b>$299</b></div>`,
+tableros:`<div class="capCab"><b>Tableros y tareas</b><span class="capBtn">+ Tarea</span></div>
+<div class="capChips" style="margin:0 0 4px"><span class="capPill verde">Lanzamiento · Compartido</span><span class="capPill gris">Personal · solo tú</span></div>
+<div class="capCard"><div class="capFila"><b>Definir precios de enero</b><span class="capPill amarillo">En proceso</span></div><div class="capMut">Ana · Sofía · vence mañana</div><div class="capBar"><i style="width:60%"></i></div><div class="capFila"><span class="capMut">Comentarios (4)</span><span class="capPill rosa">Alta</span></div></div>
+<div class="capCard"><div class="capFila"><span><span class="capCheck">✓</span> <b>Invitar a mi equipo</b></span><span class="capPill verde">Hecho</span></div><div class="capMut">Archivada · sigue contando en tu avance</div></div>
+<div class="capCard capFila"><b>Grabar video corto</b><span class="capPill gris">Por hacer</span></div>`,
+equipo:`<div class="capCab"><b>Mi equipo</b><span class="capBtn">+ Agregar</span></div>
+<div class="capCard"><div class="capFila"><span class="capPersona"><span class="capAvatar">VA</span><span><b>Valeria</b><span class="capMut">Directora comercial</span></span></span><span class="capPill verde">Administradora</span></div></div>
+<div class="capCard"><div class="capFila"><span class="capPersona"><span class="capAvatar rosa">SO</span><span><b>Sofía</b><span class="capMut">Ventas · 86/100</span></span></span><span class="capPill">Editora</span></div></div>
+<div class="capCard"><div class="capFila"><span class="capPersona"><span class="capAvatar lila">LU</span><span><b>Lucía</b><span class="capMut">Diseño · cumple 14 ene</span></span></span><span class="capPill gris">Lectora</span></div>
+<div class="capChips"><span class="capPill">Slack</span><span class="capPill">Zapier</span><span class="capPill">Gmail</span><span class="capPill">API</span></div></div>`,
+reuniones:`<div class="capCab"><b>Reuniones</b><span class="capBtn">+ Nueva reunión</span></div>
+<div class="capKpis"><div class="capKpi"><b>4</b><span>Próximas</span></div><div class="capKpi"><b>1</b><span>Hoy</span></div><div class="capKpi"><b>12</b><span>Con minuta</span></div></div>
+<div class="capCard"><div class="capFila"><b>Revisión semanal</b><span class="capPill rosa">Hoy 11:00</span></div><div class="capMut">Valeria, Sofía y Lucía · en tu Calendario</div><div class="capChips"><span class="capBtn">Videollamada</span><span class="capBtn sec">Invitar clientes</span><span class="capBtn sec">Minuta</span></div></div>
+<div class="capCard"><b>Minuta guardada ✓</b><div class="capMut">Acuerdo: lanzar el viernes · responsable Sofía</div></div>`,
+fechas:`<div class="capCab"><b>Calendario y agenda</b><span class="capBtn sec">Hoy</span></div>
+<div class="capCal"><span class="nom">L</span><span class="nom">M</span><span class="nom">M</span><span class="nom">J</span><span class="nom">V</span><span class="nom">S</span><span class="nom">D</span>
+<span>5</span><span>6<i class="verde"></i></span><span>7</span><span class="sel">8<i></i></span><span>9<i></i></span><span>10</span><span>11</span>
+<span>12<i class="lila"></i></span><span>13</span><span>14<i class="verde"></i></span><span>15</span><span>16<i></i></span><span>17</span><span>18</span></div>
+<div class="capCard"><div class="capFila"><b>11:00 · Revisión semanal</b><span class="capPill rosa">Reunión</span></div><div class="capMut">Agenda de: Todas · sincronizado con tu teléfono ✓</div></div>
+<div class="capCard capFila"><span><b>16:00 · Ocupado</b><br><span class="capMut">Espacio ocupado de Sofía</span></span><span class="capPill lila">Privado</span></div>`,
+progreso:`<div class="capCab"><b>Inicio</b><span class="capPill verde">Guardado en la nube ✓</span></div>
+<div class="capKpis"><div class="capKpi"><b>5</b><span>Para hoy</span></div><div class="capKpi"><b>2</b><span>Vencidas</span></div><div class="capKpi"><b>31</b><span>Hechas</span></div></div>
+<div class="capCard"><div class="capFila"><span><b>Tu productividad</b><br><span class="capMut">Pública para tu equipo</span></span><b style="font-family:Fraunces,Georgia,serif;font-size:30px">86<small>/100</small></b></div>
+<div class="capGraf"><span>En tiempo</span><div class="capBar"><i style="width:88%"></i></div><span>62/70</span></div>
+<div class="capGraf"><span>Avance</span><div class="capBar"><i style="width:80%"></i></div><span>12/15</span></div>
+<div class="capGraf"><span>Uso semanal</span><div class="capBar"><i class="rosa" style="width:80%"></i></div><span>12/15</span></div></div>`,
+chat:`<div class="capCab"><b>Chat del equipo</b><span class="capPill verde">Sala conectada</span></div>
+<div class="capMsg"><b>Sofía</b>Ya quedó la presentación de ventas, está en Drive.<small>10:24</small></div>
+<div class="capMsg mia">Perfecto, la reviso antes de la reunión de las 11.<small>10:26 · ✓✓ Visto</small></div>
+<div class="capMsg"><b>Lucía</b>Yo subo las fotos nuevas en 10 minutos.<small>10:27</small></div>
+<div class="capEntrada"><span>Escribe un mensaje para tu equipo…</span><span class="capBtn">Enviar</span></div>`,
+documentos:`<div class="capCab"><b>Drive del equipo</b><span class="capBtn">Subir</span></div>
+<div class="capCard" style="border-style:dashed;text-align:center"><b>Sube documentos para tu equipo</b><br><span class="capMut">PDF, ZIP, Word, Excel · hasta 25 MB</span></div>
+<div class="capCard capDoc"><span class="capDocIcon">PDF</span><span style="flex:1"><b>Presentación de ventas.pdf</b><br><span class="capMut">Sofía · 2.4 MB · hoy</span></span><span class="capBtn sec">Descargar</span></div>
+<div class="capCard capDoc"><span class="capDocIcon">XLS</span><span style="flex:1"><b>Objetivos enero.xlsx</b><br><span class="capMut">Valeria · 180 KB · ayer</span></span><span class="capBtn sec">Descargar</span></div>
+<div class="capCard capDoc"><span class="capDocIcon">ZIP</span><span style="flex:1"><b>Fotos lanzamiento.zip</b><br><span class="capMut">Lucía · 18 MB · lun</span></span><span class="capBtn sec">Descargar</span></div>`,
+notas:`<div class="capCab"><b>Notas</b><span class="capBtn">+ Nota</span></div>
+<div class="capNotas">
+<div class="capNota">Llamar a la clienta de las 12<small>Prioridad Alta · en tu Inicio</small></div>
+<div class="capNota">Idea: video con el equipo<small>Normal · solo en Notas</small></div>
+<div class="capNota">Pedir cotización de diseño<small>Normal · solo en Notas</small></div>
+<div class="capNota">Revisar precios el viernes<small>Baja · solo en Notas</small></div></div>`,
+notificaciones:`<div class="capCab"><b>Notificaciones</b><span class="capPill verde">Activadas</span></div>
+<div class="capCard"><div class="capFila"><b>EquIA · Chat del equipo</b><span class="capMut">ahora</span></div><div>Sofía: Ya quedó la presentación de ventas.</div></div>
+<div class="capCard"><div class="capFila"><b>EquIA · Tarea para hoy</b><span class="capMut">9:00</span></div><div>Definir precios de enero vence hoy.</div></div>
+<div class="capCard"><div class="capFila"><b>EquIA · Drive del equipo</b><span class="capMut">ayer</span></div><div>Lucía subió Fotos lanzamiento.zip.</div></div>
+<div class="capChips"><span class="capPill verde">Chat ✓</span><span class="capPill verde">Documentos ✓</span><span class="capPill verde">Fechas ✓</span></div>`,
+nube:`<div class="capCab"><b>Tu cuenta</b><span class="capPill verde">Guardado en la nube ✓</span></div>
+<div class="capCard"><div class="capFila"><b>Respaldo de tus tableros</b><span class="capPill">Hoy 10:31</span></div><div class="capMut">Tableros, tareas, notas y perfil sincronizados.</div><div class="capBar"><i style="width:100%"></i></div><div class="capFila"><span class="capMut">Último guardado</span><b>hace 2 min</b></div></div>
+<div class="capCard capFila"><span><b>En tu teléfono y tu computadora</b><br><span class="capMut">Entra con tu correo y sigue donde ibas.</span></span><span class="capCheck">✓</span></div>
+<div class="capCard capFila"><b>Descargar mi respaldo</b><span class="capBtn sec">Descargar</span></div>`};
 const FEATURES=[
 ['proyectos','Proyectos del equipo','Cada proyecto con su avance, sus comentarios y sus tableros vinculados: todo tu equipo de la sala lo ve y comenta en tiempo real. Tu espacio personal sigue privado.'],
 ['ventas','Reporte de ventas','Registra ventas por app y por persona, pon objetivos, mira gráficas y exporta reportes corporativos en CSV, Excel, PDF o JSON.'],
@@ -431,8 +548,8 @@ const FEATURES=[
 ['notificaciones','Notificaciones','Avisos del chat, documentos, tu equipo y tus tareas vencidas o para hoy.'],
 ['nube','Respaldo en la nube','Tus tableros se guardan en tu cuenta y te acompañan en tus dispositivos.']];
 $('#features').replaceChildren(...FEATURES.map(([i,t,d])=>{
-  const arte=el('div',{className:'arte'});arte.innerHTML=ico[i];
-  return el('div',{className:'card feat'},arte,el('h3',{textContent:t}),el('p',{textContent:d}));
+  const captura=el('div',{className:'captura','aria-hidden':'true'});captura.innerHTML=CAPTURAS[i]||CAPTURAS.proyectos;
+  return el('div',{className:'card feat'},captura,el('h3',{textContent:t}),el('p',{textContent:d}));
 }));
 
 /* Tema */
