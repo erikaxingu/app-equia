@@ -1,4 +1,5 @@
-const CACHE='equia-v9';
+const CACHE='equia-v11';
+const VAPID_PUBLICA='BKZu-lMQGKCm3sxNBJww9yyTKMPyNvOcb2iaF_0ZA4egOOlylZ0emevXa-4IybB1hOuFh50rE-mDjC7PfG7lH_s';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
@@ -21,4 +22,15 @@ self.addEventListener('notificationclick',e=>{
     }
     if(clients.openWindow)return clients.openWindow(url);
   }));
+});
+self.addEventListener('pushsubscriptionchange',e=>{
+  // El navegador rotó la suscripción: re-suscribir con la misma clave.
+  // La app la vuelve a guardar en equia_push_subs al abrirse.
+  const key=e.oldSubscription?.options?.applicationServerKey;
+  e.waitUntil(self.registration.pushManager.subscribe({
+    userVisibleOnly:true,
+    applicationServerKey:key||Uint8Array.from(
+      atob((VAPID_PUBLICA+'='.repeat((4-VAPID_PUBLICA.length%4)%4))
+        .replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
+  }).catch(()=>{}));
 });
