@@ -153,6 +153,7 @@ const E=['Por hacer','En proceso','Atorado','Hecho'],PR=['Normal','Alta','Baja']
 const cacheKey=uid=>'equia_'+uid;
 let sessionUser=null,authMode='registro',view='inicio',vistaTablero='lista',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
+let equipoAviso='';
 let compartidos=[],compartidosSala='',compartidosCargados=false,compartidoEstado='',compartidosSucios=new Set(),compartidoTimer=null,compartidoGuardando=false;
 const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
@@ -648,20 +649,29 @@ function tarjetaInvitarEquipo(){const sala=db.chatSala,msg=el('p',{className:'ms
     msg)}
 function vistaEquipo(c){const ts=todas();
   const nombres=[...new Set([...db.equipo,...ts.map(t=>t.r).filter(Boolean)])];
-  const nuevo=el('input',{placeholder:'Nombre de la integrante'});
+  const nuevo=el('input',{placeholder:'Nombre de la integrante',autocomplete:'off',enterkeyhint:'done'});
+  const aviso=el('p',{className:'msg',textContent:equipoAviso});
+  const agregar=()=>{const n=nuevo.value.trim().replace(/\s+/g,' ');
+    if(!n){equipoAviso='Escribe primero el nombre de la integrante y luego toca + Agregar.';aviso.textContent=equipoAviso;nuevo.focus();return}
+    const ya=nombres.find(x=>x.trim().toLowerCase()===n.toLowerCase());
+    if(ya){equipoAviso=ya+' ya está en tu equipo.';aviso.textContent=equipoAviso;nuevo.select();return}
+    db.equipo.push(n);equipoAviso=n+' se agregó a tu equipo. Ya puedes asignarle tareas.';save();render();
+    requestAnimationFrame(()=>{const i=document.querySelector('input[placeholder="Nombre de la integrante"]');if(i)i.focus()})};
+  nuevo.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();agregar()}};
+  nuevo.oninput=()=>{if(equipoAviso){equipoAviso='';aviso.textContent=''}};
   c.replaceChildren(el('h2',{textContent:'Mi equipo'}),
     tarjetaInvitarEquipo(),
     el('p',{className:'mut',textContent:'Las responsables de tus tareas. Al crear una tarea puedes elegirlas o escribir un nombre nuevo.'}),
     el('div',{className:'row'},el('span',{style:'flex:1;min-width:200px'},nuevo),
-      btn('+ Agregar',()=>{const n=nuevo.value.trim();if(!n)return;
-        if(!db.equipo.includes(n))db.equipo.push(n);save();render()},'pri')),
+      btn('+ Agregar',agregar,'pri')),
+    aviso,
     ...(nombres.length?nombres.map(n=>{const suyas=ts.filter(t=>t.r===n),hechas=suyas.filter(t=>t.e===3).length;
       return el('div',{className:'card'},el('b',{textContent:n}),
         el('div',{},el('small',{textContent:suyas.length+' tareas · '+hechas+' hechas · '+suyas.filter(t=>t.e===2).length+' atoradas'})),
         ...(suyas.filter(t=>t.e<3).slice(0,5).map(t=>el('div',{className:'mut',textContent:'· '+t.t+' ('+E[t.e]+')'}))),
         el('div',{className:'row'},btn('Quitar del equipo',()=>{
           if(confirm('¿Quitar a '+n+' de tu equipo? Sus tareas conservan su nombre.')){
-            db.equipo=db.equipo.filter(x=>x!==n);save();render()}})))})
+            db.equipo=db.equipo.filter(x=>x!==n);equipoAviso=n+' se quitó de tu equipo.';save();render()}})))})
       :[el('div',{className:'card mut',textContent:'Agrega a tu primera integrante o asigna una tarea y aparecerá aquí.'})]))}
 function descargarRespaldo(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})),download:'respaldo-equia.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
