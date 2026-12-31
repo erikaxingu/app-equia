@@ -60,6 +60,17 @@ nav button[aria-current=true]{background:linear-gradient(135deg,var(--ac2),var(-
 .chatForm{display:flex;gap:8px;align-items:flex-end;margin-top:12px}
 .chatForm textarea{flex:1;resize:vertical;min-height:48px}
 .codigoSala{font-family:ui-monospace,Menlo,monospace;font-weight:800;letter-spacing:.06em}
+.driveDrop{border:2px dashed var(--softline);background:var(--soft);border-radius:18px;padding:22px 16px;text-align:center;cursor:pointer}
+.driveDrop.arrastrando{border-color:var(--or);box-shadow:0 0 0 3px var(--or2)}
+.driveDrop b{font-family:Fraunces,Georgia,serif;font-size:20px}
+.docLista{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.doc{display:flex;gap:12px;align-items:center}
+.docIcon{width:50px;height:50px;flex:none;border-radius:14px;background:var(--soft);border:1px solid var(--softline);display:flex;align-items:center;justify-content:center}
+.docIcon svg{width:32px;height:32px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.docIcon .bl{stroke:#F98093}.docIcon .pi{stroke:#839958}.docIcon .blf{fill:#F98093;stroke:none}.docIcon .pif{fill:#839958;stroke:none}
+.docInfo{flex:1;min-width:0}.docInfo b{display:block;overflow-wrap:anywhere}.docInfo small{display:block}
+.docActs{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.docActs button{min-height:40px;padding:7px 12px}
+@media(max-width:620px){.doc{align-items:flex-start;flex-wrap:wrap}.docActs{width:100%;justify-content:flex-start}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .kpi{text-align:center}.kpi b{font-family:Fraunces,Georgia,serif;font-size:30px;display:block}
 dialog{width:min(460px,94vw);border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
@@ -107,7 +118,8 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿Puedo ver mis tareas como Kanban?</summary><p>Sí. Cada tablero se ve en Lista o en Kanban por estado: Por hacer, En proceso, Atorado y Hecho.</p></details>
   <details class="card"><summary>¿Puedo hablar con mi equipo dentro de EquIA?</summary><p>Sí. En Chat creas el código de tu sala y se lo compartes a tu equipo: quien entre con ese código verá los mensajes en tiempo real. Solo las integrantes de la sala pueden leerlos.</p></details>
   <details class="card"><summary>¿Puedo compartir tableros con mi equipo?</summary><p>Sí. Con el mismo código de sala, los tableros compartidos se ven y se editan en tiempo real entre todas las integrantes. Tus tableros personales siguen siendo solo tuyos.</p></details>
-  <details class="card"><summary>¿EquIA me avisa del chat y de mis tareas?</summary><p>Sí. En tu Perfil activas las notificaciones y eliges qué quieres recibir: mensajes del chat, cambios en tableros y tareas compartidas, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas.</p></details>
+  <details class="card"><summary>¿Puedo subir documentos para mi equipo?</summary><p>Sí. En Drive subes PDF, ZIP y otros documentos de hasta 25 MB por archivo. Solo las integrantes de tu sala pueden verlos y descargarlos.</p></details>
+  <details class="card"><summary>¿EquIA me avisa del chat y de mis tareas?</summary><p>Sí. En tu Perfil activas las notificaciones y eliges qué quieres recibir: mensajes del chat, documentos nuevos, cambios en tableros y tareas compartidas, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas.</p></details>
   <details class="card"><summary>¿Cómo pido ayuda?</summary><p>Con el botón de Soporte de esta página o desde tu Perfil dentro de la app.</p></details>
 
   <h2>Soporte</h2>
@@ -154,15 +166,16 @@ const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const E=['Por hacer','En proceso','Atorado','Hecho'],PR=['Normal','Alta','Baja'];
 const cacheKey=uid=>'equia_'+uid;
 const vistaParam=new URLSearchParams(location.search).get('vista');
-let sessionUser=null,authMode='registro',view=['inicio','tableros','chat','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',vistaTablero='lista',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
+let sessionUser=null,authMode='registro',view=['inicio','tableros','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',vistaTablero='lista',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
 let equipoAviso='';
+let documentos=[],documentosSala='',documentosCargados=false,documentosEstado='',documentosBusqueda='',documentosSubiendo=false;
 let compartidos=[],compartidosSala='',compartidosCargados=false,compartidoEstado='',compartidosSucios=new Set(),compartidoTimer=null,compartidoGuardando=false;
-const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},notificaciones:{chat:true,equipo:true,fechas:true},tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
+const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+const semilla=()=>({tema:'',act:'a',equipo:[],perfil:{nombre:'',ciudad:''},notificaciones:{chat:true,equipo:true,documentos:true,fechas:true},tableros:[{id:'a',nombre:'Mi primer tablero',tareas:[{id:'1',t:'Definir la meta del mes',r:'Yo',f:'',p:'Alta',e:1},{id:'2',t:'Invitar a mi equipo',r:'',f:'',p:'Normal',e:0}]}]});
 let db=semilla();
 const valid=o=>o&&Array.isArray(o.tableros)&&o.tableros.length>0&&o.tableros.every(b=>b&&Array.isArray(b.tareas));
-function ensure(){if(!Array.isArray(db.equipo))db.equipo=[];if(!db.perfil||typeof db.perfil!=='object')db.perfil={nombre:'',ciudad:''};if(typeof db.chatSala!=='string')db.chatSala='';if(!db.notificaciones||typeof db.notificaciones!=='object')db.notificaciones={chat:true,equipo:true,fechas:true};for(const k of['chat','equipo','fechas'])if(typeof db.notificaciones[k]!=='boolean')db.notificaciones[k]=true;if(!['personal','compartido'].includes(db.modoTablero))db.modoTablero='personal';if(typeof db.actCompartido!=='string')db.actCompartido='';if(!db.tableros.some(b=>b.id===db.act))db.act=db.tableros[0].id}
+function ensure(){if(!Array.isArray(db.equipo))db.equipo=[];if(!db.perfil||typeof db.perfil!=='object')db.perfil={nombre:'',ciudad:''};if(typeof db.chatSala!=='string')db.chatSala='';if(!db.notificaciones||typeof db.notificaciones!=='object')db.notificaciones={chat:true,equipo:true,documentos:true,fechas:true};for(const k of['chat','equipo','documentos','fechas'])if(typeof db.notificaciones[k]!=='boolean')db.notificaciones[k]=true;if(!['personal','compartido'].includes(db.modoTablero))db.modoTablero='personal';if(typeof db.actCompartido!=='string')db.actCompartido='';if(!db.tableros.some(b=>b.id===db.act))db.act=db.tableros[0].id}
 const todosTableros=()=>[...db.tableros,...compartidos];
 const board=()=>db.modoTablero==='compartido'?(compartidos.find(b=>b.id===db.actCompartido)||db.tableros.find(b=>b.id===db.act)||db.tableros[0]):(db.tableros.find(b=>b.id===db.act)||db.tableros[0]);
 const todas=()=>todosTableros().flatMap(b=>b.tareas.map(t=>({...t,tablero:b.nombre,tableroId:b.id,compartido:!!b.compartido})));
@@ -184,6 +197,7 @@ nube:'<svg viewBox="0 0 64 64"><path d="M20 48h26a10 10 0 0 0 2-19.8A16 16 0 0 0
 inicio:'<svg viewBox="0 0 64 64"><path d="M12 30L32 12l20 18"/><path d="M18 28v24h28V28" class="pi"/><path d="M27 52V40h10v12" class="bl"/></svg>',
 perfil:'<svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="10"/><path d="M12 54c3-11 10-16 20-16s17 5 20 16" class="pi"/></svg>',
 chat:'<svg viewBox="0 0 64 64"><path d="M10 12h44v30H30L16 54v-12h-6z"/><path d="M20 24h24M20 33h15" class="bl"/></svg>',
+documentos:'<svg viewBox="0 0 64 64"><path d="M8 18a4 4 0 0 1 4-4h13l6 7h21a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/><path d="M8 28h48" class="pi"/><path d="M32 46V34M26 40l6-6 6 6" class="bl"/></svg>',
 notificaciones:'<svg viewBox="0 0 64 64"><path d="M32 8a4 4 0 0 1 4 4c8 2 12 8 12 18l3 12H13l3-12c0-10 4-16 12-18a4 4 0 0 1 4-4z"/><path d="M26 50a6 6 0 0 0 12 0" class="bl"/></svg>'};
 const FEATURES=[
 ['tableros','Tableros por proyecto','Un tablero para cada proyecto, con sus tareas y su avance. Compártelos con tu equipo por código de sala.'],
@@ -192,7 +206,8 @@ const FEATURES=[
 ['fechas','Fechas y prioridades','Fecha límite y prioridad en cada tarea, sin que nada se te pase.'],
 ['progreso','Avance a la vista','Porcentaje de avance por tablero y resumen de tu semana.'],
 ['chat','Chat del equipo','Habla con tu equipo en tiempo real, sin salir de EquIA.'],
-['notificaciones','Notificaciones','Avisos del chat, de tu equipo y de tus tareas vencidas o para hoy.'],
+['documentos','Drive del equipo','Sube PDF, ZIP y documentos para que tu sala los descargue cuando los necesite.'],
+['notificaciones','Notificaciones','Avisos del chat, documentos, tu equipo y tus tareas vencidas o para hoy.'],
 ['nube','Respaldo en la nube','Tus tableros se guardan en tu cuenta y te acompañan en tus dispositivos.']];
 $('#features').replaceChildren(...FEATURES.map(([i,t,d])=>{
   const arte=el('div',{className:'arte'});arte.innerHTML=ico[i];
@@ -219,8 +234,8 @@ $('#temaBtn').onclick=()=>{const d=$('#dlgTema');d.replaceChildren(el('h3',{text
 const LEGAL={
 privacidad:['Aviso de Privacidad',[
 ['1. Responsable','AppIA es responsable del tratamiento de tus datos personales en EquIA. Para cualquier asunto de privacidad usa el botón de Soporte dentro de la app o en esta página.'],
-['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, notas, los mensajes que escribes en el chat de tu equipo y los tableros que compartes con tu sala); tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
-['3. Para qué los usamos','Para crear y proteger tu cuenta, guardar y sincronizar tus tableros en la nube, mostrarte tu información en tus dispositivos, darte soporte, enviarte los avisos que actives en tu Perfil (chat, equipo y tareas) y mejorar EquIA. EquIA es gratuita y libre de publicidad: no vendemos tus datos ni los usamos para anuncios.'],
+['2. Datos que tratamos','Tu nombre, correo y contraseña cifrada de acceso; el contenido que tú creas en EquIA (tableros, tareas, responsables, fechas, notas, los mensajes que escribes en el chat de tu equipo, los tableros que compartes con tu sala y los documentos que subes al Drive de tu equipo); tu reseña y alias público si decides enviarla; tus preferencias de notificaciones; y datos técnicos mínimos para que la app funcione. No captures datos sensibles de terceros (salud, datos bancarios o documentos de identidad) en tus tableros.'],
+['3. Para qué los usamos','Para crear y proteger tu cuenta, guardar y sincronizar tus tableros en la nube, mostrarte tu información en tus dispositivos, darte soporte, enviarte los avisos que actives en tu Perfil (chat, documentos, equipo y tareas) y mejorar EquIA. EquIA es gratuita y libre de publicidad: no vendemos tus datos ni los usamos para anuncios.'],
 ['4. Proveedores','Usamos proveedores de infraestructura y autenticación que tratan los datos solo para prestarnos el servicio, con medidas de seguridad razonables.'],
 ['5. Tu información es tuya','Puedes descargar tu respaldo desde tu Perfil cuando quieras.'],
 ['6. Derechos ARCO y eliminación','Puedes acceder, rectificar, cancelar u oponerte al tratamiento de tus datos, y pedir la eliminación de tu cuenta y tu información, escribiendo a Soporte desde el correo de tu cuenta.'],
@@ -229,7 +244,7 @@ terminos:['Términos y Condiciones',[
 ['1. El servicio','EquIA es una aplicación de AppIA para organizar proyectos y equipos con tableros y tareas. Al crear tu cuenta aceptas estos términos y el Aviso de Privacidad.'],
 ['2. Gratuita y libre de publicidad','EquIA es gratuita: no hay precio, suscripción ni cargos por usarla, y no muestra publicidad. Si eso cambiara en el futuro, te lo avisaremos antes en esta página y dentro de la app.'],
 ['3. Tu cuenta','Eres responsable de tu contraseña y de la actividad en tu cuenta. Avísanos a Soporte si detectas un acceso no autorizado.'],
-['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Los mensajes del chat y los tableros compartidos los pueden ver y editar las integrantes de tu sala: comparte el código de la sala solo con tu equipo y no captures ahí información que no deba ver tu equipo.'],
+['4. Tu contenido','Los tableros y tareas que creas son tuyos. Nos autorizas a almacenarlos y procesarlos solo para prestarte el servicio. Eres responsable del contenido que captures y de tener derecho a usar los datos de las personas de tu equipo que registres. Los mensajes del chat, los tableros compartidos y los documentos del Drive los pueden ver las integrantes de tu sala, y los tableros compartidos también los pueden editar: comparte el código de la sala solo con tu equipo, sube solo documentos que tengas derecho a compartir y no captures ahí información que no deba ver tu equipo.'],
 ['5. Uso correcto','No uses EquIA para actividades ilícitas, para dañar a terceros ni para intentar vulnerar la seguridad del servicio.'],
 ['6. Disponibilidad','Trabajamos para que EquIA esté disponible y tus datos respaldados, pero el servicio se ofrece tal cual; descarga tu respaldo desde tu Perfil como copia adicional.'],
 ['7. Cambios y ley aplicable','Podemos actualizar estos términos y lo publicaremos aquí. Se rigen por las leyes de México. Para cualquier duda, usa el botón de Soporte.']]]};
@@ -331,11 +346,12 @@ $('#authRecuperar').onclick=async()=>{const msg=$('#authMsg'),correo=$('#authCor
   msg.textContent=error?errTxt(error):'Te enviamos un correo para crear una contraseña nueva.'};
 $('#salirBtn').onclick=async()=>{if(sb)await sb.auth.signOut();sessionUser=null;mostrarLanding()};
 
-function mostrarLanding(){desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();$('#landing').hidden=false;$('#app').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
+function mostrarLanding(){desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';$('#landing').hidden=false;$('#app').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
 async function mostrarApp(user){sessionUser=user;$('#landing').hidden=true;$('#app').hidden=false;$('#salirBtn').hidden=false;$('#asistenteBtn').hidden=false;
   loadLocal(user.id);renderNav();render();
   await pullCloud();
-  if(db.chatSala){conectarChat(db.chatSala);await cargarCompartidos(db.chatSala).catch(e=>console.warn('Tableros compartidos:',e?.message||e))}
+  if(db.chatSala){conectarChat(db.chatSala);await cargarCompartidos(db.chatSala).catch(e=>console.warn('Tableros compartidos:',e?.message||e));
+    await cargarDocumentos(db.chatSala).catch(e=>{console.warn('Drive:',e?.message||e);documentosEstado='No se pudieron cargar los documentos.'})}
   if(!db.perfil.nombre){db.perfil.nombre=user.user_metadata?.nombre||'';if(db.perfil.nombre)save()}
   await cargarMiResena();render();revisarFechasNotificacion()}
 if(sb){sb.auth.getSession().then(({data})=>{if(data.session)mostrarApp(data.session.user)});
@@ -409,7 +425,7 @@ function tarjeta(t,conTablero){const e=sel(E.map((a,i)=>[i,a]),t.e);e.className=
     btn('Borrar',()=>{if(confirm('¿Borrar esta tarea?')){const[b,x]=real();if(b){b.tareas=b.tareas.filter(a=>a!==x);marcarCompartido(b)}save();render()}})))}
 
 /* Vistas */
-const NAV=[['inicio','Inicio'],['tableros','Tableros'],['chat','Chat'],['equipo','Equipo'],['perfil','Perfil']];
+const NAV=[['inicio','Inicio'],['tableros','Tableros'],['chat','Chat'],['documentos','Drive'],['equipo','Equipo'],['perfil','Perfil']];
 function renderNav(){$('#nav').replaceChildren(...NAV.map(([v,n])=>{
   const b=btn('',()=>{view=v;if(v==='chat')chatNoLeidos=0;render()});const i=el('span',{className:'ico'});i.innerHTML=ico[v==='tableros'?'tableros':v];
   b.append(i,el('span',{textContent:n+(v==='chat'&&chatNoLeidos?' ('+chatNoLeidos+')':'')}));b.setAttribute('aria-current',view===v);return b}))}
@@ -417,6 +433,7 @@ function render(){renderNav();const c=$('#vista');
   if(view==='inicio')return vistaInicio(c);
   if(view==='tableros')return vistaTableros(c);
   if(view==='chat')return vistaChat(c);
+  if(view==='documentos')return vistaDocumentos(c);
   if(view==='equipo')return vistaEquipo(c);
   return vistaPerfil(c)}
 function vistaInicio(c){const ts=todas(),hechas=ts.filter(t=>t.e===3).length;
@@ -433,7 +450,7 @@ function vistaInicio(c){const ts=todas(),hechas=ts.filter(t=>t.e===3).length;
     el('div',{className:'kpis'},
       ...[['Tableros',todosTableros().length],['Por hacer',ts.filter(t=>t.e===0).length],['En proceso',ts.filter(t=>t.e===1).length],['Atoradas',atoradas.length],['Hechas',hechas]]
       .map(([n,v])=>el('div',{className:'card kpi'},el('b',{textContent:v}),el('small',{textContent:n})))),
-    el('div',{className:'row'},btn('Ir a mis tableros',()=>{view='tableros';render()},'pri'),btn('+ Tarea',()=>editarTarea(),'pri')),
+    el('div',{className:'row'},btn('Ir a mis tableros',()=>{view='tableros';render()},'pri'),btn('+ Tarea',()=>editarTarea(),'pri'),btn('Drive del equipo',()=>{view='documentos';render()})),
     ...(deHoy.length?[el('h3',{textContent:'Para hoy'}),...deHoy.map(t=>tarjeta(t,true))]:[]),
     ...(vencidas.length?[el('h3',{textContent:'Vencidas'}),...vencidas.map(t=>tarjeta(t,true))]:[]),
     ...(atoradas.length?[el('h3',{textContent:'Atoradas'}),...atoradas.map(t=>tarjeta(t,true))]:[]),
@@ -461,12 +478,12 @@ function vistaTableros(c){if(db.chatSala&&compartidosSala!==db.chatSala){compart
     :el('div',{},...(b.tareas.length?b.tareas.map(t=>tarjeta(t)):[el('div',{className:'card mut',textContent:'Agrega tu primera tarea con “+ Tarea”.'})]));
   const file=el('input',{type:'file',accept:'.json'});
   file.onchange=async()=>{try{const o=JSON.parse(await file.files[0].text());if(!valid(o))throw 0;
-    if(confirm('Esto reemplaza tus tableros personales actuales. Los compartidos no se tocan. ¿Continuar?')){const tema=db.tema,perfil=db.perfil,sala=db.chatSala,notif=db.notificaciones;db=o;ensure();db.tema=tema;db.perfil=perfil;db.chatSala=sala;if(notif)db.notificaciones=notif;db.modoTablero='personal';locked=false;save();if(sala){conectarChat(sala);cargarCompartidos(sala).then(()=>render()).catch(()=>{})}render()}}
+    if(confirm('Esto reemplaza tus tableros personales actuales. Los compartidos no se tocan. ¿Continuar?')){const tema=db.tema,perfil=db.perfil,sala=db.chatSala,notif=db.notificaciones;db=o;ensure();db.tema=tema;db.perfil=perfil;db.chatSala=sala;if(notif)db.notificaciones=notif;db.modoTablero='personal';locked=false;save();if(sala){conectarChat(sala);cargarCompartidos(sala).then(()=>render()).catch(()=>{});cargarDocumentos(sala).then(()=>render()).catch(()=>{})}render()}}
     catch{alert('Ese archivo no es un respaldo válido.')}};
   const salaCard=db.chatSala
     ?el('div',{className:'card'},el('b',{textContent:'Equipo conectado · Sala '}),el('span',{className:'codigoSala',textContent:db.chatSala}),
       el('p',{className:'mut'},'Los tableros marcados como compartidos los ve y edita todo tu equipo en tiempo real. ',el('span',{id:'compartidoEstado',textContent:compartidoEstado||'En tiempo real ✓'})),
-      el('div',{className:'row'},btn('Ir al chat del equipo',()=>{view='chat';chatNoLeidos=0;render()})))
+      el('div',{className:'row'},btn('Ir al chat del equipo',()=>{view='chat';chatNoLeidos=0;render()}),btn('Ir al Drive',()=>{view='documentos';render()})))
     :(()=>{const codigo=el('input',{placeholder:'Código de la sala, por ejemplo EQUIA-ABC123',autocomplete:'off'});codigo.style.textTransform='uppercase';
       const msg=el('p',{className:'msg'});
       return el('div',{className:'card'},el('b',{textContent:'Comparte tableros con tu equipo'}),
@@ -599,6 +616,10 @@ function conectarChat(sala){if(!sb||!sessionUser||!sala)return;
       p=>aplicarCompartidoRemoto(p.new))
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_tableros_compartidos',filter:'sala=eq.'+sala},
       p=>quitarCompartidoRemoto(p.old))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'equia_documentos',filter:'sala=eq.'+sala},
+      p=>aplicarDocumentoRemoto(p.new))
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'equia_documentos',filter:'sala=eq.'+sala},
+      p=>quitarDocumentoRemoto(p.old))
     .subscribe(estado=>{chatEstado=estado==='SUBSCRIBED'?'En tiempo real ✓':'Reconectando…';
       const e=$('#chatEstado');if(e)e.textContent=chatEstado})}
 async function cargarMensajes(sala){
@@ -616,6 +637,7 @@ async function entrarSala(codigo,msg){const sala=normalizarSala(codigo);
     db.chatSala=sala;save();chatMensajes=[];chatCargadaSala='';
     conectarChat(sala);await cargarMensajes(sala);
     await cargarCompartidos(sala).catch(e=>{console.warn('Tableros compartidos:',e?.message||e);compartidoEstado='No se pudieron cargar los tableros compartidos.'});
+    await cargarDocumentos(sala).catch(e=>{console.warn('Drive:',e?.message||e);documentosEstado='No se pudieron cargar los documentos.'});
     chatNoLeidos=0;render();
   }catch(e){console.warn('Chat:',e?.message||e);
     msg.textContent='No se pudo entrar a la sala. Revisa tu conexión e inténtalo otra vez.'}}
@@ -660,7 +682,7 @@ function vistaChat(c){const sala=db.chatSala;
       el('p',{},el('span',{className:'mut',textContent:'Sala '}),
         el('span',{className:'codigoSala',textContent:sala}),
         el('span',{className:'mut',id:'chatEstado',textContent:' · '+chatEstado})),
-      el('p',{className:'mut',textContent:'Comparte este código con tu equipo para que entren a la misma sala. Con este mismo código comparten también los tableros compartidos.'}),
+      el('p',{className:'mut',textContent:'Comparte este código con tu equipo para que entren a la misma sala. Con este mismo código comparten también los tableros compartidos y el Drive de documentos.'}),
       lista,
       el('div',{className:'chatForm'},texto,btn('Enviar',enviar,'pri')),
       msg,
@@ -671,25 +693,169 @@ function vistaChat(c){const sala=db.chatSala;
           if(!confirm('¿Salir de la sala '+sala+'? Dejarás de ver sus mensajes.'))return;
           if(sb&&sessionUser)await sb.from('equia_chat_miembros').delete()
             .eq('sala',sala).eq('user_id',sessionUser.id);
-          desconectarChat();db.chatSala='';db.modoTablero='personal';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();chatMensajes=[];chatCargadaSala='';chatBorrador='';save();render()}))));
+          desconectarChat();db.chatSala='';db.modoTablero='personal';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';chatMensajes=[];chatCargadaSala='';chatBorrador='';save();render()}))));
   requestAnimationFrame(()=>{lista.scrollTop=lista.scrollHeight})}
+/* Drive del equipo: documentos compartidos solo con la sala */
+const DRIVE_BUCKET='equia-documentos',DRIVE_MAX=25*1024*1024;
+const DRIVE_EXTS=['pdf','zip','doc','docx','xls','xlsx','ppt','pptx','txt','csv','md','jpg','jpeg','png','webp'];
+const DRIVE_MIME={pdf:'application/pdf',zip:'application/zip',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',md:'text/markdown',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};
+const extensionArchivo=nombre=>{const p=String(nombre||'').toLowerCase().match(/\.([a-z0-9]+)$/);return p?p[1]:''};
+function tamanoTxt(bytes){const n=Number(bytes)||0;
+  if(n<1024)return n+' B';if(n<1024*1024)return Math.max(1,Math.round(n/1024))+' KB';
+  return (n/(1024*1024)).toLocaleString('es-MX',{maximumFractionDigits:1})+' MB'}
+function iconoDocumento(nombre){const ext=extensionArchivo(nombre);
+  if(ext==='zip')return '<svg viewBox="0 0 64 64"><rect x="14" y="8" width="36" height="48" rx="5"/><path d="M32 8v8M28 20h8M28 27h8M28 34h8" class="pi"/><rect x="26" y="42" width="12" height="8" rx="2" class="blf"/></svg>';
+  if(['jpg','jpeg','png','webp'].includes(ext))return '<svg viewBox="0 0 64 64"><rect x="9" y="12" width="46" height="40" rx="6"/><circle cx="23" cy="25" r="4" class="blf"/><path d="M12 48l14-14 9 9 7-7 10 12" class="pi"/></svg>';
+  if(['xls','xlsx','csv'].includes(ext))return '<svg viewBox="0 0 64 64"><rect x="13" y="8" width="38" height="48" rx="5"/><path d="M13 24h38M13 40h38M27 8v48M40 8v48" class="pi"/></svg>';
+  return '<svg viewBox="0 0 64 64"><path d="M18 6h20l10 10v42H18z"/><path d="M38 6v11h10" class="pi"/><path d="M25 30h16M25 39h16M25 48h10" class="bl"/></svg>'}
+async function cargarDocumentos(sala){if(!sb||!sessionUser||!sala)return;
+  const{data,error}=await sb.from('equia_documentos')
+    .select('id,sala,user_id,autor,nombre,ruta,tipo,tamano,creada_en')
+    .eq('sala',sala).order('creada_en',{ascending:false}).limit(500);
+  if(error)throw error;
+  documentos=data||[];documentosSala=sala;documentosCargados=true;documentosEstado=''}
+function aplicarDocumentoRemoto(r){if(!r||r.sala!==db.chatSala)return;
+  if(!documentos.some(d=>d.id===r.id)){documentos.unshift(r);
+    documentos.sort((a,b)=>String(b.creada_en).localeCompare(String(a.creada_en)))}
+  if(r.user_id!==sessionUser?.id)avisarDocumento(r);
+  if(view==='documentos')pintarListaDocumentos()}
+function quitarDocumentoRemoto(viejo){if(!viejo||viejo.sala!==db.chatSala)return;
+  documentos=documentos.filter(d=>d.id!==viejo.id);
+  if(view==='documentos')pintarListaDocumentos()}
+async function subirDocumentos(archivos){const lista=[...archivos];
+  if(!lista.length||documentosSubiendo)return;
+  if(!db.chatSala){documentosEstado='Primero entra a tu sala con el código de tu equipo.';render();return}
+  if(!sb||!sessionUser){documentosEstado='Inicia sesión para subir documentos.';render();return}
+  documentosSubiendo=true;const errores=[];let subidos=0;
+  for(const archivo of lista){const ext=extensionArchivo(archivo.name);
+    if(!DRIVE_EXTS.includes(ext)){errores.push(archivo.name+': ese tipo no se admite');continue}
+    if(!archivo.size){errores.push(archivo.name+': está vacío');continue}
+    if(archivo.size>DRIVE_MAX){errores.push(archivo.name+': pasa de 25 MB');continue}
+    documentosEstado='Subiendo '+archivo.name+'…';
+    const msg=$('#driveMsg');if(msg)msg.textContent=documentosEstado;
+    const id=nuevoId(),ruta=db.chatSala+'/'+id+'.'+ext;
+    const autor=(db.perfil.nombre||sessionUser.user_metadata?.nombre||'Una integrante').trim()||'Una integrante';
+    try{const subida=await sb.storage.from(DRIVE_BUCKET).upload(ruta,archivo,
+        {contentType:archivo.type||DRIVE_MIME[ext]||'application/octet-stream',upsert:false,cacheControl:'3600'});
+      if(subida.error)throw subida.error;
+      const{data,error}=await sb.from('equia_documentos').insert({
+        id,sala:db.chatSala,user_id:sessionUser.id,autor,nombre:(archivo.name.length>180?archivo.name.slice(0,179-ext.length)+'.'+ext:archivo.name),ruta,
+        tipo:archivo.type||DRIVE_MIME[ext]||'application/octet-stream',tamano:archivo.size})
+        .select('id,sala,user_id,autor,nombre,ruta,tipo,tamano,creada_en').single();
+      if(error){await sb.storage.from(DRIVE_BUCKET).remove([ruta]).catch(()=>{});throw error}
+      if(!documentos.some(d=>d.id===data.id))documentos.unshift(data);
+      subidos++;
+    }catch(e){console.warn('Drive:',e?.message||e);errores.push(archivo.name+': no se pudo subir')}}
+  documentosSubiendo=false;
+  documentosEstado=(subidos?subidos+(subidos===1?' documento subido. ':' documentos subidos. '):'')
+    +(errores.length?'No se pudo con: '+errores.join(' · '):'Ya está en el Drive de tu equipo.');
+  if(view==='documentos')render()}
+async function abrirDocumento(doc,descargar){const msg=$('#driveMsg');
+  if(!sb||!sessionUser){if(msg)msg.textContent='Inicia sesión para descargar.';return}
+  if(msg)msg.textContent=descargar?'Preparando descarga…':'Abriendo documento…';
+  const ventana=descargar?null:window.open('about:blank','_blank');
+  try{const{data,error}=await sb.storage.from(DRIVE_BUCKET)
+      .createSignedUrl(doc.ruta,600,descargar?{download:doc.nombre}:undefined);
+    if(error||!data?.signedUrl)throw error||new Error('Sin enlace');
+    if(descargar){const a=el('a',{href:data.signedUrl,download:doc.nombre});document.body.append(a);a.click();a.remove()}
+    else if(ventana)ventana.location.href=data.signedUrl;
+    else window.open(data.signedUrl,'_blank','noopener');
+    if(msg)msg.textContent=descargar?'Descarga lista.':'Documento abierto en otra pestaña.';
+  }catch(e){console.warn('Drive:',e?.message||e);if(ventana)ventana.close();
+    if(msg)msg.textContent='No se pudo abrir. Revisa tu conexión e inténtalo otra vez.'}}
+async function borrarDocumento(doc){
+  if(doc.user_id!==sessionUser?.id)return alert('Solo quien subió este documento puede borrarlo.');
+  if(!confirm('¿Borrar “'+doc.nombre+'” del Drive de tu equipo?'))return;
+  const msg=$('#driveMsg');if(msg)msg.textContent='Borrando documento…';
+  try{const archivo=await sb.storage.from(DRIVE_BUCKET).remove([doc.ruta]);
+    if(archivo.error)throw archivo.error;
+    const{error}=await sb.from('equia_documentos').delete().eq('id',doc.id);
+    if(error)throw error;
+    documentos=documentos.filter(d=>d.id!==doc.id);documentosEstado='Documento borrado.';render();
+  }catch(e){console.warn('Drive:',e?.message||e);
+    if(msg)msg.textContent='No se pudo borrar. Revisa tu conexión e inténtalo otra vez.'}}
+function pintarListaDocumentos(){const lista=$('#driveLista');if(!lista)return;
+  const q=documentosBusqueda.trim().toLowerCase();
+  const visibles=documentos.filter(d=>!q||(d.nombre+' '+(d.autor||'')).toLowerCase().includes(q));
+  if(!visibles.length){lista.replaceChildren(el('div',{className:'card mut',
+    textContent:documentos.length?'No encontré documentos con esa búsqueda.':'Todavía no hay documentos. Sube el primero para tu equipo.'}));return}
+  lista.replaceChildren(...visibles.map(doc=>{
+    const ext=extensionArchivo(doc.nombre),sePuedeAbrir=['pdf','txt','md','jpg','jpeg','png','webp'].includes(ext);
+    const icono=el('span',{className:'docIcon'});icono.innerHTML=iconoDocumento(doc.nombre);
+    return el('div',{className:'card doc'},icono,
+      el('div',{className:'docInfo'},el('b',{textContent:doc.nombre}),
+        el('small',{textContent:ext.toUpperCase()+' · '+tamanoTxt(doc.tamano)+' · '+(doc.autor||'Una integrante')+' · '+horaMsg(doc.creada_en)})),
+      el('div',{className:'docActs'},
+        ...(sePuedeAbrir?[btn('Abrir',()=>abrirDocumento(doc,false))]:[]),
+        btn('Descargar',()=>abrirDocumento(doc,true),'pri'),
+        ...(doc.user_id===sessionUser?.id?[btn('Borrar',()=>borrarDocumento(doc))]:[])))}))}
+function vistaDocumentos(c){const sala=db.chatSala;
+  if(!sala){const codigo=el('input',{placeholder:'Código de la sala, por ejemplo EQUIA-ABC123',autocomplete:'off'});
+    codigo.style.textTransform='uppercase';
+    const msg=el('p',{className:'msg'});
+    c.replaceChildren(el('h2',{textContent:'Drive del equipo'}),
+      el('div',{className:'card'},
+        el('p',{textContent:'Sube PDF, ZIP y documentos para compartirlos con tu equipo.'}),
+        el('p',{className:'mut',textContent:'Primero entra a tu sala: crea el código y compártelo con tu equipo, o entra con el código que te compartieron. Solo las integrantes de la sala pueden ver y descargar los documentos.'}),
+        el('label',{},'Código de la sala',codigo),
+        el('div',{className:'acts'},
+          btn('Entrar a la sala',()=>entrarSala(codigo.value,msg),'pri'),
+          btn('Crear código nuevo',()=>{codigo.value=generarCodigoSala();entrarSala(codigo.value,msg)})),
+        msg));
+    return}
+  conectarChat(sala);
+  if(documentosSala!==sala){documentosSala=sala;documentosCargados=false;documentosEstado='Cargando documentos…';
+    cargarDocumentos(sala).then(()=>{if(view==='documentos')render()})
+      .catch(e=>{console.warn('Drive:',e?.message||e);documentosEstado='No se pudieron cargar los documentos.';
+        if(view==='documentos')render()})}
+  const total=documentos.reduce((s,d)=>s+(Number(d.tamano)||0),0);
+  const archivo=el('input',{type:'file',multiple:true,hidden:true,
+    accept:'.pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.jpg,.jpeg,.png,.webp'});
+  archivo.onchange=()=>{subirDocumentos(archivo.files);archivo.value=''};
+  const subirBtn=btn(documentosSubiendo?'Subiendo…':'Subir documentos',()=>archivo.click(),'pri');
+  subirBtn.disabled=documentosSubiendo;
+  const zona=el('div',{className:'driveDrop',tabIndex:0,role:'button',
+      'aria-label':'Subir documentos al Drive del equipo'},
+    el('b',{textContent:'Sube documentos para tu equipo'}),
+    el('p',{className:'mut',textContent:'Toca aquí o arrastra tus archivos. PDF, ZIP, Word, Excel, PowerPoint, texto e imágenes, hasta 25 MB por archivo.'}),
+    subirBtn,archivo);
+  zona.onclick=e=>{if(e.target!==subirBtn&&e.target!==archivo)archivo.click()};
+  zona.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();archivo.click()}};
+  for(const evento of['dragenter','dragover'])zona.addEventListener(evento,e=>{e.preventDefault();zona.classList.add('arrastrando')});
+  for(const evento of['dragleave','drop'])zona.addEventListener(evento,e=>{e.preventDefault();zona.classList.remove('arrastrando')});
+  zona.addEventListener('drop',e=>subirDocumentos(e.dataTransfer?.files||[]));
+  const buscar=el('input',{placeholder:'Buscar documento o integrante…',value:documentosBusqueda});
+  buscar.oninput=()=>{documentosBusqueda=buscar.value;pintarListaDocumentos()};
+  c.replaceChildren(el('h2',{textContent:'Drive del equipo'}),
+    el('div',{className:'card'},
+      el('p',{},el('span',{className:'mut',textContent:'Sala '}),
+        el('span',{className:'codigoSala',textContent:sala}),
+        el('span',{className:'mut',textContent:' · Solo tu equipo puede ver y descargar estos documentos.'})),
+      zona,
+      el('p',{className:'msg',id:'driveMsg',textContent:documentosEstado}),
+      el('p',{className:'mut',textContent:documentos.length+(documentos.length===1?' documento':' documentos')+' · '+tamanoTxt(total)+' en total · Cada archivo puede pesar hasta 25 MB. Solo quien sube un documento puede borrarlo.'}),
+      ...(documentosEstado.startsWith('No se pudieron cargar')?[el('div',{className:'row'},
+        btn('Reintentar',()=>{documentosSala='';render()}))]:[]),
+      el('label',{},'Buscar',buscar),
+      el('div',{className:'docLista',id:'driveLista'})));
+  pintarListaDocumentos()}
 function tarjetaInvitarEquipo(){const sala=db.chatSala,msg=el('p',{className:'msg'});
   if(!sala){const codigo=el('input',{placeholder:'Código de la sala, por ejemplo EQUIA-ABC123',autocomplete:'off'});
     codigo.style.textTransform='uppercase';
     return el('div',{className:'card'},el('b',{textContent:'Invita a tu equipo a EquIA'}),
-      el('p',{className:'mut',textContent:'Agregar un nombre aquí solo sirve para asignar tareas. Para que una integrante entre de verdad, crea el código de tu sala y compárteselo: se registra gratis en EquIA, entra a Equipo, Chat o Tableros, pega el código y ya comparten chat y tableros compartidos en tiempo real.'}),
+      el('p',{className:'mut',textContent:'Agregar un nombre aquí solo sirve para asignar tareas. Para que una integrante entre de verdad, crea el código de tu sala y compárteselo: se registra gratis en EquIA, entra a Equipo, Chat, Tableros o Drive, pega el código y ya comparten chat, tableros y documentos en tiempo real.'}),
       el('label',{},'Código de la sala',codigo),
       el('div',{className:'acts'},
         btn('Crear código nuevo',()=>{codigo.value=generarCodigoSala();entrarSala(codigo.value,msg)},'pri'),
         btn('Entrar con un código',()=>entrarSala(codigo.value,msg))),
       msg)}
-  const invitacion='Te invito a mi equipo en EquIA. Regístrate gratis en https://app-equia.pages.dev/ y entra a Equipo, Chat o Tableros con este código de sala: '+sala;
+  const invitacion='Te invito a mi equipo en EquIA. Regístrate gratis en https://app-equia.pages.dev/ y entra a Equipo, Chat, Tableros o Drive con este código de sala: '+sala;
   const copiar=async(texto,ok)=>{try{await navigator.clipboard.writeText(texto);msg.textContent=ok}
     catch{msg.textContent='Tu código es '+sala}};
   return el('div',{className:'card'},el('b',{textContent:'Invita a tu equipo a EquIA'}),
     el('p',{},el('span',{className:'mut',textContent:'Código de tu sala '}),
       el('span',{className:'codigoSala',textContent:sala})),
-    el('p',{className:'mut',textContent:'Compártelo con cada integrante: se registra gratis en EquIA, entra a Equipo, Chat o Tableros, pega este código y ya comparten chat y tableros compartidos en tiempo real. Agregar un nombre abajo solo sirve para asignar tareas.'}),
+    el('p',{className:'mut',textContent:'Compártelo con cada integrante: se registra gratis en EquIA, entra a Equipo, Chat, Tableros o Drive, pega este código y ya comparten chat, tableros y documentos en tiempo real. Agregar un nombre abajo solo sirve para asignar tareas.'}),
     el('div',{className:'acts'},
       btn('Copiar código',()=>copiar(sala,'Código copiado.'),'pri'),
       btn('Copiar invitación',()=>copiar(invitacion,'Invitación copiada. Pégala donde quieras.')),
@@ -756,6 +922,10 @@ function cambioCompartido(anterior,nuevo){
   for(const t of anterior.tareas)if(!ahora.has(t.id))cambios.push('Tarea borrada: '+t.t);
   if(!cambios.length)return null;
   return{titulo:nuevo.nombre,cuerpo:cambios[0]+(cambios.length>1?' · y '+(cambios.length-1)+' cambio'+(cambios.length>2?'s':'')+' más':'')}}
+function avisarDocumento(doc){if(!notifPrefs().documentos||!sessionUser||doc.user_id===sessionUser.id)return;
+  if(view==='documentos'&&document.visibilityState==='visible')return;
+  mostrarNotificacion('Documento nuevo en el Drive',
+    (doc.autor||'Una integrante')+' subió '+doc.nombre,'equia-documento-'+doc.id,'documentos')}
 function avisarEquipo(anterior,nuevo){if(!notifPrefs().equipo)return;
   if(view==='tableros'&&document.visibilityState==='visible')return;
   const c=cambioCompartido(anterior,nuevo);
@@ -804,19 +974,20 @@ function tarjetaNotificaciones(){const c=el('div',{className:'card'});const msg=
       return el('label',{className:'check'},i,el('span',{textContent:txt}))};
     c.replaceChildren(el('h3',{textContent:'Notificaciones'}),
       el('p',{className:'mut',textContent:estado}),
-      el('p',{className:'mut',textContent:'Te avisamos de todo: mensajes nuevos del chat, tableros y tareas compartidas de tu equipo, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas. Llegan con EquIA abierta o en segundo plano; si la cierras por completo, se revisan al volver a abrirla. En iPhone necesitas tenerla agregada a tu pantalla de inicio.'}),
+      el('p',{className:'mut',textContent:'Te avisamos de todo: mensajes nuevos del chat, documentos nuevos, tableros y tareas compartidas de tu equipo, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas. Llegan con EquIA abierta o en segundo plano; si la cierras por completo, se revisan al volver a abrirla. En iPhone necesitas tenerla agregada a tu pantalla de inicio.'}),
       toggle('chat','Chat del equipo'),
       toggle('equipo','Tableros y tareas de mi equipo'),
+      toggle('documentos','Documentos nuevos del Drive'),
       toggle('fechas','Fechas: vencidas, hoy, mañana y atoradas'),
       el('div',{className:'acts'},
         ...(permiso==='default'?[btn('Activar notificaciones',async()=>{
           try{const r=await Notification.requestPermission();
             msg.textContent=r==='granted'?'Notificaciones activadas en este dispositivo.':'No se activaron. Puedes intentarlo otra vez cuando quieras.';
             pintar();
-            if(r==='granted'){await mostrarNotificacion('Notificaciones activadas','EquIA te avisará del chat, tu equipo y tus tareas.','equia-prueba','perfil');revisarFechasNotificacion()}}
+            if(r==='granted'){await mostrarNotificacion('Notificaciones activadas','EquIA te avisará del chat, documentos, tu equipo y tus tareas.','equia-prueba','perfil');revisarFechasNotificacion()}}
           catch{msg.textContent='No se pudo pedir el permiso en este dispositivo.'}},'pri')]:[]),
         ...(permiso==='granted'?[btn('Probar notificación',async()=>{
-          const ok=await mostrarNotificacion('EquIA','Así se verán tus avisos del chat y tus tareas.','equia-prueba','perfil');
+          const ok=await mostrarNotificacion('EquIA','Así se verán tus avisos del chat, documentos y tus tareas.','equia-prueba','perfil');
           msg.textContent=ok?'Notificación de prueba enviada.':'No se pudo enviar la prueba en este dispositivo.'})]:[])),
       msg)};
   pintar();return c}
@@ -891,23 +1062,28 @@ function abrirAsistente(){const p=$('#asistentePanel');
   const pintar=()=>{const q=buscar.value.trim().toLowerCase();resultados.replaceChildren();
     if(!q)return;
     const hits=todas().filter(t=>(t.t+' '+t.r+' '+t.tablero).toLowerCase().includes(q)).slice(0,8);
-    if(!hits.length){resultados.append(el('p',{className:'mut',textContent:'No encontré eso en tus tableros.'}));return}
+    const docs=documentos.filter(d=>(d.nombre+' '+(d.autor||'')).toLowerCase().includes(q)).slice(0,4);
+    if(!hits.length&&!docs.length){resultados.append(el('p',{className:'mut',textContent:'No encontré eso en tus tableros ni en el Drive.'}));return}
     resultados.append(...hits.map(t=>{const b=btn('',()=>{const destino=todosTableros().find(x=>x.id===t.tableroId&&!!x.compartido===!!t.compartido);if(destino)seleccionarTablero(destino);view='tableros';p.hidden=true;save();render()},'resultado');
-      b.append(el('b',{textContent:t.t}),el('div',{},el('small',{textContent:t.tablero+' · '+E[t.e]+(t.r?' · '+t.r:'')})));return b}))};
+      b.append(el('b',{textContent:t.t}),el('div',{},el('small',{textContent:t.tablero+' · '+E[t.e]+(t.r?' · '+t.r:'')})));return b}),
+      ...docs.map(d=>{const b=btn('',()=>{view='documentos';p.hidden=true;render()},'resultado');
+        b.append(el('b',{textContent:d.nombre}),el('div',{},el('small',{textContent:'Drive · '+tamanoTxt(d.tamano)+' · '+(d.autor||'Una integrante')})));return b}))};
   buscar.oninput=pintar;
   p.replaceChildren(btn('✕',()=>p.hidden=true,'cerrar'),
     el('h3',{textContent:'Tu asistente EquIA'}),
-    el('p',{className:'mut',textContent:'Busca en tus tableros o pregúntame lo básico.'}),
+    el('p',{className:'mut',textContent:'Busca en tus tableros y documentos o pregúntame lo básico.'}),
     buscar,resultados,
     el('div',{className:'row'},btn('+ Tarea',()=>{p.hidden=true;view='tableros';render();editarTarea()}),
       btn('+ Tablero',()=>{p.hidden=true;view='tableros';render();nombreTablero()}),
       btn('Chat del equipo',()=>{p.hidden=true;view='chat';chatNoLeidos=0;render()}),
+      btn('Drive',()=>{p.hidden=true;view='documentos';render()}),
       btn('Mi equipo',()=>{p.hidden=true;view='equipo';render()})),
     el('details',{className:'card'},el('summary',{textContent:'¿EquIA es gratis?'}),el('p',{textContent:'Sí, gratuita y libre de publicidad.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Dónde se guardan mis tableros?'}),el('p',{textContent:'Los personales, en tu cuenta en la nube; verás “Guardado en la nube ✓” arriba. Los compartidos se guardan para tu sala y todo tu equipo los edita en tiempo real.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo asigno una tarea?'}),el('p',{textContent:'Al crear o editar la tarea toca una o varias integrantes de tu equipo. Si falta alguien, agrégala ahí mismo y quedará en tu equipo.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo hablo con mi equipo?'}),el('p',{textContent:'En Chat o en Tableros crea el código de tu sala y compártelo con tu equipo, o entra con el código que te compartieron. Los mensajes y los tableros compartidos llegan en tiempo real y solo los ve tu sala.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'En Perfil, en Notificaciones: toca Activar notificaciones y elige avisos del chat, de tu equipo y de fechas. En iPhone, EquIA debe estar agregada a tu pantalla de inicio.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'En Perfil, en Notificaciones: toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. En iPhone, EquIA debe estar agregada a tu pantalla de inicio.'})),
     el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'})));
   p.hidden=false;buscar.focus()}
 
