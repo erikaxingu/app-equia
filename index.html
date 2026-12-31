@@ -63,6 +63,7 @@ nav button[aria-current=true]{background:linear-gradient(135deg,var(--ac2),var(-
 .perfilPuesto{font-weight:700;color:var(--link);overflow-wrap:anywhere}
 .perfilBio{margin:8px 0 0;overflow-wrap:anywhere}
 .perfilDatos{margin-top:8px;display:grid;gap:3px;overflow-wrap:anywhere}
+.perfilTocado{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;min-height:0;cursor:pointer;text-align:left;border-radius:14px}.perfilTocado:focus-visible{outline:3px solid var(--ac);outline-offset:3px}.perfilTocado .avatar{display:inline-flex}.burbuja .perfilTocado{display:block;font-weight:800;font-size:12.5px}.perfilModalCab{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.perfilModalCab h3{margin:0}.perfilModalDatos{display:grid;gap:10px;margin-top:16px}.perfilModalDatos div{overflow-wrap:anywhere}.perfilModalDatos b{display:block;font-size:13px;color:var(--mut)}
 label textarea{margin-top:4px;font-weight:400;resize:vertical}
 .saludoFila{display:flex;gap:14px;align-items:center}
 .burbuja{max-width:min(82%,560px);align-self:flex-start;background:var(--soft);border:1px solid var(--softline);border-radius:16px 16px 16px 4px;padding:9px 13px;overflow-wrap:anywhere}
@@ -159,7 +160,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}dialog h3{margin-top:0}
   <details class="card"><summary>¿Puedo hablar con mi equipo dentro de EquIA?</summary><p>Sí. En Chat creas el código de tu sala y se lo compartes a tu equipo: quien entre con ese código verá los mensajes en tiempo real. El botón Chat muestra cuántos mensajes nuevos tienes y cada mensaje que envías marca entregado y visto con palomitas. Solo las integrantes de la sala pueden leerlos.</p></details>
   <details class="card"><summary>¿Puedo compartir tableros con mi equipo?</summary><p>Sí. Con el mismo código de sala, los tableros compartidos se ven y se editan en tiempo real entre todas las integrantes. Tus tableros personales siguen siendo solo tuyos.</p></details>
   <details class="card"><summary>¿Puedo subir documentos para mi equipo?</summary><p>Sí. En Drive subes PDF, ZIP y otros documentos de hasta 25 MB por archivo. Solo las integrantes de tu sala pueden verlos y descargarlos.</p></details>
-  <details class="card"><summary>¿Puedo poner mi foto y mi perfil?</summary><p>Sí. En tu Perfil tocas Subir mi foto y eliges una imagen de tu teléfono; tu foto se ve junto a tu nombre en el chat y en Equipo. Ahí mismo puedes poner tu puesto, tus hobbies, tu bebida, libro y película favoritos y una bio corta: se ven en Equipo, solo para las integrantes de tu sala. Deja vacío lo que no quieras compartir y cámbialo cuando quieras.</p></details>
+  <details class="card"><summary>¿Puedo poner mi foto y mi perfil?</summary><p>Sí. En tu Perfil tocas Subir mi foto y eliges una imagen de tu teléfono; tu foto se ve junto a tu nombre en el chat y en Equipo. Ahí mismo puedes poner tu puesto, tus hobbies, tu bebida, libro y película favoritos y una bio corta: se ven en Equipo y al tocar su foto o su nombre en el chat o en Equipo, solo para las integrantes de tu sala. Deja vacío lo que no quieras compartir y cámbialo cuando quieras.</p></details>
   <details class="card"><summary>¿EquIA me avisa del chat y de mis tareas?</summary><p>Sí. En tu Perfil activas las notificaciones y eliges qué quieres recibir: mensajes del chat, documentos nuevos, cambios en tableros y tareas compartidas, tareas que te asignen, vencidas, para hoy, que vencen mañana y atoradas.</p></details>
   <details class="card"><summary>¿Cómo pido ayuda?</summary><p>Con el botón de Soporte de esta página o desde tu Perfil dentro de la app.</p></details>
 
@@ -457,6 +458,25 @@ const perfilDeMiembro=m=>Object.fromEntries(CAMPOS_PERFIL.map(([k,,max])=>[k,txt
 const miPerfilVisible=()=>{const fila=perfilDeMiembro(miembroDe(sessionUser?.id));
   for(const[k,,max]of CAMPOS_PERFIL)if(db.perfil?.[k]!==undefined)fila[k]=txtPerfil(db.perfil[k],max);
   return fila};
+function verPerfilMiembro(m){if(!m)return;const soyYo=m.user_id&&m.user_id===sessionUser?.id;
+  const actual=(m.user_id&&miembroDe(m.user_id))||m;
+  const nombre=nombreVisibleMiembro(actual,soyYo)||actual.nombre||'Una integrante';
+  const foto=soyYo?miFoto():fotoValida(actual.foto);
+  const info=soyYo?miPerfilVisible():perfilDeMiembro(actual);
+  const d=$('#dlg');if(d.open)d.close();
+  const datos=CAMPOS_PERFIL.filter(([k])=>info[k]).map(([k,etiqueta])=>
+    el('div',{},el('b',{textContent:etiqueta}),info[k]));
+  d.replaceChildren(el('div',{className:'perfilModalCab'},avatarEl(nombre,foto,'grande'),
+      el('span',{},el('h3',{textContent:nombre}),
+        soyYo?el('span',{className:'tag pillNormal',textContent:'Tú'}):null,
+        actual.correo?el('div',{className:'mut',textContent:actual.correo}):null)),
+    datos.length?el('div',{className:'perfilModalDatos'},...datos)
+      :el('p',{className:'mut',textContent:'Todavía no compartió su puesto, hobbies, favoritos ni bio.'}),
+    el('div',{className:'acts'},btn('Cerrar',()=>d.close(),'pri')));
+  d.showModal()}
+const tocablePerfil=(m,...hijos)=>el('button',{type:'button',className:'perfilTocado',
+  title:'Ver perfil', 'aria-label':'Ver perfil de '+(nombreVisibleMiembro(m,m?.user_id===sessionUser?.id)||m?.nombre||'integrante'),
+  onclick:()=>verPerfilMiembro(m)},...hijos);
 function nombresEquipo(extra=[],incluirPerfil=true){const vistos=new Set(),lista=[];
   const agregar=(nombre,contraRegistradas)=>{const n=String(nombre||'').trim().replace(/\s+/g,' '),clave=claveNombre(n);
     if(!n||/^(null|undefined)$/i.test(n)||vistos.has(clave))return;
@@ -819,7 +839,7 @@ function burbuja(m){const mia=sessionUser&&m.user_id===sessionUser.id;
     meta.append(el('span',{className:'palomitas '+e.clase,textContent:e.palomitas,
         title:e.texto,'aria-label':e.texto}),
       el('span',{className:'estadoMsg',textContent:e.texto}))}
-  b.append(el('b',{textContent:nombreAutor}),
+  b.append(tocablePerfil(miembro||{user_id:m.user_id,nombre:nombreAutor,foto:fotoAutor},el('b',{textContent:nombreAutor})),
     el('span',{textContent:m.texto}),meta);
   if(mia)b.append(btn('Borrar',async()=>{
     if(!confirm('¿Borrar este mensaje para todo el equipo?'))return;
@@ -827,7 +847,7 @@ function burbuja(m){const mia=sessionUser&&m.user_id===sessionUser.id;
     if(error){alert('No se pudo borrar. Revisa tu conexión.');return}
     quitarMensaje(m.id)},'borrarMsg'));
   const fila=el('div',{className:'msgFila'+(mia?' mia':'')},
-    avatarEl(mia?(db.perfil.nombre||sessionUser?.email):nombreAutor,fotoAutor),b);
+    tocablePerfil(miembro||{user_id:m.user_id,nombre:nombreAutor,foto:fotoAutor},avatarEl(mia?(db.perfil.nombre||sessionUser?.email):nombreAutor,fotoAutor)),b);
   fila.dataset.id=m.id;return fila}
 function quitarMensaje(id){chatMensajes=chatMensajes.filter(m=>m.id!==id);
   delete chatLecturas[id];recalcularNoLeidos();
@@ -1183,10 +1203,10 @@ function vistaEquipo(c){const ts=todas(),sala=db.chatSala;
     requestAnimationFrame(()=>{const i=document.querySelector('input[placeholder="Nombre de la integrante"]');if(i)i.focus()})};
   nuevo.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();agregar()}};
   nuevo.oninput=()=>{if(equipoAviso){equipoAviso='';aviso.textContent=''}};
-  const tarjetaPersona=(nombre,etiqueta,extra,quitable,registrada,foto,info={})=>{const suyas=nombre?ts.filter(t=>listaResponsables(t.r).some(r=>registrada?coincideNombre(r,nombre):claveNombre(r)===claveNombre(nombre))):[],hechas=suyas.filter(t=>t.e===3).length;
+  const tarjetaPersona=(nombre,etiqueta,extra,quitable,registrada,foto,info={},miembro=null)=>{const suyas=nombre?ts.filter(t=>listaResponsables(t.r).some(r=>registrada?coincideNombre(r,nombre):claveNombre(r)===claveNombre(nombre))):[],hechas=suyas.filter(t=>t.e===3).length;
     return el('div',{className:'card'},
-      el('div',{className:'personaCab'},avatarEl(nombre,foto,'mediano'),
-        el('span',{},el('b',{textContent:nombre||'Una integrante'}),
+      el('div',{className:'personaCab'},miembro?tocablePerfil(miembro,avatarEl(nombre,foto,'mediano')):avatarEl(nombre,foto,'mediano'),
+        el('span',{},miembro?tocablePerfil(miembro,el('b',{textContent:nombre||'Una integrante'})):el('b',{textContent:nombre||'Una integrante'}),
           etiqueta?el('span',{className:'tag pillNormal',textContent:etiqueta}):null,
           info.puesto?el('div',{className:'perfilPuesto',textContent:info.puesto}):null)),
       ...(info.bio?[el('p',{className:'perfilBio',textContent:info.bio})]:[]),
@@ -1226,7 +1246,7 @@ function vistaEquipo(c){const ts=todas(),sala=db.chatSala;
       ...registradas.map(m=>{const soyYo=m.user_id===sessionUser?.id;
         const nombre=nombreVisibleMiembro(m,soyYo);
         const ingreso=m.creada_en?'en tu sala desde el '+new Date(m.creada_en).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'';
-        return tarjetaPersona(nombre,soyYo?'Tú':'Registrada en EquIA',ingreso,false,true,soyYo?miFoto():m.foto,soyYo?miPerfilVisible():perfilDeMiembro(m))}),
+        return tarjetaPersona(nombre,soyYo?'Tú':'Registrada en EquIA',ingreso,false,true,soyYo?miFoto():m.foto,soyYo?miPerfilVisible():perfilDeMiembro(m),m)}),
       ...(miembrosCargados&&registradas.length<2
         ?[el('div',{className:'card mut',textContent:'Todavía solo estás tú en esta sala. Comparte el código de arriba: cuando cada integrante se registre y entre con ese código, aparecerá aquí automáticamente con su nombre.'})]
         :[]),
@@ -1547,7 +1567,7 @@ function abrirAsistente(){const p=$('#asistentePanel');
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo asigno una tarea?'}),el('p',{textContent:'Al crear o editar la tarea toca una o varias integrantes de tu equipo. Quienes entren a tu sala con tu código aparecen solas en Equipo con su nombre; si falta alguien sin cuenta, agrégala ahí mismo.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo aparece mi equipo?'}),el('p',{textContent:'En Equipo crea el código de tu sala y compártelo. Cada integrante se registra gratis y entra con ese código en Equipo, Chat, Tableros o Drive: en ese momento aparece en tu equipo con su nombre y ya comparten chat, tableros y documentos en tiempo real. Registrarse sin entrar con el código no basta.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo sé si vieron mi mensaje?'}),el('p',{textContent:'En tus mensajes: una palomita es Enviado, dos palomitas es Entregado y dos palomitas verdes con Visto es que tu equipo ya lo leyó. Si son varias integrantes, te dice cuántas lo vieron. El botón Chat muestra un número con tus mensajes nuevos.'})),
-    el('details',{className:'card'},el('summary',{textContent:'¿Cómo pongo mi foto y mi perfil?'}),el('p',{textContent:'En Perfil, en Mi foto, toca Subir mi foto y elige una imagen de tu teléfono: se ve junto a tu nombre en el chat y en Equipo. En Mis datos puedes poner tu puesto, hobbies, bebida, libro y película favoritos y una bio corta; se ven en Equipo, solo para tu sala. Deja vacío lo que no quieras compartir.'})),
+    el('details',{className:'card'},el('summary',{textContent:'¿Cómo pongo mi foto y mi perfil?'}),el('p',{textContent:'En Perfil, en Mi foto, toca Subir mi foto y elige una imagen de tu teléfono: se ve junto a tu nombre en el chat y en Equipo. En Mis datos puedes poner tu puesto, hobbies, bebida, libro y película favoritos y una bio corta; se ven en Equipo y al tocar tu foto o tu nombre en el chat o en Equipo, solo para tu sala. Deja vacío lo que no quieras compartir.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo subo un documento?'}),el('p',{textContent:'En Drive toca Subir documentos o arrastra el archivo. Acepta PDF, ZIP y otros documentos de hasta 25 MB; solo tu sala puede verlos y descargarlos.'})),
     el('details',{className:'card'},el('summary',{textContent:'¿Cómo activo las notificaciones?'}),el('p',{textContent:'En Perfil, en Notificaciones: toca Activar notificaciones y elige avisos del chat, documentos, de tu equipo y de fechas. Llegan aunque cierres EquIA. En iPhone, EquIA debe estar agregada a tu pantalla de inicio y abrirse desde ahí.'})),
     el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Hablar con Soporte'})));
