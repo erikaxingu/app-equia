@@ -441,7 +441,7 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
   <details class="card"><summary>¿Tiene reporte de ventas?</summary><p>Sí. En Ventas registras cada venta por app, plan, monto en pesos, fecha, quién la vendió y clienta; pones objetivos mensuales por app, por persona o de todo el equipo; ves el avance en gráficas por día, por app y por persona; y llevas tu plan de trabajo con acciones, responsables, fechas y avance. Todo tu equipo de la sala lo ve en tiempo real y solo las ventas Pagadas cuentan para tus totales y objetivos. Exporta reportes corporativos en CSV, Excel, PDF/imprimible o JSON, o envía el resumen por Gmail.</p></details>
   <details class="card"><summary>¿Tiene roles, permisos e integraciones?</summary><p>Sí. Cada sala tiene administradoras, editoras y lectoras: la administradora gestiona roles e integraciones; la editora crea y edita; la lectora solo ve. Conecta Slack, Zapier, Make o un webhook para avisos de ventas, proyectos, reuniones, documentos y minutas; usa Gmail para enviar reportes y la API entrante con token revocable para crear acciones, eventos o ventas desde tus herramientas.</p></details>
   <details class="card"><summary>¿Cómo conecto mi WhatsApp y mando masivos?</summary><p>En WhatsIA, cada usuaria conecta su propio celular: escaneando el código QR o con código manual, desde WhatsApp → Ajustes → Dispositivos vinculados. Ahí armas tus bases y listas de contactos (a mano, importando CSV/Excel, desde tu equipo o desde Ventas) y EquIA envía automáticamente imagen y mensaje personalizado con {nombre}, uno por uno con pausa, máximo 35 mensajes al día por usuaria para cuidar tu número. Tarjetas usa esa misma conexión. Es tu número personal: úsalo solo con contactos que te conocen y te dieron permiso; WhatsApp puede limitar números que automatizan envíos. Puedes desconectarlo cuando quieras.</p></details>
-  <details class="card"><summary>¿Qué es ProspectIA?</summary><p>Busca negocios públicos de México por giro y ciudad en directorios públicos, con dirección, teléfono, web y fuente cuando están publicados. Guarda prospectos sin duplicados y pásalos a ClientIA o a una lista de WhatsIA. Que un teléfono sea público no es permiso para mandar masivos: contacta solo a quienes te conocen o te dieron permiso.</p></details>
+  <details class="card"><summary>¿Qué es ProspectIA?</summary><p>Busca negocios públicos de México por giro y ciudad en OpenStreetMap, el SIEM y Wikidata; solo muestra los que tienen teléfono público, con su fuente. Guarda prospectos sin duplicados y pásalos a ClientIA o a una lista de WhatsIA. Que un teléfono sea público no es permiso para mandar masivos: contacta solo a quienes te conocen o te dieron permiso.</p></details>
   <details class="card"><summary>¿Tiene CRM de clientas?</summary><p>Sí. En ClientIA llevas la ficha de cada clienta con empresa, correo, WhatsApp, valor estimado y responsable; la mueves por tu embudo —Nueva, Contactada, Cotizada, Negociación, Ganada o Perdida—, ves cuántas y cuánto vale cada etapa, programas seguimientos y EquIA te marca los de hoy y los vencidos. Su historial guarda cada cambio y sus ventas se ligan solas desde Ventas. Importa clientas desde Ventas, Tarjetas o un CSV.</p></details>
   <details class="card"><summary>¿Puedo importar mis datos de Excel, Trello o Asana?</summary><p>Sí. Importa tareas a un tablero y clientas a tu CRM desde un archivo CSV (en Excel: Guardar como CSV; Trello y Asana también exportan CSV), con columnas en español y fechas día/mes/año. También hay plantillas de tablero listas —Lanzamiento, Semana de ventas, Contenido del mes y Evento— y puedes guardar tu tablero como plantilla.</p></details>
   <details class="card"><summary>¿Cómo protejo mi cuenta?</summary><p>En tu Perfil puedes activar la verificación en dos pasos (2FA) con tu app de códigos: al entrar, EquIA te pedirá el código. Además, Buscar encuentra en segundos tareas, clientas, proyectos, ventas, notas, documentos y agenda, y el historial de cambios te muestra qué se movió y quién lo hizo.</p></details>
@@ -6546,11 +6546,11 @@ async function buscarProspectIA(){const giro=prospectiaGiro.trim(),ciudad=prospe
    new URLSearchParams({giro,ciudad}),{},40000);
   if(!res.ok)throw new Error('worker '+res.status);
   const data=await res.json();
-  prospectiaResultados=(data.resultados||[]).slice(0,80);
+  prospectiaResultados=(data.resultados||[]).filter(x=>telefonoTarjeta(x.telefono).length>=12).slice(0,80);
   prospectiaSeleccion=new Set();
   prospectiaUltima=data.giro+' en '+data.ciudad;
   if(!prospectiaResultados.length)prospectiaError=
-   'El directorio respondió, pero no trae '+String(data.giro||giro).toLowerCase()+' con nombre en '+data.ciudad+'. Prueba otro giro o una ciudad cercana.';
+   'No encontré '+String(data.giro||giro).toLowerCase()+' con teléfono público en '+data.ciudad+'. Prueba otro giro o una ciudad cercana.';
   prospectiaBuscando=false;if(view==='prospectia')render();return;
  }catch{/* respaldo: búsqueda directa desde el teléfono */}
  return buscarProspectiaDirecto()}
@@ -6578,7 +6578,7 @@ async function buscarProspectiaDirecto(){const giro=prospectiaGiro.trim(),ciudad
   const data=await overpassProspectIA(q);
   const vistos=new Set(),lista=[];
   for(const e of data.elements||[]){const t=e.tags||{};if(!t.name)continue;
-   const tel=String(t.phone||t['contact:phone']||'').split(';')[0].trim();
+   const tel=[t.phone,t['contact:phone'],t['contact:mobile'],t.mobile].map(v=>String(v||'').split(/[;/]/)[0].trim()).find(v=>telefonoTarjeta(v).length>=12)||'';
    const dir=[t['addr:street'],t['addr:housenumber'],t['addr:suburb']||t['addr:neighbourhood'],
     t['addr:city']||ciudad,t['addr:postcode']].filter(Boolean).join(' ');
    const x={nombre:t.name,giro:g.nombre,direccion:dir,ciudad,
@@ -6587,13 +6587,14 @@ async function buscarProspectiaDirecto(){const giro=prospectiaGiro.trim(),ciudad
     web:String(t.website||t['contact:website']||'').trim(),
     fuente:'OpenStreetMap (directorio público)',
     fuenteUrl:'https://www.openstreetmap.org/'+e.type+'/'+e.id};
+   if(telefonoTarjeta(x.telefono).length<12)continue;
    const k=claveProspecto(x);if(vistos.has(k))continue;vistos.add(k);lista.push(x)}
   lista.sort((a,b)=>(telefonoTarjeta(b.telefono).length>=12)-(telefonoTarjeta(a.telefono).length>=12)||
    a.nombre.localeCompare(b.nombre,'es'));
   prospectiaResultados=lista.slice(0,80);prospectiaSeleccion=new Set();
   prospectiaUltima=g.nombre+' en '+nombreCiudad;
   if(!prospectiaResultados.length)prospectiaError=
-   'El directorio respondió, pero no trae '+g.nombre.toLowerCase()+' con nombre en '+nombreCiudad+'. Prueba otro giro o una ciudad cercana.';
+   'No encontré '+g.nombre.toLowerCase()+' con teléfono público en '+nombreCiudad+'. Prueba otro giro o una ciudad cercana.';
  }catch(err){prospectiaResultados=[];
   prospectiaError=err.message==='sin ciudad'?
    'No encontré esa ciudad en México. Prueba “Mérida, Yucatán”.':
@@ -6638,7 +6639,7 @@ function tarjetaProspecto(x,guardado){const ya=guardado||prospectoGuardado(x);
   el('label',{className:'prospectoTarjeta'},check,
    el('span',{className:'info'},el('b',{textContent:x.nombre}),
     el('div',{className:'mut',textContent:[x.giro,x.direccion].filter(Boolean).join(' · ')}),
-    el('div',{className:'mut',textContent:[x.telefono?'Tel. '+x.telefono:'Sin teléfono público',
+    el('div',{className:'mut',textContent:[ 'Tel. '+x.telefono,
      x.correo].filter(Boolean).join(' · ')}),
     el('small',{className:'mut',textContent:'Fuente: '+x.fuente+
      (ya?' · Ya guardado ('+ya.estado+')':'')}))),
@@ -6656,10 +6657,12 @@ function vistaProspectIA(c){ensure();
  const ciudad=el('input',{value:prospectiaCiudad,placeholder:'Ciudad, ej. Mérida, Yucatán'});
  ciudad.oninput=()=>prospectiaCiudad=ciudad.value;
  const elegidos=()=>prospectiaResultados.filter(x=>prospectiaSeleccion.has(claveProspecto(x)));
- const guardados=db.prospectos.filter(p=>p.estado!=='Descartado');
- const conTel=prospectiaResultados.filter(x=>telefonoTarjeta(x.telefono).length>=12).length;
+ const guardados=db.prospectos.filter(p=>p.estado!=='Descartado'&&telefonoTarjeta(p.telefono).length>=12);
+ prospectiaResultados=prospectiaResultados.filter(x=>telefonoTarjeta(x.telefono).length>=12);
+ prospectiaSeleccion=new Set([...prospectiaSeleccion].filter(k=>prospectiaResultados.some(x=>claveProspecto(x)===k)));
+ const conTel=prospectiaResultados.length;
  c.replaceChildren(el('h2',{textContent:'ProspectIA'}),
-  el('p',{className:'mut',textContent:'Busca negocios públicos de México por giro y ciudad en OpenStreetMap, el directorio público sin clave. Revisa nombre, giro, dirección, teléfono, web y fuente; guarda sin duplicados y pasa tus prospectos a ClientIA o a una lista de WhatsIA.'}),
+  el('p',{className:'mut',textContent:'Busca negocios públicos de México por giro y ciudad en OpenStreetMap, el SIEM de la Secretaría de Economía y Wikidata. Solo aparecen los que tienen teléfono público; cada resultado dice su fuente. Guarda sin duplicados y pasa tus prospectos a ClientIA o a una lista de WhatsIA.'}),
   el('div',{className:'card'},
    el('h3',{textContent:'Buscar posibles clientas'}),
    el('label',{},'Giro',giro),el('label',{},'Ciudad',ciudad),
@@ -6668,11 +6671,8 @@ function vistaProspectIA(c){ensure();
    el('p',{className:'mut',textContent:'Solo datos que el negocio ya publica. Que un teléfono sea público no es permiso para mandar masivos: en WhatsIA contacta solo a quienes te conocen o te dieron permiso, máximo 35 al día.'}),
    prospectiaError?el('p',{textContent:prospectiaError}):null),
   prospectiaResultados.length?el('div',{},
-   el('h3',{textContent:prospectiaUltima+' · '+prospectiaResultados.length+' resultado(s), '+conTel+' con teléfono'}),
+   el('h3',{textContent:prospectiaUltima+' · '+conTel+' con teléfono público'}),
    el('div',{className:'acts'},
-    btn('Seleccionar con teléfono',()=>{prospectiaResultados
-     .filter(x=>telefonoTarjeta(x.telefono).length>=12)
-     .forEach(x=>prospectiaSeleccion.add(claveProspecto(x)));render()}),
     btn('Seleccionar todos',()=>{prospectiaResultados.forEach(x=>
      prospectiaSeleccion.add(claveProspecto(x)));render()}),
     btn('Limpiar',()=>{prospectiaSeleccion=new Set();render()}),
