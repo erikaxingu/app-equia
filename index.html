@@ -1772,9 +1772,9 @@ function crearCampanaTarjetas(programada){
    código que genera el servicio Baileys (whatsapp-qr/). El token de
    usuaria vive solo en este teléfono; la URL del servicio se guarda en
    la cuenta. Sin servicio conectado, la cola sigue con wa.me. */
-const WA_QR_URL_DEFECTO='https://jvyzq-104-29-196-211.run.pinggy-free.link';
+const WA_QR_URL_DEFECTO='https://2e664678c64f12.app.lhr.life';
 const waQrUrl=()=>{ensure();const u=db.tarjetas.whatsappQR?.url||'';
- return(u&&!u.includes('pinggy'))?u:WA_QR_URL_DEFECTO};
+ return(u&&!u.includes('pinggy')&&!u.includes('lhr.life'))?u:WA_QR_URL_DEFECTO};
 const waQrTokenKey=()=>'equia_waqr_token_'+(sessionUser?.id||'');
 async function waQrToken(forzar=false){
  let token=forzar?'':localStorage.getItem(waQrTokenKey())||'';
