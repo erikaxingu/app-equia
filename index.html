@@ -283,6 +283,10 @@ body.soloLectura .acts button,body.soloLectura .row button{opacity:.92}
 .tarjetaLogo{position:relative;z-index:1;max-width:130px;max-height:62px;object-fit:contain;margin:4px auto}
 .tarjetaGrande{max-width:520px;margin:12px auto}
 .contactoTarjeta{display:flex;gap:12px;align-items:flex-start}.contactoTarjeta .info{flex:1;min-width:0}.contactoTarjeta input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:none;margin-top:4px}
+.prospectoTarjeta{display:flex;gap:12px;align-items:flex-start;margin:0;font-weight:400;min-width:0}
+.prospectoTarjeta input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:0 0 24px;margin:2px 0 0;padding:0}
+.prospectoTarjeta .info{flex:1 1 auto;min-width:0;overflow-wrap:break-word;word-break:normal}
+.prospectoTarjeta .info :where(b,div,small){overflow-wrap:break-word;word-break:normal}
 .colaTarjeta{border:2px solid var(--softline);background:linear-gradient(140deg,var(--soft),var(--card))}
 .waQrCaja{text-align:center}.waQrCaja img{width:min(280px,80vw);height:auto;border-radius:18px;border:2px solid var(--softline);background:#fff;padding:10px;box-sizing:border-box}
 .waQrEstado{display:inline-block;border-radius:999px;padding:4px 12px;background:var(--soft);border:1px solid var(--softline);color:var(--softink);font-weight:800;font-size:13px}
@@ -6585,8 +6589,8 @@ function tarjetaProspecto(x,guardado){const ya=guardado||prospectoGuardado(x);
   prospectiaSeleccion.delete(claveProspecto(x));render()};
  const webSegura=/^https?:\/\//i.test(x.web||'')?x.web:'';
  return el('div',{className:'card'},
-  el('label',{style:'display:flex;gap:10px;align-items:flex-start'},check,
-   el('span',{style:'flex:1'},el('b',{textContent:x.nombre}),
+  el('label',{className:'prospectoTarjeta'},check,
+   el('span',{className:'info'},el('b',{textContent:x.nombre}),
     el('div',{className:'mut',textContent:[x.giro,x.direccion].filter(Boolean).join(' · ')}),
     el('div',{className:'mut',textContent:[x.telefono?'Tel. '+x.telefono:'Sin teléfono público',
      x.correo].filter(Boolean).join(' · ')}),
