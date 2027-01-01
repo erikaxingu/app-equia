@@ -457,7 +457,7 @@ const vistaParam=new URLSearchParams(location.search).get('vista');
    no viaje en registros del servidor. Solo da acceso a una reunión. */
 const tokenInvitada=(()=>{try{const t=new URLSearchParams(location.hash.slice(1)).get('reunion')||'';
   return /^[a-f0-9]{32,64}$/.test(t)?t:''}catch{return''}})();
-let sessionUser=null,authMode='registro',view=['inicio','buscar','proyectos','ventas','crm','tableros','calendario','reuniones','notas','tarjetas','whatsapp','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
+let sessionUser=null,sesionAcceso='',authMode='registro',view=['inicio','buscar','proyectos','ventas','crm','tableros','calendario','reuniones','notas','tarjetas','whatsapp','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
 let chatLecturas={},chatLecturasSala='';
 let equipoAviso='';
@@ -949,7 +949,7 @@ $('#authRecuperar').onclick=async()=>{const msg=$('#authMsg'),correo=$('#authCor
   if(!sb){msg.textContent='Sin conexión con el servicio.';return}
   const{error}=await sb.auth.resetPasswordForEmail(correo,{redirectTo:location.href.split('#')[0]});
   msg.textContent=error?errTxt(error):'Te enviamos un correo para crear una contraseña nueva.'};
-$('#salirBtn').onclick=async()=>{await borrarPushDispositivo();if(sb)await sb.auth.signOut();sessionUser=null;mostrarLanding()};
+$('#salirBtn').onclick=async()=>{await borrarPushDispositivo();if(sb)await sb.auth.signOut();sessionUser=null;sesionAcceso='';mostrarLanding()};
 
 function mostrarLanding(){pintarAvisoInstalar();desconectarChat();chatMensajes=[];chatCargadaSala='';chatNoLeidos=0;chatLecturas={};chatLecturasSala='';compartidos=[];compartidosSala='';compartidosCargados=false;compartidosSucios.clear();documentos=[];documentosSala='';documentosCargados=false;documentosEstado='';miembrosSala=[];miembrosSalaCodigo='';miembrosCargados=false;miembrosEstado='';usoSala={};usoSalaCodigo='';usoCargadoEn=0;usoSesionRegistrada=false;comentariosSala=[];comentariosSalaCodigo='';comentariosCargados=false;comentariosEstado='';comentarioAbierto=null;proyectos=[];proyectosSala='';proyectosCargados=false;proyectosEstado='';proyectoComentarios=[];proyectoComentariosSala='';proyectoComentariosCargados=false;proyectoComentariosEstado='';comentarioProyectoAbierto=null;eventosEquipo=[];eventosSala='';eventosCargados=false;eventosEstado='';minutasEquipo=[];minutasSala='';minutasCargadas=false;minutasEstado='';calSync=null;calSyncSala='';calSyncCargada=false;calSyncEstado='';calSyncEnlace='';ventas=[];objetivosVentas=[];planTrabajo=[];ventasSala='';ventasCargadas=false;ventasEstado='';integraciones=[];integracionesSala='';apiTokens=[];clearInterval(usoTimer);usoTimer=null;$('#landing').hidden=false;$('#app').hidden=true;$('#invitada').hidden=true;$('#salirBtn').hidden=true;$('#asistenteBtn').hidden=true;$('#asistentePanel').hidden=true}
 let dosFAPasada=false;
@@ -976,9 +976,9 @@ async function mostrarApp(user){if(!dosFAPasada){dosFAPasada=true;if(!(await rev
     await cargarMensajes(db.chatSala).catch(e=>console.warn('Chat:',e?.message||e))}
   if(db.chatSala)await cargarUso(db.chatSala).catch(e=>console.warn('Uso:',e?.message||e));
   iniciarUso();await cargarMiResena();render();pintarAvisoInstalar();revisarFechasNotificacion();sincronizarPush()}
-if(sb&&!tokenInvitada){sb.auth.getSession().then(({data})=>{if(data.session)mostrarApp(data.session.user)});
-  sb.auth.onAuthStateChange((ev,session)=>{if(session&&session.user.id!==sessionUser?.id)mostrarApp(session.user);
-    if(ev==='SIGNED_OUT'){sessionUser=null;mostrarLanding()}})}
+if(sb&&!tokenInvitada){sb.auth.getSession().then(({data})=>{sesionAcceso=data.session?.access_token||'';if(data.session)mostrarApp(data.session.user)});
+  sb.auth.onAuthStateChange((ev,session)=>{sesionAcceso=session?.access_token||sesionAcceso;if(session&&session.user.id!==sessionUser?.id)mostrarApp(session.user);
+    if(ev==='SIGNED_OUT'){sessionUser=null;sesionAcceso='';mostrarLanding()}})}
 
 /* Diálogos */
 function ask(titulo,campos,fn){const d=$('#dlg'),f=el('form',{method:'dialog'},el('h3',{textContent:titulo}));
@@ -1772,38 +1772,44 @@ function crearCampanaTarjetas(programada){
    código que genera el servicio Baileys (whatsapp-qr/). El token de
    usuaria vive solo en este teléfono; la URL del servicio se guarda en
    la cuenta. Sin servicio conectado, la cola sigue con wa.me. */
-const WA_QR_URL_DEFECTO='https://equia-push.roderxidis.workers.dev/whatsapp';
-const waQrUrl=()=>{ensure();const u=db.tarjetas.whatsappQR?.url||'';
- return(u&&!u.includes('pinggy')&&!u.includes('lhr.life')&&!u.includes('workers.dev'))?u:WA_QR_URL_DEFECTO};
-const waQrTokenKey=()=>'equia_waqr_token_'+(sessionUser?.id||'');
-async function waQrToken(forzar=false){
- let token=forzar?'':localStorage.getItem(waQrTokenKey())||'';
- if(token)return token;
- const{data}=await sb.auth.getSession();
- const acceso=data?.session?.access_token;
- if(!acceso)throw new Error('Vuelve a iniciar sesión en EquIA.');
- const r=await fetch(waQrUrl()+'/v1/auth/token',{method:'POST',
-  headers:{'Content-Type':'application/json',Authorization:'Bearer '+acceso},body:'{}'});
- const j=await r.json().catch(()=>({}));
- if(!r.ok||!j.token)throw new Error(j.error||'El servicio no aceptó tu sesión de EquIA.');
- localStorage.setItem(waQrTokenKey(),j.token);return j.token}
+/* Sin túnel: EquIA escribe comandos en Supabase (RLS) y el servicio
+   Baileys sondea saliente, publica QR/estado y envía (máx. 35/día). */
+async function waQrEstadoFila(){
+ const{data,error}=await sb.from('equia_whatsapp_sesiones').select('*').eq('user_id',sessionUser.id).maybeSingle();
+ if(error)throw new Error('No se pudo revisar tu WhatsApp.');
+ if(!data)return{status:'disconnected',daily:null};
+ const fresco=data.latido_en&&(Date.now()-new Date(data.latido_en).getTime()<30000);
+ return{status:fresco?data.estado:'error',qr:fresco?data.qr:null,pairingCode:fresco?data.codigo:null,
+  phone:data.telefono,daily:data.diario,lastError:fresco?(data.error||''):'El servicio WhatsApp no está respondiendo.'}}
+async function waQrComando(tipo,payload={},esperaMs=70000){
+ if(!sb||!sessionUser)throw new Error('Vuelve a iniciar sesión en EquIA.');
+ const clave=tipo==='send'?(payload.idempotencyKey||null):null;
+ let{data,error}=await sb.from('equia_whatsapp_comandos')
+  .insert({user_id:sessionUser.id,tipo,payload,clave}).select('id').single();
+ if(error&&clave){const r=await sb.from('equia_whatsapp_comandos').select('id,estado,resultado')
+   .eq('user_id',sessionUser.id).eq('clave',clave).maybeSingle();data=r.data;error=r.error}
+ if(error||!data)throw new Error('No se pudo enviar el comando a tu WhatsApp.');
+ const hasta=Date.now()+esperaMs;
+ while(Date.now()<hasta){
+  const{data:fila}=await sb.from('equia_whatsapp_comandos').select('estado,resultado').eq('id',data.id).maybeSingle();
+  if(fila?.estado==='hecho')return fila.resultado||{};
+  if(fila?.estado==='error')throw Object.assign(new Error(fila.resultado?.error||'No se pudo completar.'),{daily:fila.resultado?.daily});
+  await new Promise(r=>setTimeout(r,1500))}
+ throw new Error('Tu WhatsApp tardó demasiado. Revisa el estado.')}
 async function waQrFetch(ruta,opciones={}){
- if(!waQrUrl())throw new Error('Falta la dirección del servicio WhatsApp QR.');
- let token=await waQrToken();
- const hacer=()=>fetch(waQrUrl()+ruta,{...opciones,
-  headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(opciones.headers||{})}});
- let r=await hacer();
- if(r.status===401){token=await waQrToken(true);r=await hacer()}
- const j=await r.json().catch(()=>({}));
- if(!r.ok)throw Object.assign(new Error(j.error||'El servicio WhatsApp QR no respondió.'),{daily:j.daily});
- return j}
+ const cuerpo=opciones.body?JSON.parse(opciones.body):{};
+ if(ruta==='/v1/session')return waQrEstadoFila();
+ if(ruta==='/v1/session/connect')return waQrComando('connect');
+ if(ruta==='/v1/session/pair')return waQrComando('pair',cuerpo);
+ if(ruta==='/v1/session/disconnect')return waQrComando('disconnect');
+ if(ruta==='/v1/messages')return waQrComando('send',cuerpo,90000);
+ throw new Error('Comando no válido.')}
 function waQrAplicar(j){waQr={...waQr,status:j.status||'disconnected',qr:j.qr||null,pairingCode:j.pairingCode||null,
  phone:j.phone||null,daily:j.daily||waQr.daily,error:j.lastError||'',cargando:false};
  if(waQr.status==='waiting_qr'||waQr.status==='waiting_pairing'||waQr.status==='connecting'){
   clearTimeout(waQrTimer);waQrTimer=setTimeout(()=>{if(view==='whatsapp'||view==='tarjetas')waQrRefrescar(false)},3000)}}
 async function waQrRefrescar(repintar=true){
- if(!waQrUrl()){waQr.status='sin_servicio';if(repintar)render();return}
- try{waQrAplicar(await waQrFetch('/v1/session'))}
+  try{waQrAplicar(await waQrFetch('/v1/session'))}
  catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
  if(view==='whatsapp'||view==='tarjetas')render()}
 async function waQrConectar(){
