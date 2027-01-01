@@ -512,7 +512,7 @@ const vistaParam=new URLSearchParams(location.search).get('vista');
    no viaje en registros del servidor. Solo da acceso a una reunión. */
 const tokenInvitada=(()=>{try{const t=new URLSearchParams(location.hash.slice(1)).get('reunion')||'';
   return /^[a-f0-9]{32,64}$/.test(t)?t:''}catch{return''}})();
-let sessionUser=null,sesionAcceso='',authMode='registro',view=['inicio','buscar','proyectos','ventas','crm','tableros','calendario','reuniones','notas','tarjetas','whatsapp','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
+let sessionUser=null,sesionAcceso='',authMode='registro',view=['inicio','buscar','proyectos','ventas','crm','prospectia','tableros','calendario','reuniones','notas','tarjetas','whatsapp','chat','documentos','equipo','perfil'].includes(vistaParam)?vistaParam:'inicio',syncTimer=null,syncing=false,syncQueued=false,localUpdatedAt=null,syncedAt=null,retryMs=5000,locked=false,miResena=null,resenaEditando=false,estrellasSel=0;
 let chatMensajes=[],chatCanal=null,chatSalaActiva='',chatCargadaSala='',chatBorrador='',chatNoLeidos=0,chatEstado='';
 let chatLecturas={},chatLecturasSala='';
 let equipoAviso='';
@@ -1470,7 +1470,9 @@ function renderNav(){$('#nav').replaceChildren(...NAV.map(([v,n])=>{
   b.setAttribute('aria-current',view===v);return b}))}
 function render(){const waTelPrevio=document.getElementById('waTelefonoManual');
  if(waTelPrevio)waGuardarTelefonoManual(waTelPrevio.value);
- renderNav();const c=$('#vista');
+ const c=$('#vista');
+ try{
+  renderNav();
   if(sessionUser&&planCargado&&!planActivo()&&view!=='perfil')return vistaPlanVencido(c);
   document.body.classList.toggle('soloLectura',!!db.chatSala&&miRol()==='lectora');
   if(view==='inicio'){vistaInicio(c);bannerPlanEquia().reverse().forEach(n=>c.prepend(n));return}
@@ -1488,7 +1490,18 @@ function render(){const waTelPrevio=document.getElementById('waTelefonoManual');
   if(view==='chat')return vistaChat(c);
   if(view==='documentos')return vistaDocumentos(c);
   if(view==='equipo')return vistaEquipo(c);
-  return vistaPerfil(c)}
+  return vistaPerfil(c)
+ }catch(e){
+  /* Si un módulo falla al pintarse, nunca dejar en pantalla el módulo
+     anterior con el botón nuevo marcado: se muestra el error en el
+     módulo elegido y se puede reintentar o volver a InicIA. */
+  console.error('EquIA · no se pudo abrir la vista '+view+':',e);
+  const nombre=(NAV.find(([v])=>v===view)||[])[1]||'Este módulo';
+  c.replaceChildren(el('h2',{textContent:nombre}),
+   el('div',{className:'card'},
+    el('p',{textContent:'No se pudo abrir '+nombre+'. Toca Reintentar; si sigue igual, cierra y abre EquIA.'}),
+    el('div',{className:'acts'},btn('Reintentar',()=>render(),'pri'),
+     btn('Ir a InicIA',()=>{view='inicio';render()}))))}}
 function vistaInicio(c){const ts=todas(),hechas=ts.filter(t=>t.e===3).length;
   const vivas=ts.filter(t=>!t.archivada);
   const pc=ts.length?Math.round(hechas*100/ts.length):0;
@@ -2221,7 +2234,7 @@ function abrirEnvioTarjeta(cp,dest){
  save();render()}
 function vistaTarjetas(c){
  ensure();
- if(waQrUrl()&&waQr.status==='sin_servicio'&&!waQr.cargando){waQr.cargando=true;setTimeout(()=>waQrRefrescar(),0)}
+ if(waQr.status==='sin_servicio'&&!waQr.cargando){waQr.cargando=true;setTimeout(()=>waQrRefrescar(),0)}
  if(db.chatSala&&miembrosSalaCodigo!==db.chatSala&&!miembrosEstado.startsWith('Cargando'))
   cargarMiembros(db.chatSala).then(()=>{if(view==='tarjetas')render()});
  if(db.chatSala&&ventasSala!==db.chatSala)
@@ -4869,7 +4882,7 @@ function vistaReuniones(c){
 const CAL_SYNC_BASE='https://equia-push.roderxidis.workers.dev/calendario/';
 const COLS_CAL_SYNC='id,sala,incluir_equipo,incluir_privados,incluir_tareas,incluir_tareas_equipo,zona_horaria,revocada_en,creada_en,actualizada_en,ultimo_acceso_en';
 async function cargarCalSync(sala){
-  if(!sb||!sessionUser)return;
+  if(!sb||!sessionUser){calSyncSala=sala||'';calSyncCargada=true;return}
   let q=sb.from('equia_calendario_suscripciones').select(COLS_CAL_SYNC)
     .eq('user_id',sessionUser.id).is('revocada_en',null)
     .order('creada_en',{ascending:false}).limit(1);
