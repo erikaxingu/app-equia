@@ -6433,7 +6433,8 @@ function tarjetaClienta(cl){const vs=ventasDeClienta(cl.nombre);
         registrarHistorial('Clienta borrada del CRM: '+cl.nombre);save();render()}})))}
 
 /* ProspectIA: negocios públicos de México por giro y ciudad.
-   Fuente sin clave: OpenStreetMap (Nominatim + Overpass, CORS abierto).
+   Fuente sin clave: OpenStreetMap (Nominatim + Overpass) vía Worker
+   equia-push /prospectos, con respaldo directo desde el teléfono.
    DENUE/INEGI requiere token de registro, por eso no se usa sin clave.
    Solo datos que el negocio/directorio ya publica; guardar/importar
    vive en el respaldo de la cuenta, sin SQL nuevo. */
@@ -6485,7 +6486,25 @@ async function overpassProspectIA(q){
  catch{for(const url of ESPEJOS_OVERPASS.slice(3)){try{return await pedir(url)}catch{}}
   /* último reintento al principal, por si fue un corte momentáneo */
   return pedir(ESPEJOS_OVERPASS[0])}}
+/* Primero el Worker equia-push (/prospectos): el servidor consulta
+   los espejos Overpass en paralelo y responde rápido; el iPhone
+   directo tardaba demasiado. Si el Worker falla, respaldo directo. */
 async function buscarProspectIA(){const giro=prospectiaGiro.trim(),ciudad=prospectiaCiudad.trim();
+ if(!giro||!ciudad){alert('Escribe el giro y la ciudad.');return}
+ prospectiaBuscando=true;prospectiaError='';render();
+ try{const res=await fetchConTimeout('https://equia-push.roderxidis.workers.dev/prospectos?'+
+   new URLSearchParams({giro,ciudad}),{},40000);
+  if(!res.ok)throw new Error('worker '+res.status);
+  const data=await res.json();
+  prospectiaResultados=(data.resultados||[]).slice(0,80);
+  prospectiaSeleccion=new Set();
+  prospectiaUltima=data.giro+' en '+data.ciudad;
+  if(!prospectiaResultados.length)prospectiaError=
+   'El directorio respondió, pero no trae '+String(data.giro||giro).toLowerCase()+' con nombre en '+data.ciudad+'. Prueba otro giro o una ciudad cercana.';
+  prospectiaBuscando=false;if(view==='prospectia')render();return;
+ }catch{/* respaldo: búsqueda directa desde el teléfono */}
+ return buscarProspectiaDirecto()}
+async function buscarProspectiaDirecto(){const giro=prospectiaGiro.trim(),ciudad=prospectiaCiudad.trim();
  if(!giro||!ciudad){alert('Escribe el giro y la ciudad.');return}
  prospectiaBuscando=true;prospectiaError='';render();
  try{
@@ -6505,7 +6524,7 @@ async function buscarProspectIA(){const giro=prospectiaGiro.trim(),ciudad=prospe
   const sels=Array.isArray(g.sel)?g.sel:(g.sel?[g.sel]:null);
   const filtro=sels?'('+sels.map(sel=>'nwr'+sel+'["name"]'+area+';').join('')+')':
    ('nwr["name"~"'+giro.replace(/["\\]/g,' ').trim().split(/\s+/).join('|')+'",i]'+area+';');
-  const q='[out:json][timeout:25];'+filtro+'out center tags 120;';
+  const q='[out:json][timeout:25];'+filtro+';out center tags 120;';
   const data=await overpassProspectIA(q);
   const vistos=new Set(),lista=[];
   for(const e of data.elements||[]){const t=e.tags||{};if(!t.name)continue;
