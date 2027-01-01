@@ -596,6 +596,8 @@ t.subtareas=(Array.isArray(t.subtareas)?t.subtareas:[]).filter(x=>x&&txtSeguro(x
   .map(x=>({t:txtSeguro(x.t).trim().slice(0,160),hecha:x.hecha===true})).slice(0,50);
 if(!t.subtareas.length)delete t.subtareas;return t}
 function el(t,p={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(p)){if(v===null||v===undefined||v===false)continue;if(n.includes('-'))e.setAttribute(n,v);else e[n]=v}e.append(...k.filter(x=>x!==null&&x!==undefined&&x!==false));return e}
+/* Nunca pintar "null": replaceChildren(null) lo vuelve texto en Safari. */
+(()=>{const orig=Element.prototype.replaceChildren;Element.prototype.replaceChildren=function(...n){return orig.call(this,...n.filter(x=>x!==null&&x!==undefined&&x!==false))}})();
 const nombreDeMeta=u=>String(u?.user_metadata?.nombre||u?.user_metadata?.name||u?.user_metadata?.full_name||'').trim().replace(/\s+/g,' ');
 const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,onclick:f,className:c});
 const sel=(o,v)=>{const s=el('select',{},...o.map(([val,txt])=>new Option(txt,val)));s.value=v;return s};
@@ -6439,7 +6441,9 @@ const GIROS_PROSPECTIA=[
  [/restaurante|comida|cafeter|cafe|bar|taquer|pizzer/,'Restaurantes y cafeterías','["amenity"~"restaurant|cafe|bar|fast_food"]'],
  [/salon|belleza|peluquer|estetica|barber|unas|spa/,'Salones de belleza','["shop"~"beauty|hairdresser"]'],
  [/hotel|hospedaje|hostal/,'Hoteles','["tourism"~"hotel|hostel|guest_house"]'],
- [/clinica|dentista|doctor|medico|salud|farmacia/,'Clínicas y salud','["amenity"~"clinic|dentist|doctors|pharmacy"]'],
+ [/farmacia/,'Farmacias','["amenity"="pharmacy"]'],
+ [/clinica|dentista|doctor|medico|hospital|consultorio|salud/,'Médicos y clínicas',
+  ['["amenity"~"^(clinic|dentist|doctors|hospital)$"]','["healthcare"~"^(doctor|clinic|dentist|hospital|centre)$"]']],
  [/tienda|ropa|boutique|zapater|comercio/,'Tiendas','["shop"~"clothes|shoes|boutique|department_store|mall"]'],
  [/escuela|colegio|guarderia|kinder|universidad/,'Escuelas','["amenity"~"school|kindergarten|university|college"]'],
  [/gimnasio|gym|deporte|yoga|pilates/,'Gimnasios','["leisure"~"fitness_centre|sports_centre"]'],
@@ -6461,31 +6465,55 @@ function guardarProspectos(lista){ensure();let nuevos=0,ya=0;
    creada:new Date().toISOString()});nuevos++}
  if(nuevos)registrarHistorial('ProspectIA: '+nuevos+' prospecto(s) guardado(s)');
  save();return{nuevos,ya}}
+const ESPEJOS_OVERPASS=['https://overpass-api.de/api/interpreter',
+ 'https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter',
+ 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+ 'https://overpass.kumi.systems/api/interpreter'];
+const CIUDADES_PROSPECTIA={'merida':[20.9671,-89.6237,'Mérida, Yucatán'],
+ 'ciudad de mexico':[19.4326,-99.1332,'Ciudad de México'],'cdmx':[19.4326,-99.1332,'Ciudad de México'],
+ 'guadalajara':[20.6597,-103.3496,'Guadalajara, Jalisco'],'monterrey':[25.6866,-100.3161,'Monterrey, Nuevo León'],
+ 'puebla':[19.0414,-98.2063,'Puebla, Puebla'],'cancun':[21.1619,-86.8515,'Cancún, Quintana Roo'],
+ 'queretaro':[20.5888,-100.3899,'Querétaro, Querétaro'],'tijuana':[32.5149,-117.0382,'Tijuana, Baja California'],
+ 'leon':[21.125,-101.686,'León, Guanajuato'],'toluca':[19.2826,-99.6557,'Toluca, Estado de México']};
+async function fetchConTimeout(url,opciones,ms){const ctrl=new AbortController();
+ const t=setTimeout(()=>ctrl.abort(),ms);
+ try{return await fetch(url,{...opciones,signal:ctrl.signal})}finally{clearTimeout(t)}}
+async function overpassProspectIA(q){
+ const pedir=async url=>{const res=await fetchConTimeout(url+'?data='+encodeURIComponent(q),{},25000);
+  if(!res.ok)throw new Error('directorio '+res.status);return res.json()};
+ try{return await Promise.any(ESPEJOS_OVERPASS.slice(0,3).map(pedir))}
+ catch{for(const url of ESPEJOS_OVERPASS.slice(3)){try{return await pedir(url)}catch{}}
+  /* último reintento al principal, por si fue un corte momentáneo */
+  return pedir(ESPEJOS_OVERPASS[0])}}
 async function buscarProspectIA(){const giro=prospectiaGiro.trim(),ciudad=prospectiaCiudad.trim();
  if(!giro||!ciudad){alert('Escribe el giro y la ciudad.');return}
  prospectiaBuscando=true;prospectiaError='';render();
  try{
-  const nom=await fetch('https://nominatim.openstreetmap.org/search?'+
-   new URLSearchParams({q:ciudad+', México',format:'jsonv2',limit:'1',countrycodes:'mx'}));
-  if(!nom.ok)throw new Error('ciudad');
-  const lugares=await nom.json();if(!lugares.length)throw new Error('sin ciudad');
-  const bb=lugares[0].boundingbox.map(Number); // sur,norte,oeste,este
+  let lat,lon,nombreCiudad;
+  try{const nom=await fetchConTimeout('https://nominatim.openstreetmap.org/search?'+
+    new URLSearchParams({q:ciudad+', México',format:'jsonv2',limit:'1',countrycodes:'mx'}),{},12000);
+   if(!nom.ok)throw new Error('ciudad');
+   const lugares=await nom.json();if(!lugares.length)throw new Error('sin ciudad');
+   lat=Number(lugares[0].lat);lon=Number(lugares[0].lon);
+   nombreCiudad=lugares[0].display_name.split(',').slice(0,2).join(',');
+  }catch(err){const clave=Object.keys(CIUDADES_PROSPECTIA)
+     .find(k=>normCol(ciudad).includes(k));
+   if(!clave)throw err;
+   [lat,lon,nombreCiudad]=CIUDADES_PROSPECTIA[clave]}
   const g=giroProspectia(giro);
-  const filtro=g.sel?('nwr'+g.sel+'["name"]'):
-   ('nwr["name"~"'+giro.replace(/["\\]/g,' ').trim().split(/\s+/).join('|')+'",i]');
-  const q='[out:json][timeout:30];'+filtro+'('+bb[0]+','+bb[2]+','+bb[1]+','+bb[3]+');out center tags 120;';
-  const res=await fetch('https://overpass-api.de/api/interpreter',{
-   method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-   body:new URLSearchParams({data:q})});
-  if(!res.ok)throw new Error('directorio');
-  const data=await res.json();
+  const area='(around:25000,'+lat+','+lon+')';
+  const sels=Array.isArray(g.sel)?g.sel:(g.sel?[g.sel]:null);
+  const filtro=sels?'('+sels.map(sel=>'nwr'+sel+'["name"]'+area+';').join('')+')':
+   ('nwr["name"~"'+giro.replace(/["\\]/g,' ').trim().split(/\s+/).join('|')+'",i]'+area+';');
+  const q='[out:json][timeout:25];'+filtro+'out center tags 120;';
+  const data=await overpassProspectIA(q);
   const vistos=new Set(),lista=[];
   for(const e of data.elements||[]){const t=e.tags||{};if(!t.name)continue;
    const tel=String(t.phone||t['contact:phone']||'').split(';')[0].trim();
    const dir=[t['addr:street'],t['addr:housenumber'],t['addr:suburb']||t['addr:neighbourhood'],
     t['addr:city']||ciudad,t['addr:postcode']].filter(Boolean).join(' ');
    const x={nombre:t.name,giro:g.nombre,direccion:dir,ciudad,
-    telefono:tel.replace(/[^+0-9]/g,''),
+    telefono:tel.replace(/[^+0-9]/g,''), 
     correo:String(t.email||t['contact:email']||'').trim().toLowerCase(),
     web:String(t.website||t['contact:website']||'').trim(),
     fuente:'OpenStreetMap (directorio público)',
@@ -6494,11 +6522,13 @@ async function buscarProspectIA(){const giro=prospectiaGiro.trim(),ciudad=prospe
   lista.sort((a,b)=>(telefonoTarjeta(b.telefono).length>=12)-(telefonoTarjeta(a.telefono).length>=12)||
    a.nombre.localeCompare(b.nombre,'es'));
   prospectiaResultados=lista.slice(0,80);prospectiaSeleccion=new Set();
-  prospectiaUltima=g.nombre+' en '+lugares[0].display_name.split(',').slice(0,2).join(',');
+  prospectiaUltima=g.nombre+' en '+nombreCiudad;
+  if(!prospectiaResultados.length)prospectiaError=
+   'El directorio respondió, pero no trae '+g.nombre.toLowerCase()+' con nombre en '+nombreCiudad+'. Prueba otro giro o una ciudad cercana.';
  }catch(err){prospectiaResultados=[];
   prospectiaError=err.message==='sin ciudad'?
    'No encontré esa ciudad en México. Prueba “Mérida, Yucatán”.':
-   'El directorio público no respondió. Espera unos segundos y vuelve a buscar.'}
+   'El directorio público tardó demasiado. Ya probé varios espejos; espera unos segundos y vuelve a buscar.'}
  prospectiaBuscando=false;if(view==='prospectia')render()}
 function importarProspectosCRM(lista){ensure();let n=0,ya=0;
  for(const x of lista){
