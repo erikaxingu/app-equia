@@ -479,7 +479,7 @@ let ventas=[],objetivosVentas=[],planTrabajo=[],ventasSala='',ventasCargadas=fal
 let integraciones=[],integracionesSala='',integracionesEstado='',apiTokens=[],apiTokensEstado='';
 let tarjetasDiseno='cumpleanos-1',tarjetasSeleccion=new Set(),tarjetasCanal='whatsapp',tarjetasCampanaId='',tarjetasTitulo='',tarjetasMensaje='',tarjetasBusqueda='';
 let waQr={status:'sin_servicio',qr:null,pairingCode:null,phone:null,daily:null,error:'',cargando:false,enviando:false},waQrTimer=null;
-let waSeleccion=new Set(),waListaId='',waBusqueda='';
+let waSeleccion=new Set(),waListaId='',waBusqueda='',waTelefonoManual='';
 /* Planes EquIA: precio mensual por equipo/sala, no por usuaria. */
 const PLANES_EQUIA={
  freelance:{nombre:'Freelance',limite:3,mensual:99,linkMensual:'https://mpago.la/1UJt1qD'},
@@ -1804,13 +1804,18 @@ async function waQrFetch(ruta,opciones={}){
  if(ruta==='/v1/session/disconnect')return waQrComando('disconnect');
  if(ruta==='/v1/messages')return waQrComando('send',cuerpo,90000);
  throw new Error('Comando no válido.')}
-function waQrAplicar(j){waQr={...waQr,status:j.status||'disconnected',qr:j.qr||null,pairingCode:j.pairingCode||null,
+function waQrAplicar(j){if(j.status==='connected')waTelefonoManual='';
+ waQr={...waQr,status:j.status||'disconnected',qr:j.qr||null,pairingCode:j.pairingCode||null,
  phone:j.phone||null,daily:j.daily||waQr.daily,error:j.lastError||'',cargando:false};
  if(waQr.status==='waiting_qr'||waQr.status==='waiting_pairing'||waQr.status==='connecting'){
   clearTimeout(waQrTimer);waQrTimer=setTimeout(()=>{if(view==='whatsapp'||view==='tarjetas')waQrRefrescar(false)},3000)}}
 async function waQrRefrescar(repintar=true){
   try{waQrAplicar(await waQrFetch('/v1/session'))}
  catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
+ // Mientras escribe su número, el sondeo del QR no repinta: en iPhone
+ // recrear el input borra el valor, cierra el teclado y pierde el foco.
+ // El estado se aplica al salir del campo (onblur) o al tocar un botón.
+ if(document.activeElement?.id==='waTelefonoManual')return;
  if(view==='whatsapp'||view==='tarjetas')render()}
 async function waQrConectar(){
  waQr={...waQr,cargando:true,error:''};render();
@@ -1863,7 +1868,13 @@ async function enviarColaAutomaticaTarjetas(cp){
  waQr.enviando=false;save();render();
  alert(enviadas?('Listo: '+enviadas+' tarjeta(s) enviadas desde tu WhatsApp.'):'No se pudo enviar. '+(waQr.error||''))}
 function tarjetaConectarWhatsappQR(){
- const telefono=el('input',{type:'tel',maxLength:20,placeholder:'Tu WhatsApp con lada, ej. 999 123 4567',autocomplete:'tel'});
+ const telefono=el('input',{type:'tel',maxLength:20,value:waTelefonoManual,
+  placeholder:'Tu WhatsApp con lada, ej. 999 123 4567',autocomplete:'tel',inputMode:'tel'});
+ telefono.id='waTelefonoManual';
+ telefono.oninput=()=>{waTelefonoManual=telefono.value};
+ telefono.onchange=()=>{waTelefonoManual=telefono.value};
+ telefono.onblur=()=>{waTelefonoManual=telefono.value;
+  setTimeout(()=>{if(view==='whatsapp'&&document.activeElement?.id!=='waTelefonoManual')render()},400)};
  const estadoTxt={sin_servicio:'Sin conectar',disconnected:'Desconectado',connecting:'Conectando…',
   waiting_qr:'Escanea el código QR',waiting_pairing:'Escribe el código en tu WhatsApp',
   connected:'Conectado',error:'Sin conexión con el servicio'}[waQr.status]||waQr.status;
