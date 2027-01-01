@@ -479,7 +479,7 @@ let ventas=[],objetivosVentas=[],planTrabajo=[],ventasSala='',ventasCargadas=fal
 let integraciones=[],integracionesSala='',integracionesEstado='',apiTokens=[],apiTokensEstado='';
 let tarjetasDiseno='cumpleanos-1',tarjetasSeleccion=new Set(),tarjetasCanal='whatsapp',tarjetasCampanaId='',tarjetasTitulo='',tarjetasMensaje='',tarjetasBusqueda='';
 let waQr={status:'sin_servicio',qr:null,pairingCode:null,phone:null,daily:null,error:'',cargando:false,enviando:false},waQrTimer=null;
-let waSeleccion=new Set(),waListaId='',waBusqueda='',waTelefonoManual='';
+let waSeleccion=new Set(),waListaId='',waBusqueda='',waTelefonoManual=(()=>{try{return sessionStorage.getItem('equia_wa_telefono_manual')||''}catch{return''}})();
 /* Planes EquIA: precio mensual por equipo/sala, no por usuaria. */
 const PLANES_EQUIA={
  freelance:{nombre:'Freelance',limite:3,mensual:99,linkMensual:'https://mpago.la/1UJt1qD'},
@@ -1378,7 +1378,9 @@ function renderNav(){$('#nav').replaceChildren(...NAV.map(([v,n])=>{
     'aria-label':chatNoLeidos+(chatNoLeidos===1?' mensaje nuevo':' mensajes nuevos')}));
   b.setAttribute('aria-label',n+(v==='chat'&&chatNoLeidos>0?' · '+chatNoLeidos+(chatNoLeidos===1?' mensaje nuevo':' mensajes nuevos'):''));
   b.setAttribute('aria-current',view===v);return b}))}
-function render(){renderNav();const c=$('#vista');
+function render(){const waTelPrevio=document.getElementById('waTelefonoManual');
+ if(waTelPrevio)waGuardarTelefonoManual(waTelPrevio.value);
+ renderNav();const c=$('#vista');
   if(sessionUser&&planCargado&&!planActivo()&&view!=='perfil')return vistaPlanVencido(c);
   document.body.classList.toggle('soloLectura',!!db.chatSala&&miRol()==='lectora');
   if(view==='inicio'){vistaInicio(c);bannerPlanEquia().reverse().forEach(n=>c.prepend(n));return}
@@ -1804,36 +1806,81 @@ async function waQrFetch(ruta,opciones={}){
  if(ruta==='/v1/session/disconnect')return waQrComando('disconnect');
  if(ruta==='/v1/messages')return waQrComando('send',cuerpo,90000);
  throw new Error('Comando no válido.')}
-function waQrAplicar(j){if(j.status==='connected')waTelefonoManual='';
+function waGuardarTelefonoManual(v){waTelefonoManual=String(v??'').slice(0,20);
+ try{if(waTelefonoManual)sessionStorage.setItem('equia_wa_telefono_manual',waTelefonoManual);
+  else sessionStorage.removeItem('equia_wa_telefono_manual')}catch{}}
+function waHayTextoOFoco(){const a=document.activeElement;
+ if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+ if(a&&a.isContentEditable)return true;
+ return [...document.querySelectorAll('#vista input,#vista textarea')]
+  .some(i=>!['checkbox','radio','file','hidden'].includes(i.type)&&String(i.value||'').trim()!=='')}
+function waQrNodosEstado(){
+ const estadoTxt={sin_servicio:'Sin conectar',disconnected:'Desconectado',connecting:'Conectando…',
+  waiting_qr:'Escanea el código QR',waiting_pairing:'Escribe el código en tu WhatsApp',
+  connected:'Conectado',error:'Sin conexión con el servicio'}[waQr.status]||waQr.status;
+ return [
+  el('p',{},el('span',{className:'waQrEstado',textContent:estadoTxt+
+   (waQr.status==='connected'&&waQr.phone?' · '+waQr.phone:'')})),
+  waQr.daily?el('p',{className:'mut',textContent:'Servidor: '+waQr.daily.used+' de '+waQr.daily.limit+' hoy · quedan '+waQr.daily.remaining+'.'}):null,
+  waQr.status==='waiting_qr'&&waQr.qr?el('img',{src:waQr.qr,alt:'Código QR para vincular tu WhatsApp'}):null,
+  waQr.status==='waiting_qr'?el('p',{className:'mut',textContent:'El código QR se renueva solo. Si expira, espera unos segundos.'}):null,
+  waQr.status==='waiting_pairing'&&waQr.pairingCode?el('div',{},
+   el('p',{className:'mut',textContent:'En tu WhatsApp toca “Vincular con número de teléfono” y escribe este código:'}),
+   el('p',{style:'font-size:34px;font-weight:900;letter-spacing:3px;margin:8px 0',textContent:waQr.pairingCode})):null,
+  waQr.error?el('p',{className:'msg',textContent:waQr.error}):null,
+  waQr.status==='connected'?el('div',{className:'acts'},btn('Desconectar mi WhatsApp',waQrDesconectar)):null
+ ].filter(Boolean)}
+/* Sondeo robusto: actualiza SOLO la zona de estado/QR y el texto de los
+   botones. Nunca repinta el módulo, así ningún input (número manual,
+   buscador, mensaje) pierde texto, foco ni teclado en iPhone. */
+function waQrPintarEstado(){
+ const zona=document.getElementById('waQrEstadoZona');
+ if(zona)zona.replaceChildren(...waQrNodosEstado());
+ const bQr=document.getElementById('waBtnConectarQr');
+ if(bQr)bQr.textContent=waQr.cargando?'Generando QR…':'Conectar con QR';
+ const bManual=document.getElementById('waBtnCodigoManual');
+ if(bManual)bManual.textContent=waQr.cargando?'Generando código…':'Conectar con código manual';
+ const controles=document.getElementById('waQrControles');
+ if(controles&&document.activeElement?.id!=='waTelefonoManual')
+  controles.style.display=waQr.status==='connected'?'none':'';
+ const conectado=waQr.status==='connected';
+ const tTitulo=document.getElementById('waEstadoTarjetasTitulo');
+ if(tTitulo)tTitulo.textContent='WhatsApp '+(conectado?'conectado':'sin conectar');
+ const tTexto=document.getElementById('waEstadoTarjetasTxt');
+ if(tTexto)tTexto.textContent=conectado
+  ?'Tu WhatsApp está conectado desde el módulo WhatsApp: la cola de tarjetas se envía automáticamente, imagen y texto, máximo 35 al día.'
+  :'Conecta tu WhatsApp en el módulo WhatsApp, con QR o código manual, y la cola de tarjetas se enviará automáticamente. Sin conectar, EquIA abre cada mensaje y tú confirmas.'}
+function waQrAplicar(j){if(j.status==='connected'){waGuardarTelefonoManual('');
+  const t=document.getElementById('waTelefonoManual');if(t)t.value=''}
  waQr={...waQr,status:j.status||'disconnected',qr:j.qr||null,pairingCode:j.pairingCode||null,
  phone:j.phone||null,daily:j.daily||waQr.daily,error:j.lastError||'',cargando:false};
  if(waQr.status==='waiting_qr'||waQr.status==='waiting_pairing'||waQr.status==='connecting'){
-  clearTimeout(waQrTimer);waQrTimer=setTimeout(()=>{if(view==='whatsapp'||view==='tarjetas')waQrRefrescar(false)},3000)}}
-async function waQrRefrescar(repintar=true){
+  clearTimeout(waQrTimer);waQrTimer=setTimeout(()=>{if(view==='whatsapp'||view==='tarjetas')waQrRefrescar()},3000)}}
+async function waQrRefrescar(){
   try{waQrAplicar(await waQrFetch('/v1/session'))}
  catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
- // Mientras escribe su número, el sondeo del QR no repinta: en iPhone
- // recrear el input borra el valor, cierra el teclado y pierde el foco.
- // El estado se aplica al salir del campo (onblur) o al tocar un botón.
- if(document.activeElement?.id==='waTelefonoManual')return;
- if(view==='whatsapp'||view==='tarjetas')render()}
+ // Nunca render(): con texto o foco en cualquier input, repintar el
+ // módulo en iPhone borra el valor y cierra el teclado. Solo se
+ // actualiza la zona de estado/QR, haya o no texto/foco.
+ waQrPintarEstado()}
 async function waQrConectar(){
- waQr={...waQr,cargando:true,error:''};render();
+ waQr={...waQr,cargando:true,error:''};waQrPintarEstado();
  try{waQrAplicar(await waQrFetch('/v1/session/connect',{method:'POST',body:'{}'}))}
  catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
- render()}
+ waQrPintarEstado()}
 async function waQrCodigoManual(telefono){
- waQr={...waQr,cargando:true,error:''};render();
+ waGuardarTelefonoManual(telefono);
+ waQr={...waQr,cargando:true,error:''};waQrPintarEstado();
  try{waQrAplicar(await waQrFetch('/v1/session/pair',{method:'POST',
   body:JSON.stringify({phone:telefono})}))}
  catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
- render()}
+ waQrPintarEstado()}
 async function waQrDesconectar(){
  if(!confirm('¿Desconectar tu WhatsApp de EquIA? Podrás volver a escanear el QR cuando quieras.'))return;
- waQr={...waQr,cargando:true};render();
+ waQr={...waQr,cargando:true};waQrPintarEstado();
  try{waQrAplicar(await waQrFetch('/v1/session/disconnect',{method:'POST',body:'{}'}))}
  catch(e){waQr={...waQr,status:'error',error:e.message,cargando:false}}
- render()}
+ waQrPintarEstado()}
 const blobABase64=blob=>new Promise((res,rej)=>{const r=new FileReader();
  r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(blob)});
 async function enviarAutomaticoTarjeta(cp,dest,conImagen=true){
@@ -1871,45 +1918,42 @@ function tarjetaConectarWhatsappQR(){
  const telefono=el('input',{type:'tel',maxLength:20,value:waTelefonoManual,
   placeholder:'Tu WhatsApp con lada, ej. 999 123 4567',autocomplete:'tel',inputMode:'tel'});
  telefono.id='waTelefonoManual';
- telefono.oninput=()=>{waTelefonoManual=telefono.value};
- telefono.onchange=()=>{waTelefonoManual=telefono.value};
- telefono.onblur=()=>{waTelefonoManual=telefono.value;
-  setTimeout(()=>{if(view==='whatsapp'&&document.activeElement?.id!=='waTelefonoManual')render()},400)};
- const estadoTxt={sin_servicio:'Sin conectar',disconnected:'Desconectado',connecting:'Conectando…',
-  waiting_qr:'Escanea el código QR',waiting_pairing:'Escribe el código en tu WhatsApp',
-  connected:'Conectado',error:'Sin conexión con el servicio'}[waQr.status]||waQr.status;
+ telefono.oninput=()=>waGuardarTelefonoManual(telefono.value);
+ telefono.onchange=()=>waGuardarTelefonoManual(telefono.value);
+ telefono.onblur=()=>{waGuardarTelefonoManual(telefono.value);
+  setTimeout(waQrPintarEstado,400)};
+ const zona=el('div',{});zona.id='waQrEstadoZona';
+ zona.append(...waQrNodosEstado());
+ const bQr=btn(waQr.cargando?'Generando QR…':'Conectar con QR',()=>waQrConectar(),'pri');
+ bQr.id='waBtnConectarQr';
+ const bEstado=btn('Revisar estado',()=>waQrRefrescar());
+ bEstado.id='waBtnRevisarEstado';
+ const bManual=btn(waQr.cargando?'Generando código…':'Conectar con código manual',()=>{
+  waGuardarTelefonoManual(telefono.value);
+  if(telefonoTarjeta(telefono.value).length<10){alert('Escribe tu número de WhatsApp con lada.');return}
+  waQrCodigoManual(telefono.value)});
+ bManual.id='waBtnCodigoManual';
+ const controles=el('div',{},
+  el('div',{className:'acts'},bQr,bEstado),
+  el('label',{},'O con código manual: tu número de WhatsApp',telefono),
+  el('div',{className:'acts'},bManual));
+ controles.id='waQrControles';
+ if(waQr.status==='connected')controles.style.display='none';
  const caja=el('div',{className:'card waQrCaja'},
   el('h3',{textContent:'Conectar mi WhatsApp'}),
   el('p',{className:'mut',textContent:'Conecta tu propio celular y EquIA envía los masivos automáticamente, imagen y mensaje personalizado, máximo 35 mensajes al día. En tu teléfono: WhatsApp → Ajustes → Dispositivos vinculados → Vincular un dispositivo.'}),
-  el('p',{},el('span',{className:'waQrEstado',textContent:estadoTxt+
-   (waQr.status==='connected'&&waQr.phone?' · '+waQr.phone:'')})),
-  waQr.daily?el('p',{className:'mut',textContent:'Servidor: '+waQr.daily.used+' de '+waQr.daily.limit+' hoy · quedan '+waQr.daily.remaining+'.'}):null,
-  waQr.status==='waiting_qr'&&waQr.qr?el('img',{src:waQr.qr,alt:'Código QR para vincular tu WhatsApp'}):null,
-  waQr.status==='waiting_qr'?el('p',{className:'mut',textContent:'El código QR se renueva solo. Si expira, espera unos segundos.'}):null,
-  waQr.status==='waiting_pairing'&&waQr.pairingCode?el('div',{},
-   el('p',{className:'mut',textContent:'En tu WhatsApp toca “Vincular con número de teléfono” y escribe este código:'}),
-   el('p',{style:'font-size:34px;font-weight:900;letter-spacing:3px;margin:8px 0',textContent:waQr.pairingCode})):null,
-  waQr.error?el('p',{className:'msg',textContent:waQr.error}):null,
-  waQr.status==='connected'
-   ?el('div',{className:'acts'},btn('Desconectar mi WhatsApp',waQrDesconectar))
-   :el('div',{},
-     el('div',{className:'acts'},
-      btn(waQr.cargando?'Generando QR…':'Conectar con QR',()=>waQrConectar(),'pri'),
-      btn('Revisar estado',()=>waQrRefrescar())),
-     el('label',{},'O con código manual: tu número de WhatsApp',telefono),
-     el('div',{className:'acts'},
-      btn(waQr.cargando?'Generando código…':'Conectar con código manual',()=>{
-       if(telefonoTarjeta(telefono.value).length<10){alert('Escribe tu número de WhatsApp con lada.');return}
-       waQrCodigoManual(telefono.value)}))),
+  zona,controles,
   el('p',{className:'mut',textContent:'Es tu número personal: úsalo solo con contactos que te conocen. WhatsApp puede limitar números que automatizan envíos; por eso EquIA manda máximo 35 al día y con pausa entre mensajes.'}));
  return caja}
 function estadoWhatsappTarjetas(){
  const conectado=waQr.status==='connected';
- return el('div',{className:'card'},
-  el('h3',{textContent:'WhatsApp '+(conectado?'conectado':'sin conectar')}),
-  el('p',{className:'mut',textContent:conectado
+ const titulo=el('h3',{textContent:'WhatsApp '+(conectado?'conectado':'sin conectar')});
+ titulo.id='waEstadoTarjetasTitulo';
+ const texto=el('p',{className:'mut',textContent:conectado
    ?'Tu WhatsApp está conectado desde el módulo WhatsApp: la cola de tarjetas se envía automáticamente, imagen y texto, máximo 35 al día.'
-   :'Conecta tu WhatsApp en el módulo WhatsApp, con QR o código manual, y la cola de tarjetas se enviará automáticamente. Sin conectar, EquIA abre cada mensaje y tú confirmas.'}),
+   :'Conecta tu WhatsApp en el módulo WhatsApp, con QR o código manual, y la cola de tarjetas se enviará automáticamente. Sin conectar, EquIA abre cada mensaje y tú confirmas.'});
+ texto.id='waEstadoTarjetasTxt';
+ return el('div',{className:'card'},titulo,texto,
   el('div',{className:'acts'},btn('Ir al módulo WhatsApp',()=>{view='whatsapp';render()},'pri')))}
 function datosWhatsapp(){ensure();return db.whatsapp}
 function importarCSVWhatsapp(){

@@ -1,4 +1,4 @@
-const CACHE='equia-v69';
+const CACHE='equia-v70';
 const VAPID_PUBLICA='BKZu-lMQGKCm3sxNBJww9yyTKMPyNvOcb2iaF_0ZA4egOOlylZ0emevXa-4IybB1hOuFh50rE-mDjC7PfG7lH_s';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
